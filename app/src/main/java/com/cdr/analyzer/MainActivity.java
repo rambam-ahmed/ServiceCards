@@ -3,35 +3,51 @@ package com.cdr.analyzer;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.View;
+import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Iterator;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILES = 1001;
+    private static final String FOLDER = "A-R Sheet Analyser";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setBars(Color.parseColor("#0B1222"), false);
         web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#0B1222"));
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -41,7 +57,18 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                String sc = u.getScheme();
+                if ("http".equals(sc) || "https".equals(sc)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                    return true;
+                }
+                return false;
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -65,8 +92,21 @@ public class MainActivity extends Activity {
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
         }
-
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void setBars(int color, boolean lightNav) {
+        if (Build.VERSION.SDK_INT >= 21) {
+            Window w = getWindow();
+            w.setStatusBarColor(color);
+            w.setNavigationBarColor(lightNav ? Color.WHITE : Color.parseColor("#0F1626"));
+            if (Build.VERSION.SDK_INT >= 26) {
+                View d = w.getDecorView();
+                int f = d.getSystemUiVisibility();
+                if (lightNav) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; else f &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                d.setSystemUiVisibility(f);
+            }
+        }
     }
 
     @Override
@@ -93,17 +133,25 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
+    private void jsCallback(final String id, final int status, final String body) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript("window.__httpCb(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(body == null ? "" : body) + ")", null);
+            }
+        });
+    }
+
     private class Bridge {
         @JavascriptInterface
         public String saveFile(String name, String mime, String base64) {
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
-                String folder = "CDR_Analyzer";
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                     cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + folder);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
                     Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                     if (uri == null) return "ERROR: تعذر إنشاء الملف";
                     OutputStream os = getContentResolver().openOutputStream(uri);
@@ -111,16 +159,89 @@ public class MainActivity extends Activity {
                     os.write(bytes);
                     os.close();
                 } else {
-                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), folder);
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER);
                     if (!dir.exists()) dir.mkdirs();
                     FileOutputStream fos = new FileOutputStream(new File(dir, name));
                     fos.write(bytes);
                     fos.close();
                 }
-                return "Download/" + folder + "/" + name;
+                return "Download/" + FOLDER + "/" + name;
             } catch (Exception e) {
                 return "ERROR: " + e.getMessage();
             }
+        }
+
+        @JavascriptInterface
+        public void copyText(String text) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("A-R", text));
+        }
+
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    try { startActivity(Intent.createChooser(i, "مشاركة")); } catch (Exception ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setDark(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    setBars(Color.parseColor(dark ? "#0A0F1C" : "#0B1222"), !dark);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void httpRequest(final String id, final String method, final String url, final String headersJson, final String body) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setRequestMethod(method);
+                        c.setConnectTimeout(30000);
+                        c.setReadTimeout(240000);
+                        JSONObject h = new JSONObject(headersJson == null || headersJson.length() == 0 ? "{}" : headersJson);
+                        Iterator<String> keys = h.keys();
+                        while (keys.hasNext()) {
+                            String k = keys.next();
+                            c.setRequestProperty(k, h.getString(k));
+                        }
+                        if (body != null && body.length() > 0) {
+                            c.setDoOutput(true);
+                            OutputStream os = c.getOutputStream();
+                            os.write(body.getBytes("UTF-8"));
+                            os.close();
+                        }
+                        int code = c.getResponseCode();
+                        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                        String resp = "";
+                        if (in != null) {
+                            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                            in.close();
+                            resp = new String(bo.toByteArray(), "UTF-8");
+                        }
+                        jsCallback(id, code, resp);
+                    } catch (Exception e) {
+                        jsCallback(id, -1, "تعذر الاتصال: " + e.getMessage());
+                    } finally {
+                        if (c != null) c.disconnect();
+                    }
+                }
+            }).start();
         }
     }
 }
