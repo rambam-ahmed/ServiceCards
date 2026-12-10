@@ -161,6 +161,15 @@ input[type=file]{display:none}
 .uitem .row{display:flex;gap:6px;margin-top:8px}.uitem .row .btn{flex:1}
 .adminTag{display:inline-block;background:var(--grad);color:#fff;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:20px;margin-inline-start:6px;vertical-align:2px}
 .codebox{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;font-size:12px;word-break:break-all;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px;max-height:140px;overflow:auto;user-select:all}
+[data-theme=dark] .inp{color-scheme:dark}
+.tool{display:flex;align-items:center;gap:14px;cursor:pointer;width:100%;text-align:right;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tool .ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0b1222,#2a1240 60%,#5a0f2a);display:grid;place-items:center;color:#ff9a1a;flex:none}
+.tool b{display:block;font-size:15.5px}.tool span{color:var(--muted);font-size:12.5px}
+.tool .go{margin-inline-start:auto;color:var(--muted)}
+.dvr-l{display:flex;align-items:center;gap:6px}.dvr-l i{width:10px;height:10px;border-radius:50%;flex:none}
+.dvr-res{text-align:center;border-radius:16px;padding:16px;background:var(--surface2);border:1px solid var(--border);margin-top:14px}
+.dvr-res .big{font-size:26px;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums;margin:6px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dvr-res .lbl{color:var(--muted);font-size:13px}
 .ver{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;direction:ltr}
 @media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.num{font-size:23px}}
 </style>
@@ -192,6 +201,8 @@ input[type=file]{display:none}
   <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 18h4"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
@@ -219,6 +230,7 @@ input[type=file]{display:none}
     <div class="bar" id="pbar"><i></i></div>
     <div class="prog" id="prog"></div>
   </div>
+  <button class="tool" id="dvrBtn"><div class="ic"><svg class="i" style="width:24px;height:24px"><use href="#i-clock"/></svg></div><div><b>حاسبة توقيت DVR</b><span>احسب الوقت المقابل في جهاز التسجيل لأي وقت حقيقي</span></div><svg class="i go"><use href="#i-chev"/></svg></button>
   <div id="results"></div>
   <div class="card note">
     <div class="sec-title"><span class="dot"></span>ملاحظات</div>
@@ -316,7 +328,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v3.3</div>
+    <div class="ver" id="verLine">v3.4</div>
   </div>
 </section>
 </main>
@@ -1919,6 +1931,36 @@ $('testAi').onclick=async function(){collect();saveST();renderProv();renderChatH
   try{var r=await callAI('Reply with exactly: OK',[{role:'user',content:'ping'}]);toast('✔ الاتصال ناجح: '+r.slice(0,60),3500);}catch(e){toast('⚠️ '+e.message,6000);}
   b.disabled=false;b.textContent='اختبار الاتصال';};
 $('maxRows').value=ST.maxRows;$('temp').value=ST.temp;
+
+/* ---------- DVR time calculator ---------- */
+var CAIRO='Africa/Cairo';
+function tzParts(ms){var o={};try{new Intl.DateTimeFormat('en-US',{timeZone:CAIRO,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).forEach(function(p){o[p.type]=+p.value;});}catch(e){var d=new Date(ms);return{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),hour:d.getHours(),minute:d.getMinutes(),second:d.getSeconds()};}if(o.hour===24)o.hour=0;return o;}
+function tzOffset(ms){var p=tzParts(ms);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000;}
+function wallToMs(v){var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(v||'');if(!m)return null;
+  var w=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)),t=w-tzOffset(w);t=w-tzOffset(t);return t;}
+function msToWall(ms){var p=tzParts(ms),z=function(n){return('0'+n).slice(-2);};return{d:p.year+'/'+z(p.month)+'/'+z(p.day),t:z(p.hour)+':'+z(p.minute)+(p.second?':'+z(p.second):''),iso:p.year+'-'+z(p.month)+'-'+z(p.day)+'T'+z(p.hour)+':'+z(p.minute)};}
+function durAr(ms){var neg=ms<0;ms=Math.abs(Math.round(ms/1000));var d=Math.floor(ms/86400),h=Math.floor(ms%86400/3600),m=Math.floor(ms%3600/60),s=ms%60,a=[];
+  if(d)a.push(d+' يوم');if(h)a.push(h+' ساعة');if(m)a.push(m+' دقيقة');if(s)a.push(s+' ثانية');return a.length?a.join(' و'):'0';}
+var dvrState={};
+$('dvrBtn').onclick=function(){
+  var now=msToWall(Date.now()).iso;
+  var f=function(id,c,lbl,val){return '<div class="field"><label class="dvr-l"><i style="background:'+c+'"></i>'+lbl+'</label><div style="display:flex;gap:8px"><input class="inp ltr" type="datetime-local" step="1" id="'+id+'" value="'+(val||'')+'">'+(id==='dvA'?'<button class="btn btn-soft btn-sm" id="dvNow">الآن</button>':'')+'</div></div>';};
+  openSheet('🕓 حاسبة توقيت DVR',
+    f('dvA','#12a150','الوقت الحقيقي الحالي',dvrState.a||now)+f('dvD','#e11d48','الوقت الحالي في DVR',dvrState.d||'')+f('dvT','#f5b300','الوقت الحقيقي المطلوب الرجوع إليه',dvrState.t||'')+
+    '<button class="btn btn-primary btn-block" style="margin-top:0" id="dvCalc">'+ICON('clock')+' احسب الوقت في DVR</button><div id="dvOut"><div class="dvr-res"><span class="lbl">🔽 النتيجة ستظهر هنا</span></div></div>',
+    '<button class="btn btn-primary" data-a="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft" data-a="share">'+ICON('share')+' مشاركة</button>');
+  curText='';
+  $('dvNow').onclick=function(){$('dvA').value=msToWall(Date.now()).iso;};
+  $('dvCalc').onclick=function(){
+    var a=wallToMs($('dvA').value),d=wallToMs($('dvD').value),t=wallToMs($('dvT').value);
+    dvrState={a:$('dvA').value,d:$('dvD').value,t:$('dvT').value};
+    if(a==null||d==null||t==null){$('dvOut').innerHTML='<div class="err">❗ الرجاء إدخال جميع التواريخ بشكل صحيح</div>';curText='';return;}
+    var diff=a-d,res=msToWall(t-diff);
+    var rel=diff===0?'ساعة الـDVR مضبوطة على الوقت الحقيقي':(diff>0?'ساعة الـDVR متأخرة بـ ':'ساعة الـDVR متقدمة بـ ')+(diff===0?'':durAr(diff));
+    $('dvOut').innerHTML='<div class="dvr-res"><div class="lbl">⏳ ابحث في DVR عند:</div><div class="big">'+res.d+' '+res.t+'</div><div class="lbl">(بتوقيت القاهرة)</div><div style="margin-top:10px;font-size:13px">'+esc(rel)+'</div></div>';
+    curText='⏳ ابحث في DVR عند:\n'+res.d+' '+res.t+' (بتوقيت القاهرة)\n\n🎯 الوقت الحقيقي المطلوب: '+msToWall(t).d+' '+msToWall(t).t+'\n🕓 '+rel;
+  };
+};
 
 /* ---------- roles ---------- */
 function fmtD(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
