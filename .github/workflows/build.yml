@@ -1,0 +1,69 @@
+name: بناء تطبيق أندرويد
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: فك ضغط المشروع
+        run: unzip -o ServiceCards.zip
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: تجهيز أدوات أندرويد
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" || true
+
+      - name: تنزيل مكتبات Excel وPDF داخل التطبيق
+        working-directory: ServiceCards
+        run: bash fetch_libs.sh || echo "تعذر تنزيل المكتبات، سيحمّلها التطبيق من الإنترنت"
+
+      - name: بناء ملف APK
+        working-directory: ServiceCards
+        run: bash ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: تسمية الملف
+        run: cp ServiceCards/app/build/outputs/apk/debug/app-debug.apk ServiceCards.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ServiceCards-apk
+          path: ServiceCards.apk
+
+      - name: نشر الملف في Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: بطاقات الخدمة ${{ github.run_number }}
+          body: حمّل ServiceCards.apk من الأسفل وثبّته على الهاتف.
+          files: ServiceCards.apk
+
+      - name: تسمية الملف
+        run: cp ServiceCards/app/build/outputs/apk/debug/app-debug.apk ServiceCards.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ServiceCards-apk
+          path: ServiceCards.apk
+
+      - name: نشر الملف في Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: بطاقات الخدمة ${{ github.run_number }}
+          body: حمّل ServiceCards.apk من الأسفل وثبّته على الهاتف.
+          files: ServiceCards.apk
