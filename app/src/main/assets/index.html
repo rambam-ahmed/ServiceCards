@@ -230,7 +230,6 @@ input[type=file]{display:none}
     <div class="bar" id="pbar"><i></i></div>
     <div class="prog" id="prog"></div>
   </div>
-  <button class="tool" id="dvrBtn"><div class="ic"><svg class="i" style="width:24px;height:24px"><use href="#i-clock"/></svg></div><div><b>حاسبة توقيت DVR</b><span>احسب الوقت المقابل في جهاز التسجيل لأي وقت حقيقي</span></div><svg class="i go"><use href="#i-chev"/></svg></button>
   <div id="results"></div>
   <div class="card note">
     <div class="sec-title"><span class="dot"></span>ملاحظات</div>
@@ -259,6 +258,19 @@ input[type=file]{display:none}
       <textarea id="q" rows="1" placeholder="اكتب طلبك: بحث، تعديل، أو رأي في التحليل…"></textarea>
       <button class="btn btn-primary" id="send"><svg class="i" style="transform:scaleX(-1)"><use href="#i-send"/></svg></button>
     </div>
+  </div>
+</section>
+
+<section class="page" id="p-dvr">
+  <div class="card">
+    <div class="sec-title"><span class="dot"></span>حاسبة توقيت DVR</div>
+    <div class="note" style="margin-bottom:12px">احسب الوقت المقابل في جهاز التسجيل (DVR) لأي وقت حقيقي تريد الرجوع إليه.</div>
+    <div class="field"><label class="dvr-l"><i style="background:#12a150"></i>الوقت الحقيقي الحالي</label><div style="display:flex;gap:8px"><input class="inp ltr" type="datetime-local" step="1" id="dvA"><button class="btn btn-soft btn-sm" id="dvNow">الآن</button></div></div>
+    <div class="field"><label class="dvr-l"><i style="background:#e11d48"></i>الوقت الحالي في DVR</label><input class="inp ltr" type="datetime-local" step="1" id="dvD"></div>
+    <div class="field"><label class="dvr-l"><i style="background:#f5b300"></i>الوقت الحقيقي المطلوب الرجوع إليه</label><input class="inp ltr" type="datetime-local" step="1" id="dvT"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:0" id="dvCalc"><svg class="i"><use href="#i-clock"/></svg> احسب الوقت في DVR</button>
+    <div id="dvOut"><div class="dvr-res"><span class="lbl">🔽 النتيجة ستظهر هنا</span></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-soft" style="flex:1" id="dvCopy" disabled><svg class="i"><use href="#i-copy"/></svg> نسخ النتيجة</button><button class="btn btn-soft" style="flex:1" id="dvShare" disabled><svg class="i"><use href="#i-share"/></svg> مشاركة</button></div>
   </div>
 </section>
 
@@ -337,7 +349,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v3.5</div>
+    <div class="ver" id="verLine">v3.6</div>
   </div>
 </section>
 </main>
@@ -345,6 +357,7 @@ input[type=file]{display:none}
 <nav class="nav">
   <button class="on" data-p="p-an"><svg class="i"><use href="#i-chart"/></svg>التحليل</button>
   <button data-p="p-ai"><svg class="i"><use href="#i-bot"/></svg>المساعد الذكي</button>
+  <button data-p="p-dvr"><svg class="i"><use href="#i-clock"/></svg>DVR</button>
   <button data-p="p-users" id="navUsers" style="display:none"><svg class="i"><use href="#i-users"/></svg>المستخدمون</button>
   <button data-p="p-set"><svg class="i"><use href="#i-gear"/></svg>الإعدادات</button>
 </nav>
@@ -1950,26 +1963,20 @@ function wallToMs(v){var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))
 function msToWall(ms){var p=tzParts(ms),z=function(n){return('0'+n).slice(-2);};return{d:p.year+'/'+z(p.month)+'/'+z(p.day),t:z(p.hour)+':'+z(p.minute)+(p.second?':'+z(p.second):''),iso:p.year+'-'+z(p.month)+'-'+z(p.day)+'T'+z(p.hour)+':'+z(p.minute)};}
 function durAr(ms){var neg=ms<0;ms=Math.abs(Math.round(ms/1000));var d=Math.floor(ms/86400),h=Math.floor(ms%86400/3600),m=Math.floor(ms%3600/60),s=ms%60,a=[];
   if(d)a.push(d+' يوم');if(h)a.push(h+' ساعة');if(m)a.push(m+' دقيقة');if(s)a.push(s+' ثانية');return a.length?a.join(' و'):'0';}
-var dvrState={};
-$('dvrBtn').onclick=function(){
-  var now=msToWall(Date.now()).iso;
-  var f=function(id,c,lbl,val){return '<div class="field"><label class="dvr-l"><i style="background:'+c+'"></i>'+lbl+'</label><div style="display:flex;gap:8px"><input class="inp ltr" type="datetime-local" step="1" id="'+id+'" value="'+(val||'')+'">'+(id==='dvA'?'<button class="btn btn-soft btn-sm" id="dvNow">الآن</button>':'')+'</div></div>';};
-  openSheet('🕓 حاسبة توقيت DVR',
-    f('dvA','#12a150','الوقت الحقيقي الحالي',dvrState.a||now)+f('dvD','#e11d48','الوقت الحالي في DVR',dvrState.d||'')+f('dvT','#f5b300','الوقت الحقيقي المطلوب الرجوع إليه',dvrState.t||'')+
-    '<button class="btn btn-primary btn-block" style="margin-top:0" id="dvCalc">'+ICON('clock')+' احسب الوقت في DVR</button><div id="dvOut"><div class="dvr-res"><span class="lbl">🔽 النتيجة ستظهر هنا</span></div></div>',
-    '<button class="btn btn-primary" data-a="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft" data-a="share">'+ICON('share')+' مشاركة</button>');
-  curText='';
-  $('dvNow').onclick=function(){$('dvA').value=msToWall(Date.now()).iso;};
-  $('dvCalc').onclick=function(){
-    var a=wallToMs($('dvA').value),d=wallToMs($('dvD').value),t=wallToMs($('dvT').value);
-    dvrState={a:$('dvA').value,d:$('dvD').value,t:$('dvT').value};
-    if(a==null||d==null||t==null){$('dvOut').innerHTML='<div class="err">❗ الرجاء إدخال جميع التواريخ بشكل صحيح</div>';curText='';return;}
-    var diff=a-d,res=msToWall(t-diff);
-    var rel=diff===0?'ساعة الـDVR مضبوطة على الوقت الحقيقي':(diff>0?'ساعة الـDVR متأخرة بـ ':'ساعة الـDVR متقدمة بـ ')+(diff===0?'':durAr(diff));
-    $('dvOut').innerHTML='<div class="dvr-res"><div class="lbl">⏳ ابحث في DVR عند:</div><div class="big">'+res.d+' '+res.t+'</div><div class="lbl">(بتوقيت القاهرة)</div><div style="margin-top:10px;font-size:13px">'+esc(rel)+'</div></div>';
-    curText='⏳ ابحث في DVR عند:\n'+res.d+' '+res.t+' (بتوقيت القاهرة)\n\n🎯 الوقت الحقيقي المطلوب: '+msToWall(t).d+' '+msToWall(t).t+'\n🕓 '+rel;
-  };
+var dvrText='';
+$('dvA').value=msToWall(Date.now()).iso;
+$('dvNow').onclick=function(){$('dvA').value=msToWall(Date.now()).iso;};
+$('dvCalc').onclick=function(){
+  var a=wallToMs($('dvA').value),d=wallToMs($('dvD').value),t=wallToMs($('dvT').value);
+  if(a==null||d==null||t==null){$('dvOut').innerHTML='<div class="err">❗ الرجاء إدخال جميع التواريخ بشكل صحيح</div>';dvrText='';$('dvCopy').disabled=$('dvShare').disabled=true;return;}
+  var diff=a-d,res=msToWall(t-diff);
+  var rel=diff===0?'ساعة الـDVR مضبوطة على الوقت الحقيقي':(diff>0?'ساعة الـDVR متأخرة بـ ':'ساعة الـDVR متقدمة بـ ')+durAr(diff);
+  $('dvOut').innerHTML='<div class="dvr-res"><div class="lbl">⏳ ابحث في DVR عند:</div><div class="big">'+res.d+' '+res.t+'</div><div class="lbl">(بتوقيت القاهرة)</div><div style="margin-top:10px;font-size:13px">'+esc(rel)+'</div></div>';
+  dvrText='⏳ ابحث في DVR عند:\n'+res.d+' '+res.t+' (بتوقيت القاهرة)\n\n🎯 الوقت الحقيقي المطلوب: '+msToWall(t).d+' '+msToWall(t).t+'\n🕓 '+rel;
+  $('dvCopy').disabled=$('dvShare').disabled=false;
 };
+$('dvCopy').onclick=function(){if(dvrText)copy(dvrText);};
+$('dvShare').onclick=function(){if(dvrText)share(dvrText);};
 
 /* ---------- roles ---------- */
 function fmtD(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
