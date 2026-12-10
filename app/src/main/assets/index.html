@@ -313,19 +313,10 @@ input[type=file]{display:none}
     </div>
     <div class="note" style="margin-top:10px">🔒 المفاتيح تُحفظ على هذا الجهاز فقط داخل التطبيق. عند استخدام المساعد تُرسَل بيانات الرقم المختار (الملخصات + السجلات بالحد الأقصى المحدد) إلى مزوّد الذكاء الاصطناعي الذي اخترته.</div>
   </div>
-  <div class="card" id="devCard" style="display:none">
-    <div class="sec-title"><span class="dot"></span>تواصل مع المطور</div>
-    <div class="note" style="margin-bottom:12px">لأي استفسار أو مشكلة أو طلب تفعيل، تواصل مع المطور مباشرة على تيليجرام.</div>
-    <a class="btn btn-block" id="tgBtn" href="https://t.me/A_r_sheet_analayser" target="_blank" style="margin-top:0;background:#229ED9;color:#fff;text-decoration:none;box-shadow:0 10px 22px -12px rgba(34,158,217,.9)">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M21.9 4.3 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L7 13.1l-4.6-1.4c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.3 1z"/></svg>
-      تواصل عبر تيليجرام
-    </a>
-    <div class="ver" style="margin-top:8px">@A_r_sheet_analayser</div>
-  </div>
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v3.2</div>
+    <div class="ver" id="verLine">v3.3</div>
   </div>
 </section>
 </main>
@@ -1934,7 +1925,7 @@ function fmtD(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 function daysLeft(ms){return Math.ceil((ms-Date.now())/864e5);}
 function statusPill(e){var d=daysLeft(e);if(d<=0)return '<span class="pill bad">منتهي</span>';if(d<=3)return '<span class="pill warn">باقي '+d+' يوم</span>';return '<span class="pill ok">ساري — '+d+' يوم</span>';}
 if(ROLE==='user'){
-  $('aiCard').style.display='none';$('actCard').style.display='block';$('devCard').style.display='block';
+  $('aiCard').style.display='none';$('actCard').style.display='block';
   var KP=ARL.deviceKeys();$('devId').textContent=KP.id;$('devFp').textContent=KP.fp;
   $('copyId').onclick=function(){copy(KP.id);};
   $('shareId').onclick=function(){share('معرّف جهازي (ID) في تطبيق A-R Sheet Analyser:\n\n'+KP.id+'\n\nبصمة الجهاز: '+KP.fp);};
