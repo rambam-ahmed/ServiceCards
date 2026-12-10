@@ -269,7 +269,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver">v2.1</div>
+    <div class="ver">v2.2</div>
   </div>
 </section>
 </main>
@@ -946,6 +946,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var S = A.summary, L = [];
     L.push('| تحليل الرقم: \u200E' + intlNum(A.group.target) + '\u200E');
     L.push('');
+    var own = (G.CDR && G.CDR.ownerBlock) ? G.CDR.ownerBlock(A) : [];
+    if (own.length) { L.push('👤 بيانات مالك الخط:'); own.forEach(function (x) { L.push(x); }); L.push(''); }
     if (S.from != null) L.push('🔸 في الفترة من ' + fmtDate(S.from) + ' الساعة ' + fmtTime24(S.from) + ' إلى ' + fmtDate(S.to) + ' الساعة ' + fmtTime24(S.to) + '، تبين الآتي:');
     else L.push('🔸 تبين الآتي:');
     L.push('');
@@ -958,6 +960,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var im = A.imeis.filter(function (i) { return i.imei && i.imei !== '-1'; });
     L.push('🔹 تم إستخدام عدد ' + im.length + ' سيريال نمبر لهذا الرقم :');
     im.forEach(function (i) { L.push(i.imei); });
+    if (G.CDR && G.CDR.colocatedCallsText) {
+      try { L.push(''); L.push(G.CDR.colocatedCallsText(A, 24)); } catch (e) { }
+    }
     return L.join('\n');
   }
   function pct(a, b) { return b ? Math.round(a * 1000 / b) / 10 + '%' : '0%'; }
@@ -1115,14 +1120,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var k = tKey(r); if (k && newKeys[k]) c.onNew++;
       if (r.oSite) {
         var na = nAddr(r.oSite); c.bSites[r.oSite] = (c.bSites[r.oSite] || 0) + 1;
-        if (r.site && na === nAddr(r.site)) c.same++;
-        if (wAddrSet[na]) c.bShared[na] = r.oSite;
+        var co = false;
+        if (r.site && na === nAddr(r.site)) { c.same++; co = true; }
+        if (wAddrSet[na]) { c.bShared[na] = r.oSite; co = true; }
         if (newAddrSet[na]) c.bOnNew++;
+        if (co && (!c.lastCo || r.ts >= c.lastCo.ts)) c.lastCo = r;
       }
     });
     list.forEach(function (c) {
       var L = info[c.num] || {};
-      c.name = L.name || ''; c.idInfo = L.info || null; c.totalCalls = L.calls || c.calls;
+      c.name = L.name || ''; c.idInfo = L.info || null; c.addr = L.addr || ''; c.coCalls = 0; c.totalCalls = L.calls || c.calls;
+      win.forEach(function (r) { if (r.other === c.num && r.oSite && (wAddrSet[nAddr(r.oSite)])) c.coCalls++; });
       c.minutes = Math.round(c.sec / 60); c.shared = Object.keys(c.bShared).map(function (k) { return c.bShared[k]; });
       c.bSite = Object.keys(c.bSites).sort(function (a, b) { return c.bSites[b] - c.bSites[a]; })[0] || '';
       c.isNew = D.baseCount > 0 && c.base === 0;
@@ -1350,6 +1358,50 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       rows: rows };
   }
 
+  function durTxt(sec) { sec = Math.round(sec || 0); var m = Math.floor(sec / 60), x = sec % 60; return m + ':' + pad(x) + ' دقيقة'; }
+  // Section appended to "تحليل الرقم"
+  function ownerBlock(A) {
+    var S = A.summary, n = S.nidInfo || {}, L = [];
+    if (S.name) L.push('- الاسم: ' + S.name);
+    if (S.nid) L.push('- الرقم القومي: ' + S.nid);
+    if (n.birth) L.push('- تاريخ الميلاد: ' + n.birth);
+    if (n.gov) L.push('- محافظة الميلاد: ' + n.gov);
+    if (n.gender) L.push('- النوع: ' + n.gender);
+    if (S.addr) L.push('- العنوان: ' + S.addr);
+    if (S.imsi) L.push('- IMSI: ' + S.imsi);
+    return L;
+  }
+  function colocatedCallsText(A, hours) {
+    hours = hours || 24;
+    var D = deepAnalysis(A, hours), L = [];
+    L.push('👥 آخر المكالمات خلال آخر ' + hours + ' ساعة مع أشخاص متواجدين معه على نفس الأبراج:');
+    if (!D.ok) { L.push('- لا توجد سجلات مؤرخة.'); return L.join('\n'); }
+    var list = D.contacts.filter(function (c) { return c.lastCo; }).sort(function (a, b) { return b.lastCo.ts - a.lastCo.ts; });
+    if (!list.length) {
+      var fid = A.group.format.id;
+      L.push('- لم يُرصد اتصال مع أشخاص على نفس الأبراج خلال هذه الفترة' + (fid === 'vodafone' || fid === 'orange' ? '.' : ' (ملفات هذه الشركة لا تتضمن موقع الطرف الآخر).'));
+      return L.join('\n');
+    }
+    list.forEach(function (c, i) {
+      var id = c.idInfo || {}, r = c.lastCo, k = tKey(r), tw = k && A.towerIndex ? A.towerIndex[k] : null;
+      L.push('');
+      L.push((i + 1) + ') 📱 \u200E' + CDR.localNum(c.num) + '\u200E');
+      L.push('👤 الاسم: ' + (c.name || 'غير متوفر'));
+      L.push('💳 الرقم القومي: ' + (id.nid || 'غير متوفر'));
+      if (id.birth) L.push('🎂 تاريخ الميلاد: ' + id.birth + ' | 🏙️ المحافظة: ' + (id.gov || '—') + ' | 👤 النوع: ' + (id.gender || '—'));
+      if (c.addr) L.push('🏠 العنوان: ' + c.addr);
+      L.push('📞 مكالمات آخر ' + hours + ' ساعة: ' + c.calls + ' (صادر ' + c.out + ' / وارد ' + c.inc + ') — منها على نفس البرج: ' + c.same);
+      var sameNow = r.oSite && r.site && nAddr(r.oSite) === nAddr(r.site);
+      L.push(sameNow ? '✅ كانا على نفس البرج وقت آخر مكالمة' : '🔸 الطرف الآخر ظهر على برج تواجد عليه الرقم خلال آخر ' + hours + ' ساعة');
+      L.push('🕒 آخر مكالمة: ' + fD(r.ts) + ' الساعة ' + fT(r.ts) + ' — ' + (r.dir === 'OUT' ? 'صادر' : 'وارد') + (r.voice ? ' — ' + durTxt(r.dur) : ''));
+      if (sameNow) L.push('🗼 البرج المشترك: ' + r.site);
+      else { L.push('🗼 برج الرقم وقتها: ' + (r.site || '—')); L.push('🗼 برج الطرف الآخر: ' + r.oSite); }
+      if (tw && tw.link) L.push('🌍 رابط جوجل ماب: ' + tw.link);
+    });
+    return L.join('\n');
+  }
+
+  CDR.ownerBlock = ownerBlock; CDR.colocatedCallsText = colocatedCallsText;
   CDR.deepAnalysis = deepAnalysis; CDR.deepText = deepText; CDR.deepHtml = deepHtml; CDR.deepSheet = deepSheet;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
