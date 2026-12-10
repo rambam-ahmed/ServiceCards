@@ -17,6 +17,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.Window;
@@ -41,7 +42,7 @@ import java.util.Iterator;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILES = 1001;
-    private static final String FOLDER = "A-R Sheet Analyser";
+    private String FOLDER = "A-R Sheet Analyser";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private WebView printView;
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        FOLDER = getString(R.string.app_name);
         setBars(Color.parseColor("#0B1222"), false);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0B1222"));
@@ -203,6 +205,17 @@ public class MainActivity extends Activity {
                     pv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getRole() {
+            return getString(R.string.app_role);
+        }
+
+        @JavascriptInterface
+        public String getDeviceId() {
+            String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            return id == null ? "" : id;
         }
 
         @JavascriptInterface

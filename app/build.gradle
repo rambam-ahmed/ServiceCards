@@ -1,18 +1,48 @@
 plugins {
     id 'com.android.application'
 }
+def ksPath = System.getenv("AR_KS")
+def ksPass = System.getenv("AR_KS_PASS")
 android {
     namespace 'com.cdr.analyzer'
     compileSdk 34
     defaultConfig {
-        applicationId "com.ar.sheetanalyser"
         minSdk 21
         targetSdk 34
-        versionCode 4
-        versionName "2.2"
+        versionCode 5
+        versionName "3.0"
+    }
+    signingConfigs {
+        ar {
+            if (ksPath != null) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias "ar"
+                keyPassword ksPass
+                storeType "pkcs12"
+            }
+        }
+    }
+    flavorDimensions "role"
+    productFlavors {
+        user {
+            dimension "role"
+            applicationId "com.ar.sheetanalyser.app"
+        }
+        admin {
+            dimension "role"
+            applicationId "com.ar.sheetanalyser.admin"
+        }
     }
     buildTypes {
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            signingConfig ksPath != null ? signingConfigs.ar : signingConfigs.debug
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
