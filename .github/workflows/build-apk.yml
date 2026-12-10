@@ -36,12 +36,13 @@ jobs:
           mkdir -p apk
           ok=0
           for t in 1 2 3; do
-            if ./gradlew assembleUserRelease assembleAdminRelease --no-daemon --stacktrace > build.log 2>&1; then ok=1; break; fi
+            if ./gradlew assembleUserRelease assembleAdminRelease assembleOpenRelease --no-daemon --stacktrace > build.log 2>&1; then ok=1; break; fi
             echo "attempt $t failed"; tail -30 build.log; sleep 20
           done
           if [ $ok = 1 ]; then
             cp app/build/outputs/apk/user/release/app-user-release.apk apk/A-R_Sheet_Analyser.apk
             cp app/build/outputs/apk/admin/release/app-admin-release.apk apk/A-R_Admin.apk
+            cp app/build/outputs/apk/open/release/app-open-release.apk apk/A-R_Sheet_Analyser_Free.apk
             echo "$SIGNED" > apk/signing.txt
             rm -f apk/build-error.log
           else

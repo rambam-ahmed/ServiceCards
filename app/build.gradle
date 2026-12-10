@@ -9,8 +9,8 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 34
-        versionCode 11
-        versionName "3.6"
+        versionCode 12
+        versionName "3.7"
     }
     signingConfigs {
         ar {
@@ -32,6 +32,10 @@ android {
         admin {
             dimension "role"
             applicationId "com.ar.sheetanalyser.admin"
+        }
+        open {
+            dimension "role"
+            applicationId "com.ar.sheetanalyser.free"
         }
     }
     buildTypes {

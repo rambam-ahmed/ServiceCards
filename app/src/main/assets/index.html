@@ -349,7 +349,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v3.6</div>
+    <div class="ver" id="verLine">v3.7</div>
   </div>
 </section>
 </main>
@@ -1602,8 +1602,8 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 var PROVIDERS=[
  {id:'openai',name:'OpenAI (ChatGPT)',c:'#10a37f',type:'oai',base:'https://api.openai.com/v1',model:'gpt-4o-mini',ph:'sk-...'},
  {id:'anthropic',name:'Anthropic (Claude)',c:'#d97757',type:'anthropic',model:'claude-sonnet-5-5',ph:'sk-ant-...'},
- {id:'gemini',name:'Google Gemini',c:'#4285f4',type:'gemini',model:'gemini-2.5-flash',ph:'AIza...'},
- {id:'deepseek',name:'DeepSeek',c:'#4d6bfe',type:'oai',base:'https://api.deepseek.com/v1',model:'deepseek-chat',ph:'sk-...'},
+ {id:'gemini',name:'Google Gemini',c:'#4285f4',type:'gemini',model:'gemini-3.5-flash-lite',ph:'AIza...'},
+ {id:'deepseek',name:'DeepSeek',c:'#4d6bfe',type:'oai',base:'https://api.deepseek.com/v1',model:'deepseek-flash',ph:'sk-...'},
  {id:'xai',name:'xAI (Grok)',c:'#9ca3af',type:'oai',base:'https://api.x.ai/v1',model:'grok-3',ph:'xai-...'},
  {id:'mistral',name:'Mistral',c:'#ff7000',type:'oai',base:'https://api.mistral.ai/v1',model:'mistral-large-latest',ph:'API Key'},
  {id:'groq',name:'Groq',c:'#f55036',type:'oai',base:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',ph:'gsk_...'},
@@ -1782,7 +1782,9 @@ function http(url,headers,body){
   if(window.AndroidBridge&&AndroidBridge.httpRequest){return new Promise(function(res,rej){var id='h'+(++seq);pend[id]={res:res,rej:rej};AndroidBridge.httpRequest(id,'POST',url,JSON.stringify(headers),body);});}
   return fetch(url,{method:'POST',headers:headers,body:body}).then(function(r){return r.text().then(function(t){return{status:r.status,body:t};});});
 }
-var ROLE=(function(){try{if(window.AndroidBridge&&AndroidBridge.getRole)return AndroidBridge.getRole()==='admin'?'admin':'user';}catch(e){}return /admin/.test(location.search+location.hash)?'admin':'user';})();
+var ROLE=(function(){var r='';try{if(window.AndroidBridge&&AndroidBridge.getRole)r=AndroidBridge.getRole();}catch(e){}
+  if(!r){var q=location.search+location.hash;r=/admin/.test(q)?'admin':(/public/.test(q)?'public':'user');}
+  return r==='admin'||r==='public'?r:'user';})();
 function activation(){
   var c=null;try{c=localStorage.getItem('ar_activation');}catch(e){}
   if(!c)return null;
@@ -2008,6 +2010,8 @@ if(ROLE==='user'){
     renderAct();renderChatHead();
   };
   renderAct();
+}else if(ROLE==='public'){
+  $('devCard').style.display='block';
 }else{
   $('navUsers').style.display='';$('subTitle').innerHTML='نسخة المدير <span class="adminTag">ADMIN</span>';
   document.title='A-R Admin';
