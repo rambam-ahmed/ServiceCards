@@ -13,6 +13,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
@@ -41,6 +44,7 @@ public class MainActivity extends Activity {
     private static final String FOLDER = "A-R Sheet Analyser";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private WebView printView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,6 +173,36 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "ERROR: " + e.getMessage();
             }
+        }
+
+        @JavascriptInterface
+        public void printHtml(final String html, final String jobName) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    final WebView pv = new WebView(MainActivity.this);
+                    pv.getSettings().setJavaScriptEnabled(false);
+                    pv.setWebViewClient(new WebViewClient() {
+                        private boolean done = false;
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                            if (done) return;
+                            done = true;
+                            PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                            if (pm == null) return;
+                            PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(jobName);
+                            PrintAttributes attrs = new PrintAttributes.Builder()
+                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                    .build();
+                            pm.print(jobName, adapter, attrs);
+                        }
+                    });
+                    printView = pv;
+                    pv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+                }
+            });
         }
 
         @JavascriptInterface

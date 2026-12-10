@@ -82,6 +82,10 @@ input[type=file]{display:none}
 .toptw b{display:block;font-size:13px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 16px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface2) 55%,var(--surface))}
 .acts .wide{grid-column:span 3}
+.btn-deep{background:linear-gradient(135deg,#0b1222,#2a1240 60%,#5a0f2a);color:#fff;box-shadow:0 10px 22px -12px rgba(90,15,42,.9);border:1px solid rgba(255,154,26,.45)}
+.btn-deep svg{color:#ff9a1a}
+.wins{display:flex;gap:6px;margin-bottom:10px}.wins button{flex:1;border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:8px;font-weight:800;cursor:pointer;font-size:13px}.wins button.on{background:var(--grad);color:#fff;border-color:transparent}
+#deepframe{width:100%;height:62vh;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--border)}
 .err{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 35%,var(--border));border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
 .note{font-size:12.5px;color:var(--muted);line-height:1.9}
 .note b{color:var(--text)}
@@ -174,6 +178,8 @@ input[type=file]{display:none}
   <symbol id="i-tower" viewBox="0 0 24 24"><path d="M12 10v12M8 22l4-12 4 12M5 7a9 9 0 0 1 14 0M8 9.5a5 5 0 0 1 8 0"/><circle cx="12" cy="10" r="1"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M19 4l2 2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 18h4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
@@ -205,7 +211,8 @@ input[type=file]{display:none}
   <div class="card note">
     <div class="sec-title"><span class="dot"></span>ملاحظات</div>
     • إذا احتوى الملف على أكثر من رقم يُنشأ لكل رقم ملف Excel وخريطة منفصلان.<br>
-    • <b style="color:var(--warn)">البرتقالي</b> في شيت الأرقام المرتبطة = رقم ظهر على أبراج مشتركة مع الرقم المحلَّل.<br>
+    • <b style="color:var(--warn)">البرتقالي الفاتح</b> في شيت الأرقام المرتبطة = رقم ظهر على أبراج مشتركة مع الرقم المحلَّل.<br>
+    • <b>التحليل العميق</b>: يحدد آخر تواجد للرقم مقارنةً بمنطقته المعتادة، والأرقام الأكثر ارتباطاً به في موقعه الأخير، ويُحفظ PDF.<br>
     • التحليل يتم على الجهاز فقط، ولا يُرسَل شيء للإنترنت إلا عند استخدام المساعد الذكي.<br>
     • الحفظ في مجلد: <b>Download/A-R Sheet Analyser</b>
   </div>
@@ -262,7 +269,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver">v2.0</div>
+    <div class="ver">v2.1</div>
   </div>
 </section>
 </main>
@@ -761,7 +768,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       linked: linked.length, services: services.length, towers: towers.length, imeis: imeis.filter(function (i) { return i.imei !== '-1'; }).length,
       files: group.files.join('، ')
     };
-    var A = { group: group, rows: rows, towers: towers, linked: linked, services: services, imeis: imeis, summary: summary, activity: activity };
+    var A = { towerIndex: tw, group: group, rows: rows, towers: towers, linked: linked, services: services, imeis: imeis, summary: summary, activity: activity };
     if (lastSite) {
       var hasC = lastSite.lat != null && lastSite.lon != null;
       var lk = hasC ? (lastSite.lat.toFixed(4) + ',' + lastSite.lon.toFixed(4)) : ('A:' + lastSite.site);
@@ -797,7 +804,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + wbRels + '</Relationships>');
     zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0000FF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
-      '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFA500"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF800080"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFB74D"/></patternFill></fill></fills>' +
+      '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFA500"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF800080"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE5C2"/></patternFill></fill></fills>' +
       '<borders count="2"><border/><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border></borders>' +
       '<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="10">' +
       '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
@@ -889,7 +896,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       sec.lines.forEach(function (l) { sumSheetRows.push([{ v: l, style: 9 }]); });
     });
     var summaries = { name: '📝 Summaries', columns: ['📝 تحليل الرقم وملخص الشيتات'], headerStyle: 5, rows: sumSheetRows, rtl: true, noFilter: true, noFreeze: true, widths: [110] };
-    return [full, towers, linked, services, imei, summary, summaries];
+    var out = [full, towers, linked];
+    if (G.CDR && G.CDR.deepSheet) { try { var dsh = G.CDR.deepSheet(G.CDR.deepAnalysis(A, 24)); if (dsh) out.push(dsh); } catch (e) { } }
+    return out.concat([services, imei, summary, summaries]);
   }
 
   // ---------------- Map HTML ----------------
@@ -994,6 +1003,354 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   G.CDR = { readWorkbook: readWorkbook, readCsv: readCsv, extract: extract, analyze: analyze, buildXlsx: buildXlsx,
     excelSheets: excelSheets, mapHtml: mapHtml, fileBase: fileBase, localNum: localNum, fmtDate: fmtDate, normNum: normNum,
     nidInfo: nidInfo, luhn14: luhn14, numberReport: numberReport, sheetSummaries: sheetSummaries, fmtTime24: fmtTime24, intlNum: intlNum, str: str };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* A-R Sheet Analyser — Deep analysis: recent location vs usual area, and the contacts
+   most likely to lead to the number in its latest location. */
+(function (G) {
+  'use strict';
+  var CDR = G.CDR;
+  var HOUR = 3600000;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fD(ms) { return CDR.fmtDate(ms); }
+  function fT(ms) { return CDR.fmtTime24(ms); }
+  function fDT(ms) { return ms == null ? '—' : fD(ms) + ' ' + fT(ms); }
+  function nAddr(a) { return String(a || '').toLowerCase().replace(/[^0-9a-z\u0621-\u064a]+/g, ''); }
+  function tKey(r) {
+    if (r.lat != null && r.lon != null) return r.lat.toFixed(4) + ',' + r.lon.toFixed(4);
+    if (r.site) return 'A:' + r.site;
+    return null;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function km(a, b) {
+    if (!a || !b) return null;
+    var R = 6371, dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lon - a.lon) * Math.PI / 180;
+    var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function centroid(list) { // [{lat,lon,w}]
+    var sw = 0, la = 0, lo = 0;
+    list.forEach(function (p) { if (p.lat == null) return; sw += p.w; la += p.lat * p.w; lo += p.lon * p.w; });
+    return sw ? { lat: la / sw, lon: lo / sw } : null;
+  }
+  function ago(ms, ref) {
+    var h = (ref - ms) / HOUR;
+    if (h < 1) return 'منذ ' + Math.max(1, Math.round(h * 60)) + ' دقيقة';
+    if (h < 48) return 'منذ ' + Math.round(h) + ' ساعة';
+    return 'منذ ' + Math.round(h / 24) + ' يوم';
+  }
+  function cnt(n, one, few) { return n + ' ' + (n >= 3 && n <= 10 ? few : one); }
+  function area(addr) { // short readable area from an address
+    var a = String(addr || '').replace(/[_#]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var parts = a.split(/\s*[-–,،]\s*/).filter(Boolean);
+    return parts.length > 2 ? parts.slice(-2).join(' - ') : a;
+  }
+
+  function deepAnalysis(A, hours) {
+    hours = hours || 24;
+    var recs = A.rows.map(function (r) { return r.rec; }).filter(function (r) { return r.ts != null; });
+    recs.sort(function (a, b) { return a.ts - b.ts; });
+    var D = { hours: hours, A: A, ok: recs.length > 0 };
+    if (!D.ok) return D;
+    var last = recs[recs.length - 1].ts, start = last - hours * HOUR;
+    var win = recs.filter(function (r) { return r.ts >= start; });
+    var base = recs.filter(function (r) { return r.ts < start; });
+    D.last = last; D.start = start; D.first = recs[0].ts; D.win = win; D.baseCount = base.length;
+
+    // ---- towers: baseline vs window
+    var bT = {}, bLocated = 0;
+    base.forEach(function (r) { var k = tKey(r); if (!k) return; bLocated++; bT[k] = (bT[k] || 0) + 1; });
+    var wT = {}, wList = [];
+    win.forEach(function (r) {
+      var k = tKey(r); if (!k) return;
+      var t = wT[k];
+      if (!t) {
+        var ref = A.towerIndex && A.towerIndex[k];
+        t = wT[k] = { key: k, addr: (ref && ref.addr) || r.site || k, lat: r.lat, lon: r.lon, link: ref ? ref.link : '', count: 0, first: r.ts, last: r.ts, base: bT[k] || 0, total: ref ? ref.count : 0 };
+        wList.push(t);
+      }
+      t.count++; if (r.ts < t.first) t.first = r.ts; if (r.ts > t.last) t.last = r.ts;
+    });
+    var rareLimit = Math.max(2, Math.round(bLocated * 0.01));
+    wList.forEach(function (t) {
+      t.status = t.base === 0 ? (base.length ? 'new' : 'n/a') : (t.base <= rareLimit ? 'rare' : 'usual');
+    });
+    wList.sort(function (a, b) { return b.count - a.count; });
+    D.towers = wList;
+    D.newTowers = wList.filter(function (t) { return t.status === 'new'; });
+    D.rareTowers = wList.filter(function (t) { return t.status === 'rare'; });
+    var newKeys = {}; wList.forEach(function (t) { if (t.status === 'new' || t.status === 'rare') newKeys[t.key] = 1; });
+    var wAddrSet = {}, newAddrSet = {};
+    win.forEach(function (r) { if (r.site) { wAddrSet[nAddr(r.site)] = 1; var k = tKey(r); if (k && newKeys[k]) newAddrSet[nAddr(r.site)] = 1; } });
+
+    // usual area (baseline) vs current area (window)
+    var bTop = Object.keys(bT).sort(function (a, b) { return bT[b] - bT[a]; }).slice(0, 3).map(function (k) { var ref = A.towerIndex[k] || {}; return { key: k, addr: ref.addr || k.replace(/^A:/, ''), count: bT[k], lat: ref.lat, lon: ref.lon, link: ref.link }; });
+    D.usual = bTop;
+    D.usualC = centroid(bTop.map(function (t) { return { lat: t.lat, lon: t.lon, w: t.count }; }));
+    D.currentC = centroid(wList.map(function (t) { return { lat: t.lat, lon: t.lon, w: t.count }; }));
+    D.distance = km(D.usualC, D.currentC);
+    var lastLoc = null; for (var i = win.length - 1; i >= 0; i--) if (tKey(win[i])) { lastLoc = win[i]; break; }
+    D.lastLoc = lastLoc ? wT[tKey(lastLoc)] : null; D.lastLocTs = lastLoc ? lastLoc.ts : null;
+    D.moved = D.distance != null ? D.distance >= 20 : (D.newTowers.length > 0 && D.newTowers.reduce(function (s, t) { return s + t.count; }, 0) >= Math.max(3, win.length * 0.3));
+
+    // movement path (tower changes)
+    var path = [], prev = null;
+    win.forEach(function (r) {
+      var k = tKey(r); if (!k) return;
+      if (!prev || prev.key !== k) { prev = { key: k, addr: wT[k].addr, from: r.ts, to: r.ts, n: 1, status: wT[k].status, link: wT[k].link }; path.push(prev); }
+      else { prev.to = r.ts; prev.n++; }
+    });
+    D.path = path;
+
+    // ---- contacts
+    var info = {}; A.linked.forEach(function (L) { info[L.num] = L; });
+    var baseCnt = {}; base.forEach(function (r) { if (r.other) baseCnt[r.other] = (baseCnt[r.other] || 0) + 1; });
+    var C = {}, list = [];
+    win.forEach(function (r) {
+      if (!r.other || !/^201[0125]\d{8}$/.test(r.other)) return;
+      var c = C[r.other];
+      if (!c) { c = C[r.other] = { num: r.other, calls: 0, out: 0, inc: 0, sec: 0, onNew: 0, same: 0, bShared: {}, bOnNew: 0, first: r.ts, last: r.ts, base: baseCnt[r.other] || 0, bSites: {} }; list.push(c); }
+      c.calls++; if (r.dir === 'OUT') c.out++; else c.inc++; c.sec += r.dur || 0;
+      c.last = Math.max(c.last, r.ts); c.first = Math.min(c.first, r.ts);
+      var k = tKey(r); if (k && newKeys[k]) c.onNew++;
+      if (r.oSite) {
+        var na = nAddr(r.oSite); c.bSites[r.oSite] = (c.bSites[r.oSite] || 0) + 1;
+        if (r.site && na === nAddr(r.site)) c.same++;
+        if (wAddrSet[na]) c.bShared[na] = r.oSite;
+        if (newAddrSet[na]) c.bOnNew++;
+      }
+    });
+    list.forEach(function (c) {
+      var L = info[c.num] || {};
+      c.name = L.name || ''; c.idInfo = L.info || null; c.totalCalls = L.calls || c.calls;
+      c.minutes = Math.round(c.sec / 60); c.shared = Object.keys(c.bShared).map(function (k) { return c.bShared[k]; });
+      c.bSite = Object.keys(c.bSites).sort(function (a, b) { return c.bSites[b] - c.bSites[a]; })[0] || '';
+      c.isNew = D.baseCount > 0 && c.base === 0;
+      var recent = (last - c.last) <= 6 * HOUR;
+      c.score = c.calls * 3 + Math.min(c.minutes, 60) * 0.5 + c.onNew * 4 + c.same * 8 + c.shared.length * 6 + c.bOnNew * 10 + (c.isNew ? 6 : 0) + (recent ? 4 : 0) + c.out;
+      var R = [];
+      if (c.same) R.push({ t: 'على نفس البرج وقت المكالمة ×' + c.same, k: 'hot' });
+      if (c.bOnNew) R.push({ t: 'يتواجد على الأبراج الجديدة ×' + c.bOnNew, k: 'hot' });
+      if (c.shared.length && !c.same) R.push({ t: 'أبراج مشتركة: ' + c.shared.length, k: 'warm' });
+      if (c.isNew) R.push({ t: 'جهة اتصال جديدة', k: 'warm' });
+      if (c.onNew) R.push({ t: 'تواصل أثناء التواجد بالموقع الجديد ×' + c.onNew, k: 'info' });
+      if (recent) R.push({ t: 'آخر تواصل ' + ago(c.last, last), k: 'info' });
+      if (c.out >= Math.max(2, c.inc * 2)) R.push({ t: 'الرقم هو المبادر بالاتصال', k: 'info' });
+      c.reasons = R;
+      c.level = (c.same || c.bOnNew) ? 3 : (c.shared.length || (c.isNew && c.onNew) ? 2 : 1);
+    });
+    list.sort(function (a, b) { return b.score - a.score || b.last - a.last; });
+    var max = list.length ? list[0].score : 1;
+    list.forEach(function (c) { c.pct = Math.max(4, Math.round(c.score * 100 / (max || 1))); });
+    D.contacts = list;
+    D.colocated = list.filter(function (c) { return c.same || c.shared.length || c.bOnNew; });
+
+    // ---- hourly + stats
+    var hrs = new Array(24).fill(0); win.forEach(function (r) { hrs[new Date(r.ts).getUTCHours()]++; });
+    D.hoursDist = hrs;
+    D.stats = {
+      records: win.length, out: win.filter(function (r) { return r.dir === 'OUT'; }).length, inc: win.filter(function (r) { return r.dir !== 'OUT'; }).length,
+      voice: win.filter(function (r) { return r.voice; }).length, sms: win.filter(function (r) { return r.sms; }).length,
+      minutes: Math.round(win.reduce(function (s, r) { return s + (r.dur || 0); }, 0) / 60), contacts: list.length,
+      towers: wList.length, newTowers: D.newTowers.length, rareTowers: D.rareTowers.length,
+      imeis: Object.keys(win.reduce(function (o, r) { if (r.imei && r.imei !== '-1') o[r.imei] = 1; return o; }, {}))
+    };
+    var allImei = A.imeis.filter(function (i) { return i.imei !== '-1'; }).map(function (i) { return i.imei; });
+    D.newImei = D.stats.imeis.filter(function (x) { return base.every(function (r) { return r.imei !== x; }); }).filter(function () { return base.length > 0; });
+    D.allImei = allImei;
+
+    // ---- findings
+    var F = [], S = A.summary;
+    F.push('آخر نشاط مسجّل للرقم ' + fDT(last) + (D.lastLoc ? ' على برج «' + D.lastLoc.addr + '».' : '.'));
+    if (D.baseCount === 0) F.push('كل السجلات تقع داخل نافذة التحليل، لذلك لا توجد فترة سابقة للمقارنة.');
+    else if (D.moved) F.push('⚠️ رُصد انتقال للرقم خلال آخر ' + hours + ' ساعة' + (D.distance != null ? ' بمسافة تقريبية ' + Math.round(D.distance) + ' كم' : '') + ' بعيداً عن منطقة تواجده المعتادة' + (bTop[0] ? ' («' + area(bTop[0].addr) + '»)' : '') + '.');
+    else F.push('الرقم ما زال داخل نطاق تواجده المعتاد' + (D.distance != null ? ' (فرق ' + D.distance.toFixed(1) + ' كم)' : '') + '.');
+    if (D.newTowers.length) F.push('ظهر الرقم على ' + cnt(D.newTowers.length, 'برج جديد', 'أبراج جديدة') + ' لم يظهر عليها من قبل' + (D.rareTowers.length ? ' و' + cnt(D.rareTowers.length, 'برج نادر الظهور', 'أبراج نادرة الظهور') : '') + '.');
+    if (list.length) {
+      var top = list[0];
+      F.push('أكثر رقم ارتباطاً بالرقم في موقعه الأخير: ' + CDR.localNum(top.num) + (top.name ? ' (' + top.name + ')' : '') + ' — ' + top.calls + ' اتصال خلال النافذة' + (top.reasons[0] ? '، ' + top.reasons[0].t : '') + '.');
+    } else F.push('لا توجد اتصالات مع أرقام محمول داخل النافذة الزمنية.');
+    if (D.colocated.length) F.push('🟠 ' + cnt(D.colocated.length, 'رقم', 'أرقام') + ' ظهر على نفس أبراج الرقم خلال النافذة — وهم الأقرب جغرافياً إليه حالياً.');
+    var nc = list.filter(function (c) { return c.isNew; }).length;
+    if (nc) F.push(cnt(nc, 'رقم جديد', 'أرقام جديدة') + ' لم يتواصل معه الرقم قبل هذه الفترة.');
+    if (D.newImei.length) F.push('⚠️ استُخدم جهاز (IMEI) جديد خلال النافذة: ' + D.newImei.join('، ') + '.');
+    D.findings = F;
+
+    // ---- recommendations
+    var Rc = [];
+    list.slice(0, 3).forEach(function (c, i) {
+      Rc.push('أولوية ' + (i + 1) + ': الرقم ' + CDR.localNum(c.num) + (c.name ? ' (' + c.name + ')' : '') + ' — ' + (c.level === 3 ? 'متواجد على نفس أبراج الرقم، ويُرجَّح أنه في محيطه المباشر.' : c.level === 2 ? 'مرتبط بالموقع الجديد، ويُرجَّح أنه على صلة بمكان التواجد الحالي.' : 'الأعلى تواصلاً خلال الفترة الأخيرة.'));
+    });
+    if (D.lastLoc) Rc.push('تركيز البحث الميداني حول آخر برج: «' + D.lastLoc.addr + '»' + (D.lastLoc.link ? ' — ' + D.lastLoc.link : '') + '.');
+    if (D.colocated.length) Rc.push('طلب سجلات الأرقام المتواجدة على نفس الأبراج لتحديد نقاط الالتقاء وأماكن المبيت.');
+    if (D.newImei.length) Rc.push('متابعة الجهاز الجديد (IMEI) لاحتمال استخدام شرائح أخرى عليه.');
+    Rc.push('تحديث التحليل فور ورود سجلات أحدث لمعرفة اتجاه الحركة.');
+    D.recs = Rc;
+    return D;
+  }
+
+  // ---------------- text ----------------
+  function deepText(D) {
+    var A = D.A, S = A.summary, L = [];
+    L.push('🔎 التحليل العميق للرقم: \u200E' + CDR.intlNum(A.group.target) + '\u200E');
+    if (!D.ok) { L.push('لا توجد سجلات مؤرخة.'); return L.join('\n'); }
+    L.push('🕒 النافذة: آخر ' + D.hours + ' ساعة (من ' + fDT(D.start) + ' إلى ' + fDT(D.last) + ')');
+    L.push('');
+    L.push('📌 أهم النتائج:'); D.findings.forEach(function (f) { L.push('• ' + f); });
+    L.push('');
+    if (D.lastLoc) { L.push('📍 آخر تواجد:'); L.push('- ' + D.lastLoc.addr); L.push('🕒 ' + fDT(D.lastLocTs)); if (D.lastLoc.link) L.push('🌍 ' + D.lastLoc.link); L.push(''); }
+    if (D.newTowers.length) { L.push('🆕 الأبراج الجديدة:'); D.newTowers.slice(0, 5).forEach(function (t) { L.push('- ' + t.addr + ' (' + t.count + ' مرة)' + (t.link ? '\n  ' + t.link : '')); }); L.push(''); }
+    L.push('👥 الأرقام الأكثر ارتباطاً في الموقع الأخير:');
+    D.contacts.slice(0, 7).forEach(function (c, i) {
+      L.push((i + 1) + ') ' + CDR.localNum(c.num) + (c.name ? ' — ' + c.name : '') + ' | ' + c.calls + ' اتصال، ' + c.minutes + ' دقيقة | مؤشر الارتباط ' + c.pct + '%');
+      if (c.reasons.length) L.push('   ↳ ' + c.reasons.map(function (r) { return r.t; }).join(' • '));
+    });
+    if (!D.contacts.length) L.push('- لا يوجد');
+    L.push('');
+    L.push('✅ التوصيات:'); D.recs.forEach(function (r) { L.push('• ' + r); });
+    return L.join('\n');
+  }
+
+  // ---------------- PDF-ready HTML ----------------
+  function chip(st) {
+    var m = { 'new': ['جديد', 'new'], rare: ['نادر', 'rare'], usual: ['معتاد', 'usual'], 'n/a': ['—', 'usual'] }[st] || ['—', 'usual'];
+    return '<span class="chip ' + m[1] + '">' + m[0] + '</span>';
+  }
+  function bars(h) {
+    var max = Math.max.apply(null, h) || 1, W = 700, H = 120, bw = W / 24, s = '';
+    for (var i = 0; i < 24; i++) {
+      var v = h[i] / max * (H - 22);
+      s += '<rect x="' + (i * bw + 3) + '" y="' + (H - 16 - v) + '" width="' + (bw - 6) + '" height="' + Math.max(v, 1.5) + '" rx="3" fill="' + (h[i] === max && h[i] ? '#d7263d' : '#f2a65a') + '"/>';
+      if (h[i]) s += '<text x="' + (i * bw + bw / 2) + '" y="' + (H - 20 - v) + '" font-size="10" text-anchor="middle" fill="#334">' + h[i] + '</text>';
+      s += '<text x="' + (i * bw + bw / 2) + '" y="' + (H - 3) + '" font-size="9.5" text-anchor="middle" fill="#667">' + i + '</text>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="direction:ltr">' + s + '</svg>';
+  }
+  function deepHtml(D) {
+    var A = D.A, S = A.summary, now = new Date();
+    var gen = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var st = D.stats || {};
+    var css = '@page{size:A4;margin:12mm 11mm 14mm}*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#14192b}' +
+      'body{font-family:"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;font-size:11.5px;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.wrap{max-width:790px;margin:auto;padding:10px}' +
+      '.cover{border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0b1222 0%,#1c1030 55%,#5a0f2a 100%);color:#fff;padding:18px 20px;position:relative}' +
+      '.cover:after{content:"";position:absolute;left:-40px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,122,26,.18)}' +
+      '.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:12px;opacity:.9}.lg{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#d7263d,#ff9a1a);display:grid;place-items:center;font-weight:900;direction:ltr}' +
+      '.cover h1{margin:12px 0 2px;font-size:23px}.cover .n{font-size:26px;font-weight:900;direction:ltr;text-align:right;letter-spacing:.5px}' +
+      '.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative;z-index:1}.meta div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:6px 8px;font-size:10.5px}.meta b{display:block;font-size:12px}' +
+      '.conf{position:absolute;top:16px;left:18px;font-size:10px;border:1px solid rgba(255,255,255,.4);padding:2px 8px;border-radius:20px;letter-spacing:.5px}' +
+      '.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}.kpi{border:1px solid #e4e7ef;border-radius:10px;padding:8px;text-align:center;background:#f8f9fc}.kpi b{display:block;font-size:17px;font-weight:900}.kpi span{font-size:10px;color:#5b6479}.kpi.hl{background:#fff3e6;border-color:#ffc58a}.kpi.hl b{color:#d9480f}' +
+      'h2{font-size:15px;margin:18px 0 8px;display:flex;align-items:center;gap:8px;page-break-after:avoid}h2 .no{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#d7263d,#ff7a1a);color:#fff;display:grid;place-items:center;font-size:12px}' +
+      '.box{border:1px solid #e4e7ef;border-radius:12px;padding:10px 12px;background:#fff}.find li{margin:3px 0}.find{margin:0;padding-inline-start:18px}' +
+      '.alert{background:#fff4e5;border:1px solid #ffcf99;color:#8a3b00;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px}' +
+      '.ok{background:#ecfdf3;border:1px solid #a6e9c1;color:#0b6b3a}' +
+      '.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.loc b{font-size:12.5px}.loc .k{color:#5b6479;font-size:10.5px}' +
+      'table{width:100%;border-collapse:collapse;font-size:10.5px}thead{display:table-header-group}tr{page-break-inside:avoid}' +
+      'th{background:#0b1222;color:#fff;font-weight:700;padding:6px 5px;text-align:right}td{padding:5px;border-bottom:1px solid #edf0f5;vertical-align:top}tbody tr:nth-child(even) td{background:#fafbfd}' +
+      'tr.hot td{background:#fff1e0!important}tr.warm td{background:#fff8ef!important}' +
+      '.num{direction:ltr;text-align:right;font-weight:800;white-space:nowrap}.c{text-align:center}' +
+      '.chip{display:inline-block;padding:1px 7px;border-radius:20px;font-size:9.5px;font-weight:800}.chip.new{background:#ffe3e3;color:#c92a2a}.chip.rare{background:#fff0d6;color:#b35900}.chip.usual{background:#e7f5ff;color:#1864ab}' +
+      '.r{display:inline-block;margin:1px 0 1px 3px;padding:0 6px;border-radius:5px;font-size:9.5px;background:#eef1f6;color:#3b4256}.r.hot{background:#ffd8a8;color:#8a3b00}.r.warm{background:#ffe8cc;color:#8a4b00}' +
+      '.score{height:7px;border-radius:5px;background:#eef1f6;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}.score i{display:block;height:100%;background:linear-gradient(90deg,#ff9a1a,#d7263d)}' +
+      'a{color:#2747d6;text-decoration:none}.muted{color:#6b7385}.small{font-size:9.5px}' +
+      '.legend{font-size:10px;color:#5b6479;margin-top:6px}.legend span{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin:0 3px 0 10px}' +
+      '.foot{margin-top:18px;border-top:1px solid #e4e7ef;padding-top:8px;display:flex;justify-content:space-between;font-size:9.5px;color:#7a8296}' +
+      '.pb{page-break-before:always}';
+    var h = [];
+    h.push('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deep Analysis ' + esc(S.number) + '</title><style>' + css + '</style></head><body><div class="wrap">');
+    h.push('<div class="cover"><div class="conf">سري — للاستخدام الرسمي</div><div class="brand"><div class="lg">A-R</div>A-R Sheet Analyser</div>' +
+      '<h1>تقرير التحليل العميق</h1><div class="n">' + esc(S.number) + '</div>' +
+      '<div class="meta"><div>الشركة<b>' + esc(S.operator) + '</b></div><div>صاحب الخط<b>' + esc(S.name || '—') + '</b></div>' +
+      '<div>نافذة التحليل<b>آخر ' + D.hours + ' ساعة</b></div><div>تاريخ التقرير<b style="direction:ltr;text-align:right">' + gen + '</b></div></div></div>');
+    if (!D.ok) { h.push('<p>لا توجد سجلات مؤرخة لتحليلها.</p></div></body></html>'); return h.join(''); }
+    h.push('<div class="kpis"><div class="kpi"><b>' + st.records + '</b><span>سجل في النافذة</span></div><div class="kpi"><b>' + st.out + '/' + st.inc + '</b><span>صادر/وارد</span></div>' +
+      '<div class="kpi"><b>' + st.contacts + '</b><span>رقم تواصل</span></div><div class="kpi"><b>' + st.towers + '</b><span>برج</span></div>' +
+      '<div class="kpi' + (st.newTowers ? ' hl' : '') + '"><b>' + st.newTowers + '</b><span>برج جديد</span></div><div class="kpi' + (D.colocated.length ? ' hl' : '') + '"><b>' + D.colocated.length + '</b><span>متواجد معه</span></div></div>');
+    h.push('<div class="muted small">الفترة: من ' + fDT(D.start) + ' إلى ' + fDT(D.last) + ' — مقارنةً بـ ' + D.baseCount + ' سجل سابق منذ ' + fDT(D.first) + '</div>');
+
+    // 1 executive summary
+    h.push('<h2><span class="no">1</span>الملخص التنفيذي</h2>');
+    if (D.baseCount && D.moved) h.push('<div class="alert">⚠️ مؤشر انتقال: الرقم يتواجد حالياً خارج منطقته المعتادة' + (D.distance != null ? ' بنحو ' + Math.round(D.distance) + ' كم' : '') + '.</div>');
+    else if (D.baseCount) h.push('<div class="alert ok">✔ الرقم ما زال داخل نطاق تواجده المعتاد.</div>');
+    h.push('<div class="box"><ul class="find">' + D.findings.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>');
+
+    // 2 location
+    h.push('<h2><span class="no">2</span>الموقع المعتاد مقابل الموقع الحالي</h2><div class="two">');
+    h.push('<div class="box loc"><div class="k">المنطقة المعتادة (قبل النافذة)</div>' + (D.usual.length ? D.usual.map(function (t) { return '<div style="margin-top:6px"><b>' + esc(t.addr) + '</b><div class="small muted">' + t.count + ' مرة' + (t.link ? ' • <a href="' + esc(t.link) + '">خريطة</a>' : '') + '</div></div>'; }).join('') : '<div class="muted">لا توجد بيانات سابقة</div>') + '</div>');
+    h.push('<div class="box loc" style="border-color:#ffc58a;background:#fffaf3"><div class="k">آخر تواجد</div>' + (D.lastLoc ? '<div style="margin-top:6px"><b>' + esc(D.lastLoc.addr) + '</b><div class="small muted">' + fDT(D.lastLocTs) + ' • ' + chip(D.lastLoc.status) + (D.lastLoc.link ? ' • <a href="' + esc(D.lastLoc.link) + '">خريطة</a>' : '') + '</div></div>' : '<div class="muted">لا يوجد موقع مسجل</div>') +
+      (D.distance != null ? '<div style="margin-top:8px" class="small">المسافة بين مركز المنطقتين: <b>' + D.distance.toFixed(1) + ' كم</b></div>' : '') + '</div></div>');
+
+    // 3 towers in window
+    h.push('<h2><span class="no">3</span>أبراج التواجد خلال النافذة</h2><table><thead><tr><th>#</th><th>البرج</th><th class="c">الحالة</th><th class="c">مرات (النافذة)</th><th class="c">مرات سابقاً</th><th>أول/آخر ظهور</th><th>خريطة</th></tr></thead><tbody>');
+    D.towers.forEach(function (t, i) {
+      h.push('<tr class="' + (t.status === 'new' ? 'hot' : t.status === 'rare' ? 'warm' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(t.addr) + '</td><td class="c">' + chip(t.status) + '</td><td class="c"><b>' + t.count + '</b></td><td class="c">' + t.base + '</td><td class="small" style="direction:ltr;text-align:right">' + fT(t.first) + ' → ' + fT(t.last) + '<br>' + fD(t.last) + '</td><td>' + (t.link ? '<a href="' + esc(t.link) + '">فتح</a>' : '') + '</td></tr>');
+    });
+    if (!D.towers.length) h.push('<tr><td colspan="7" class="muted">لا توجد أبراج مسجلة في النافذة</td></tr>');
+    h.push('</tbody></table>');
+
+    // 4 contacts ranking
+    h.push('<h2 class="pb"><span class="no">4</span>الأرقام الأكثر ارتباطاً في الموقع الأخير</h2>');
+    h.push('<div class="small muted" style="margin-bottom:6px">مؤشر الارتباط يجمع: عدد الاتصالات والمدة، والتواجد على نفس البرج وقت المكالمة، والظهور على أبراج الرقم الجديدة، وحداثة التواصل، وكون جهة الاتصال جديدة.</div>');
+    h.push('<table><thead><tr><th>#</th><th>الرقم</th><th>الاسم / البيانات</th><th class="c">اتصالات</th><th class="c">دقائق</th><th class="c">صادر/وارد</th><th>آخر تواصل</th><th>مؤشر الارتباط</th></tr></thead><tbody>');
+    D.contacts.slice(0, 40).forEach(function (c, i) {
+      var id = c.idInfo;
+      h.push('<tr class="' + (c.level === 3 ? 'hot' : c.level === 2 ? 'warm' : '') + '"><td>' + (i + 1) + '</td><td class="num">' + CDR.localNum(c.num) + '</td><td>' + esc(c.name || '—') +
+        (id ? '<div class="small muted">' + esc(id.nid) + ' • ' + esc(id.gov) + ' • ' + esc(id.gender) + '</div>' : '') +
+        (c.bSite ? '<div class="small muted">📡 ' + esc(c.bSite) + '</div>' : '') +
+        '<div>' + c.reasons.map(function (r) { return '<span class="r ' + r.k + '">' + esc(r.t) + '</span>'; }).join('') + '</div></td>' +
+        '<td class="c"><b>' + c.calls + '</b></td><td class="c">' + c.minutes + '</td><td class="c">' + c.out + '/' + c.inc + '</td><td class="small" style="direction:ltr;text-align:right">' + fDT(c.last) + '</td>' +
+        '<td><span class="score"><i style="width:' + c.pct + '%"></i></span> <b>' + c.pct + '%</b></td></tr>');
+    });
+    if (!D.contacts.length) h.push('<tr><td colspan="8" class="muted">لا توجد اتصالات مع أرقام محمول داخل النافذة</td></tr>');
+    h.push('</tbody></table><div class="legend"><span style="background:#ffd8a8"></span>متواجد على نفس أبراج الرقم<span style="background:#ffe8cc"></span>مرتبط بالموقع الجديد</div>');
+
+    // 5 co-location
+    h.push('<h2><span class="no">5</span>التواجد المشترك (نفس الأبراج)</h2>');
+    if (D.colocated.length) {
+      h.push('<table><thead><tr><th>الرقم</th><th>الاسم</th><th class="c">مكالمات من نفس البرج</th><th class="c">على الأبراج الجديدة</th><th>الأبراج المشتركة</th></tr></thead><tbody>');
+      D.colocated.forEach(function (c) { h.push('<tr class="hot"><td class="num">' + CDR.localNum(c.num) + '</td><td>' + esc(c.name || '—') + '</td><td class="c"><b>' + c.same + '</b></td><td class="c">' + c.bOnNew + '</td><td class="small">' + esc(c.shared.join(' | ') || c.bSite) + '</td></tr>'); });
+      h.push('</tbody></table>');
+    } else h.push('<div class="box muted">لم يُرصد تواجد مشترك على نفس الأبراج داخل النافذة' + (A.group.format.id === 'vodafone' || A.group.format.id === 'orange' ? '.' : ' (ملفات هذه الشركة لا تتضمن موقع الطرف الآخر).') + '</div>');
+
+    // 6 movement + hours
+    h.push('<h2><span class="no">6</span>مسار التحرك خلال النافذة</h2><table><thead><tr><th>#</th><th>من</th><th>إلى</th><th>البرج</th><th class="c">الحالة</th><th class="c">سجلات</th></tr></thead><tbody>');
+    var P = D.path.length > 60 ? D.path.slice(-60) : D.path;
+    P.forEach(function (p, i) { h.push('<tr class="' + (p.status === 'new' ? 'hot' : p.status === 'rare' ? 'warm' : '') + '"><td>' + (i + 1) + '</td><td class="small" style="direction:ltr;text-align:right">' + fDT(p.from) + '</td><td class="small" style="direction:ltr;text-align:right">' + fT(p.to) + '</td><td>' + esc(p.addr) + '</td><td class="c">' + chip(p.status) + '</td><td class="c">' + p.n + '</td></tr>'); });
+    if (!P.length) h.push('<tr><td colspan="6" class="muted">لا يوجد</td></tr>');
+    h.push('</tbody></table>' + (D.path.length > 60 ? '<div class="small muted">يُعرض آخر 60 تنقلاً من ' + D.path.length + '.</div>' : ''));
+    h.push('<h2><span class="no">7</span>توزيع النشاط على ساعات اليوم (النافذة)</h2><div class="box">' + bars(D.hoursDist) + '</div>');
+
+    // 8 timeline
+    h.push('<h2 class="pb"><span class="no">8</span>السجل الزمني التفصيلي</h2><table><thead><tr><th>التوقيت</th><th class="c">الاتجاه</th><th>الخدمة</th><th>الطرف الآخر</th><th class="c">المدة (ث)</th><th>البرج</th></tr></thead><tbody>');
+    var T = D.win.slice().reverse().slice(0, 250);
+    T.forEach(function (r) {
+      var k = tKey(r), stt = k && D.towers.filter(function (t) { return t.key === k; })[0];
+      h.push('<tr class="' + (stt && stt.status === 'new' ? 'warm' : '') + '"><td class="small" style="direction:ltr;text-align:right;white-space:nowrap">' + fDT(r.ts) + '</td><td class="c">' + (r.dir === 'OUT' ? '⬆️ صادر' : '⬇️ وارد') + '</td><td class="small">' + esc(r.service) + '</td><td class="num">' + esc(CDR.localNum(r.other)) + '</td><td class="c">' + Math.round(r.dur || 0) + '</td><td class="small">' + esc(r.site || '') + '</td></tr>');
+    });
+    h.push('</tbody></table>' + (D.win.length > 250 ? '<div class="small muted">يُعرض أحدث 250 سجلاً من ' + D.win.length + '.</div>' : ''));
+
+    // 9 recommendations
+    h.push('<h2><span class="no">9</span>التوصيات</h2><div class="box"><ol class="find">' + D.recs.map(function (r) { return '<li>' + esc(r).replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>') + '</li>'; }).join('') + '</ol></div>');
+    h.push('<div class="small muted" style="margin-top:8px">ملاحظة: مؤشرات هذا التقرير استنتاجات آلية من بيانات السجلات، وتحتاج إلى تحقق ميداني قبل الاعتماد عليها.</div>');
+    h.push('<div class="foot"><span>A-R Sheet Analyser — تقرير التحليل العميق</span><span style="direction:ltr">' + esc(S.number) + ' • ' + gen + '</span></div>');
+    h.push('</div></body></html>');
+    return h.join('');
+  }
+
+  function deepSheet(D) {
+    var rows = [];
+    if (!D.ok) return null;
+    D.contacts.forEach(function (c, i) {
+      var id = c.idInfo || {}, st = c.level === 3 ? 7 : (c.level === 2 ? 7 : 0);
+      var row = [i + 1, CDR.localNum(c.num), c.name, id.nid || '', id.gov || '', c.calls, c.minutes, c.out, c.inc, c.same, c.bOnNew, c.shared.length, c.isNew ? 'نعم' : '', fDT(c.last), c.pct, c.reasons.map(function (r) { return r.t; }).join(' • ')];
+      rows.push(c.level >= 2 ? row.map(function (v) { return { v: v === '' ? ' ' : v, style: st }; }) : row);
+    });
+    return { name: '🔎 Deep Analysis', headerStyle: 1,
+      columns: ['#', 'الرقم', 'الاسم', 'الرقم القومي', 'المحافظة', 'اتصالات (آخر ' + D.hours + 'س)', 'دقائق', 'صادر', 'وارد', 'نفس البرج', 'على الأبراج الجديدة', 'أبراج مشتركة', 'جهة جديدة', 'آخر تواصل', 'مؤشر الارتباط %', 'الأسباب'],
+      rows: rows };
+  }
+
+  CDR.deepAnalysis = deepAnalysis; CDR.deepText = deepText; CDR.deepHtml = deepHtml; CDR.deepSheet = deepSheet;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -1106,6 +1463,7 @@ function renderResults(errors){
       '<div class="spark"><div class="lbl"><span>النشاط على مدار اليوم (0 ← 23)</span><span>'+S.towers+' برج • '+S.minutes+' دقيقة</span></div>'+spark(X.hours)+'</div>'+
       (t?'<div class="toptw">'+ICON('tower','color:var(--brand);margin-top:2px')+'<div><b>أكثر برج: '+t.count+' مرة</b>'+esc(t.addr)+'</div></div>':'')+
       '<div class="acts"><button class="btn btn-primary btn-sm wide" data-a="rep" data-i="'+i+'">'+ICON('doc')+' تحليل الرقم</button>'+
+      '<button class="btn btn-deep btn-sm wide" data-a="deep" data-i="'+i+'">'+ICON('radar')+' التحليل العميق — آخر تواجد والأشخاص المرتبطين</button>'+
       '<button class="btn btn-green btn-sm" data-a="xl" data-i="'+i+'">'+ICON('xl')+' Excel</button>'+
       '<button class="btn btn-blue btn-sm" data-a="html" data-i="'+i+'">'+ICON('map')+' HTML</button>'+
       '<button class="btn btn-soft btn-sm" data-a="view" data-i="'+i+'">'+ICON('eye')+' الخريطة</button>'+
@@ -1141,7 +1499,23 @@ function closeSheet(){$('ov').classList.remove('on');$('shBody').innerHTML='';}
 $('shClose').onclick=closeSheet;$('ov').onclick=function(e){if(e.target===this)closeSheet();};
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">$1</a>');}
 var curText='';
-$('shFoot').onclick=function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');if(a==='copy')copy(curText);if(a==='share')share(curText);};
+$('shFoot').onclick=function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');if(a==='copy')copy(curText);if(a==='share')share(curText);if(a==='pdf')savePdf();if(a==='dhtml'&&deepCur)save(deepName()+'.html','text/html',deepCur.html);};
+var deepCur=null;
+function openDeep(o,hrs){
+  var D=CDR.deepAnalysis(o.A,hrs),html=CDR.deepHtml(D);deepCur={o:o,D:D,html:html,hrs:hrs};curText=CDR.deepText(D);
+  var body='<div class="wins">'+[12,24,48,72].map(function(h){return '<button data-h="'+h+'"'+(h===hrs?' class="on"':'')+'>آخر '+h+' ساعة</button>';}).join('')+'</div>'+
+    '<div class="report" style="margin-bottom:10px;max-height:none">'+linkify(curText.split('\n\n📍')[0])+'</div><iframe id="deepframe"></iframe>';
+  openSheet('🔎 التحليل العميق — '+esc(o.A.summary.number),body,
+    '<button class="btn btn-primary" data-a="pdf">'+ICON('pdf')+' حفظ PDF</button><button class="btn btn-soft" data-a="dhtml">'+ICON('map')+' HTML</button><button class="btn btn-soft" data-a="copy">'+ICON('copy')+' نسخ</button><button class="btn btn-soft" data-a="share">'+ICON('share')+'</button>');
+  $('deepframe').srcdoc=html;
+  document.querySelector('.wins').onclick=function(e){var b=e.target.closest('button');if(b)openDeep(o,+b.getAttribute('data-h'));};
+}
+function deepName(){return 'A_R_DEEP_'+deepCur.o.base+'_'+deepCur.hrs+'h';}
+function savePdf(){
+  if(!deepCur)return;
+  if(window.AndroidBridge&&AndroidBridge.printHtml){try{AndroidBridge.printHtml(deepCur.html,deepName());toast('اختر "حفظ كـ PDF" ثم اضغط زر الحفظ',4500);}catch(e){toast('⚠️ '+e.message);}return;}
+  var f=$('deepframe');try{f.contentWindow.focus();f.contentWindow.print();}catch(e){var w=window.open('');w.document.write(deepCur.html);w.document.close();w.print();}
+}
 var FOOT='<button class="btn btn-primary" data-a="copy">'+ICON('copy')+' نسخ</button><button class="btn btn-soft" data-a="share">'+ICON('share')+' مشاركة</button>';
 
 $('results').onclick=async function(e){
@@ -1158,9 +1532,10 @@ $('results').onclick=async function(e){
       [].forEach.call(document.querySelectorAll('.seg button'),function(x){x.classList.toggle('on',x.getAttribute('data-k')===String(k));});};
     show(0);document.querySelector('.seg').onclick=function(ev){var x=ev.target.closest('button');if(x)show(x.getAttribute('data-k')==='all'?'all':+x.getAttribute('data-k'));};
   }
+  else if(a==='deep'){openDeep(o,24);}
   else if(a==='ask'){$('ctxSel').value=String(outputs.indexOf(o));go('p-ai');$('q').focus();}
   else if(a==='zip'){
-    var z=new JSZip();outputs.forEach(function(o){z.file('A_R_CALLS_'+o.base+'.xlsx',o.xlsx);z.file('A_R_CALLS_'+o.base+'.html',o.html);z.file('A_R_REPORT_'+o.base+'.txt',CDR.numberReport(o.A));});
+    var z=new JSZip();outputs.forEach(function(o){z.file('A_R_CALLS_'+o.base+'.xlsx',o.xlsx);z.file('A_R_CALLS_'+o.base+'.html',o.html);z.file('A_R_REPORT_'+o.base+'.txt',CDR.numberReport(o.A));z.file('A_R_DEEP_'+o.base+'_24h.html',CDR.deepHtml(CDR.deepAnalysis(o.A,24)));});
     var d=new Date(),p2=function(n){return('0'+n).slice(-2);};
     save('A_R_Analysis_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+'.zip','application/zip',await z.generateAsync({type:'uint8array'}));
   }
@@ -1207,6 +1582,7 @@ function contextFor(o,maxRows){
   L.push('### الرقم المحلَّل: '+S.number+' — '+S.operator+(S.name?' — صاحب الخط: '+S.name:'')+(S.nid?' — الرقم القومي: '+S.nid:''));
   L.push('\n#### تحليل الرقم\n'+CDR.numberReport(A));
   CDR.sheetSummaries(A).forEach(function(s){L.push('\n#### '+s.title+'\n'+s.lines.join('\n'));});
+  try{L.push('\n#### التحليل العميق (آخر 24 ساعة: آخر تواجد والأرقام الأكثر ارتباطاً)\n'+CDR.deepText(CDR.deepAnalysis(A,24)));}catch(e){}
   L.push('\n#### الأبراج (CSV)\ncount,address,lat,lon');
   A.towers.slice(0,80).forEach(function(t){L.push([t.count,t.addr,t.lat==null?'':t.lat,t.lon==null?'':t.lon].map(csvCell).join(','));});
   L.push('\n#### الأرقام المرتبطة (CSV)\nnumber,name,calls,out,in,minutes,national_id,birth,governorate,gender,common_towers,same_tower_calls,b_site');
@@ -1243,7 +1619,7 @@ function renderChatHead(){
   $('keyBanner').innerHTML=(!c.key&&c.p.id!=='custom')?'<div class="banner">'+ICON('key','color:var(--warn)')+'<span>أضف مفتاح API لوكيل الذكاء الاصطناعي لبدء المحادثة.</span><button class="btn btn-sm btn-primary" id="toSet">الإعدادات</button></div>':'';
   var t=$('toSet');if(t)t.onclick=function(){go('p-set');};
 }
-var QUICK=['ما رأيك في نمط نشاط هذا الرقم؟','من أكثر الأرقام تواصلاً ليلاً؟','استخرج جدولاً بالأرقام ذات الأبراج المشتركة','ابحث عن رقم: ','ما أوقات وأماكن التواجد المعتادة؟','لخّص أهم 5 ملاحظات للتحقيق'];
+var QUICK=['أين يُرجَّح تواجده الآن ومن أقرب الناس له؟','ما رأيك في نمط نشاط هذا الرقم؟','من أكثر الأرقام تواصلاً ليلاً؟','استخرج جدولاً بالأرقام ذات الأبراج المشتركة','ابحث عن رقم: ','ما أوقات وأماكن التواجد المعتادة؟','لخّص أهم 5 ملاحظات للتحقيق'];
 $('quick').innerHTML=QUICK.map(function(q){return '<button>'+esc(q)+'</button>';}).join('');
 $('quick').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('q').value=b.textContent;$('q').focus();if(!/: $/.test(b.textContent))send();};
 function md(t){
