@@ -18,14 +18,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac)}
 textarea{resize:vertical;min-height:70px}
 label{display:block;font-size:13px;color:var(--mut);margin:12px 2px 5px}
 .hide{display:none!important}
-/* lock */
-#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;background:radial-gradient(circle at 50% 20%,#3a1f63,#0b0d18 70%)}
-#lock .logo{width:86px;height:86px;border-radius:26px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 10px 40px #c04bf266}
-#lock h1{margin:4px 0 0;font-size:22px;color:#fff}
-#lock p{margin:0;color:#b7b0d6;font-size:14px}
-#lock input{max-width:320px;text-align:center;direction:ltr;background:#ffffff14;border-color:#ffffff30;color:#fff;font-size:18px;letter-spacing:2px}
-#lock button{max-width:320px;width:100%}
-#lockErr{color:var(--bad);min-height:20px;font-size:14px}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 /* layout */
@@ -78,21 +70,11 @@ h2{font-size:17px;margin:4px 0 12px}
 </style>
 </head>
 <body>
-<div id="lock">
-  <div class="logo">🔒</div>
-  <h1>A-R Agent Hub</h1>
-  <p>أدخل كلمة المرور لفتح التطبيق</p>
-  <input id="pw" type="password" autocomplete="off" placeholder="••••••••">
-  <button class="pri" id="unlockBtn">فتح</button>
-  <div id="lockErr"></div>
-</div>
-
-<div id="app" class="hide">
+<div id="app">
   <header>
     <div class="av" id="hAv">؟</div>
     <div class="t"><b id="hName">—</b><small id="hSub">—</small></div>
     <button class="ib" id="themeBtn" title="المظهر">🌓</button>
-    <button class="ib" id="lockBtn" title="قفل">🔒</button>
   </header>
   <main id="main"></main>
   <nav>
@@ -107,7 +89,6 @@ h2{font-size:17px;margin:4px 0 12px}
 
 <script>
 'use strict';
-const PW_HASH='28fa34edeafa369efaca55c6ee6e0da8a25f900ee9c7500427c6cd7d4389294f';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -130,18 +111,6 @@ const save=k=>DB.set(k,S[k]);
 const agent=()=>S.agents.find(a=>a.id===S.activeAgent)||S.agents[0];
 const persona=()=>S.personas.find(p=>p.id===S.activePersona)||S.personas[0];
 const histKey=p=>'hist_'+p.id, memKey=p=>'mem_'+p.id;
-
-/* ---------- lock ---------- */
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function tryUnlock(){
-  const v=$('#pw').value;
-  if(await sha(v)===PW_HASH){$('#lock').classList.add('hide');$('#app').classList.remove('hide');$('#pw').value='';$('#lockErr').textContent='';render()}
-  else{$('#lockErr').textContent='كلمة المرور غير صحيحة';const l=$('#lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');$('#pw').select()}
-}
-window.lockApp=()=>{$('#app').classList.add('hide');$('#lock').classList.remove('hide');$('#pw').value='';setTimeout(()=>$('#pw').focus(),100)};
-$('#unlockBtn').onclick=tryUnlock;
-$('#pw').onkeydown=e=>{if(e.key==='Enter')tryUnlock()};
-$('#lockBtn').onclick=lockApp;
 
 /* ---------- theme ---------- */
 function applyTheme(){document.body.classList.toggle('light',S.theme==='light')}
@@ -448,11 +417,8 @@ function vSettings(){
   <button class="pri" id="ctxs" style="width:100%">حفظ</button></div>
   <div class="card"><h2>💾 نسخة احتياطية</h2><p class="hint">انسخ كل البيانات (الوكلاء، الشخصيات، المحادثات، الذاكرة) واحفظها في مكان آمن، أو الصقها هنا لاسترجاعها.</p>
   <div class="row"><button id="exp">📋 نسخ النسخة الاحتياطية</button><button id="imp">📥 استرجاع</button></div></div>
-  <div class="card"><h2>🔒 الأمان</h2><p class="hint">التطبيق يُقفل تلقائياً عند الخروج منه ويطلب كلمة المرور عند العودة. لا يمكن تصوير الشاشة داخل التطبيق.</p>
-  <button id="lk" style="width:100%">قفل الآن</button></div>
-  <p class="hint" style="text-align:center">A-R Agent Hub · الإصدار 1.0</p></div>`;
+  <p class="hint" style="text-align:center">A-R Agent Hub · الإصدار 1.1</p></div>`;
   $('#ctxs').onclick=()=>{S.ctx=Math.max(6,Math.min(200,+$('#ctx').value||40));save('ctx');toast('تم ✓')};
-  $('#lk').onclick=lockApp;
   $('#exp').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ah_'))o[k]=localStorage.getItem(k)}copy(JSON.stringify(o))};
   $('#imp').onclick=()=>sheet(`<h2>استرجاع نسخة احتياطية</h2><textarea id="impTx" rows="8" dir="ltr" placeholder="الصق النسخة هنا"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="impGo">استرجاع</button><button id="impNo">إلغاء</button></div>`,s=>{
     s.querySelector('#impNo').onclick=closeSheet;
@@ -469,7 +435,7 @@ let sheetEl=null;
 function sheet(html,bind){closeSheet();sheetEl=document.createElement('div');sheetEl.className='sheet';sheetEl.innerHTML='<div>'+html+'</div>';sheetEl.onclick=e=>{if(e.target===sheetEl)closeSheet()};document.body.appendChild(sheetEl);bind&&bind(sheetEl)}
 function closeSheet(){if(sheetEl){sheetEl.remove();sheetEl=null}}
 
-setTimeout(()=>$('#pw').focus(),300);
+render();
 </script>
 </body>
 </html>

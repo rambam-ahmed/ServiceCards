@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -23,12 +22,10 @@ import java.util.Iterator;
 
 public class MainActivity extends Activity {
     private WebView web;
-    private boolean wentAway = false;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -53,18 +50,6 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
-    }
-
-    @Override
-    protected void onStop() { super.onStop(); wentAway = true; }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (wentAway && web != null) {
-            wentAway = false;
-            web.evaluateJavascript("window.lockApp&&lockApp()", null);
-        }
     }
 
     @Override
