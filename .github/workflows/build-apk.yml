@@ -1,7 +1,7 @@
-name: Build Mostashar APK
+name: Build Agent Hub APK
 on:
   push:
-    branches: [mostashar-app]
+    branches: [ai-agent-hub]
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,7 +39,7 @@ jobs:
             echo "attempt $t failed"; tail -40 build.log; sleep 20
           done
           if [ $ok = 1 ]; then
-            cp app/build/outputs/apk/release/app-release.apk apk/Mostashar.apk
+            cp app/build/outputs/apk/release/app-release.apk apk/AgentHub.apk
             echo "$SIGNED" > apk/signing.txt
             rm -f apk/build-error.log
           else

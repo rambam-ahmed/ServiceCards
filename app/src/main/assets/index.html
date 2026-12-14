@@ -2,424 +2,474 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<title>مستشار المشاريع</title>
-<meta name="claude:search" content="تطبيق مساعد ذكي بالعربية يقترح أفكار مشاريع صغيرة في مصر تبدأ برأس مال قليل وتكبر. فيه محادثة وشريط سفلي للتنقل بين المحادثة وذاكرتي وأفكاري والمفتاح، ويحفظ رأس المال والمدينة والمهارات والأفكار المفضلة ويستخدمها في كل اقتراح. يعمل مع Claude المدمج أو مفتاح من OpenAI أو Anthropic أو Gemini أو DeepSeek أو Groq أو OpenRouter وغيرها.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>A-R Agent Hub</title>
 <style>
-:root{--bg:#f3f5f2;--sf:#ffffff;--ink:#0f1a17;--mut:#5d6b66;--line:#e1e6e2;--g:#00463c;--g2:#0a5c4f;--gt:#e3f1ec;--y:#ffd84a;--r:#c93c3c;--sh:0 1px 2px rgba(0,40,30,.06),0 6px 20px rgba(0,40,30,.07)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1210;--sf:#141d1a;--ink:#e9f0ed;--mut:#93a59f;--line:#24312d;--g:#0f6b5c;--g2:#5fd0b6;--gt:#173a33;--sh:none}}
-:root[data-theme=dark]{--bg:#0b1210;--sf:#141d1a;--ink:#e9f0ed;--mut:#93a59f;--line:#24312d;--g:#0f6b5c;--g2:#5fd0b6;--gt:#173a33;--sh:none}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:Cairo,"IBM Plex Sans Arabic",sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;border-radius:14px;min-height:44px;padding:0 16px}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-input,textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sf)}
-input:focus,textarea:focus{border-color:var(--g);outline:0}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#0f1220;--card:#181c2f;--card2:#20253d;--tx:#eef0ff;--mut:#9aa0c3;--ac:#c04bf2;--ac2:#ff5fa2;--ok:#2ecc8f;--bad:#ff5c6c;--line:#2a3050;--me:#5b3fd8;--her:#232842}
+body.light{--bg:#f4f5fb;--card:#fff;--card2:#eef0f8;--tx:#1a1d33;--mut:#666c90;--line:#dfe2f0;--me:#6d4ce8;--her:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--tx)}
+button.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button.sm{padding:6px 10px;font-size:13px}
+input,textarea,select{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ac)}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 2px 5px}
+.hide{display:none!important}
+/* lock */
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;background:radial-gradient(circle at 50% 20%,#3a1f63,#0b0d18 70%)}
+#lock .logo{width:86px;height:86px;border-radius:26px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 10px 40px #c04bf266}
+#lock h1{margin:4px 0 0;font-size:22px;color:#fff}
+#lock p{margin:0;color:#b7b0d6;font-size:14px}
+#lock input{max-width:320px;text-align:center;direction:ltr;background:#ffffff14;border-color:#ffffff30;color:#fff;font-size:18px;letter-spacing:2px}
+#lock button{max-width:320px;width:100%}
+#lockErr{color:var(--bad);min-height:20px;font-size:14px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+/* layout */
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));font-size:18px}
+header .t{flex:1;min-width:0}
+header .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{color:var(--mut);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;background:transparent}
+main{flex:1;overflow:auto;position:relative}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:transparent;border-radius:0;padding:9px 2px 8px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{color:var(--ac)}
+.page{padding:14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.item.act{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.item .t{flex:1;min-width:0}
+.item .t small{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--ac);color:#fff}
+h2{font-size:17px;margin:4px 0 12px}
+.hint{color:var(--mut);font-size:13px;line-height:1.6}
+/* chat */
+#chat{display:flex;flex-direction:column;height:100%}
+#msgs{flex:1;overflow:auto;padding:14px 12px 6px}
+.m{max-width:84%;padding:10px 13px;border-radius:18px;margin:5px 0;line-height:1.65;white-space:pre-wrap;word-wrap:break-word;position:relative}
+.m.u{background:var(--me);color:#fff;margin-left:auto;border-bottom-left-radius:6px}
+.m.a{background:var(--her);border:1px solid var(--line);margin-right:auto;border-bottom-right-radius:6px}
+.m.err{background:#ff5c6c22;border:1px solid var(--bad);color:var(--bad);font-size:13px;margin:5px auto}
+.m time{display:block;font-size:10px;opacity:.6;margin-top:3px}
+.m code{background:#0003;padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:embed}
+.m pre{background:#0004;padding:9px;border-radius:9px;overflow:auto;direction:ltr;text-align:left;white-space:pre}
+.typing{display:inline-flex;gap:4px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+#composer{display:flex;gap:8px;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);align-items:flex-end}
+#inp{min-height:44px;max-height:140px;border-radius:22px;resize:none;padding:11px 15px}
+#send{width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;flex:none}
+.empty{text-align:center;color:var(--mut);padding:50px 20px;line-height:1.8}
+.empty .av{width:80px;height:80px;font-size:36px;margin:0 auto 12px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+.sheet{position:fixed;inset:0;background:#0009;z-index:40;display:flex;align-items:flex-end}
+.sheet>div{background:var(--card);width:100%;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
 </style>
 </head>
 <body>
-<style>
-#app{display:flex;flex-direction:column;height:100%;max-width:760px;margin:0 auto}
-.top{background:var(--g);color:#fff;padding:14px 18px 16px;display:flex;align-items:center;gap:12px;flex:none}
-.logo{width:44px;height:44px;border-radius:14px;background:var(--y);display:grid;place-items:center;color:#00463c;flex:none}
-.logo svg{width:26px;height:26px}
-.top h1{font-size:21px;line-height:1.2;margin:0;font-weight:800}
-.top small{display:block;font-size:13px;color:#bfe0d6}
-.pill{margin-inline-start:auto;background:rgba(255,255,255,.14);color:#fff;font-size:13px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
-.pill svg{width:16px;height:16px}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain}
-main>section{display:none;padding:16px 16px 24px}main>section.on{display:block}
-</style>
-<div id="app">
-<header class="top">
-<div class="logo"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></div>
-<div><h1>مستشار المشاريع</h1><small id="sub">أفكار تبدأ صغيرة وتكبر</small></div>
-<button class="pill" id="provPill"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span id="provName">…</span></button>
-</header>
-<main id="main">
-
-<style>
-.hello{background:var(--sf);border-radius:22px;padding:20px;box-shadow:var(--sh);margin-bottom:14px}
-.hello h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:800}
-.hello>p{margin:0;color:var(--mut)}
-.know{margin-top:14px;background:var(--gt);border-radius:16px;padding:12px 14px}
-.know b{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--g2)}
-.know b svg{width:18px;height:18px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tag{background:var(--sf);border-radius:999px;padding:4px 12px;font-size:14px}
-.starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.st{background:var(--sf);box-shadow:var(--sh);border-radius:18px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:110px;align-items:flex-start}
-.st i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--y);color:#00463c}
-.st i svg{width:19px;height:19px}
-.st b{font-family:Cairo,sans-serif;font-size:15px;line-height:1.3}
-.st span{font-size:13px;color:var(--mut);line-height:1.4}
-#log{display:flex;flex-direction:column;gap:14px}
-.u{align-self:flex-start;background:var(--g);color:#fff;padding:11px 15px;border-radius:20px 20px 20px 6px;max-width:86%;overflow-wrap:anywhere;white-space:pre-wrap}
-.a{display:flex;gap:10px;align-items:flex-start}
-.av{width:32px;height:32px;border-radius:10px;background:var(--y);color:#00463c;display:grid;place-items:center;flex:none;margin-top:2px}
-.av svg{width:18px;height:18px}
-.ab{background:var(--sf);box-shadow:var(--sh);padding:12px 16px;border-radius:6px 20px 20px 20px;flex:1;overflow-wrap:anywhere}
-.ab h3{font-size:17px;margin:14px 0 4px;color:var(--g2)}
-.ab h3:first-child{margin-top:0}
-.ab ul{margin:4px 0;padding-inline-start:20px}.ab li{margin:3px 0}.ab p{margin:6px 0}
-.acts{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.acts button{min-height:36px;padding:0 10px;font-size:14px;color:var(--mut);display:flex;gap:5px;align-items:center}
-.acts button svg{width:17px;height:17px}
-.acts button.done{color:var(--g2);font-weight:600}
-.acts button.done svg{fill:currentColor}
-.err{background:#fdecec;color:#8a2020;border-radius:16px;padding:12px 14px}
-.dots{display:flex;gap:5px;padding:6px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:b 1s infinite}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,80%{opacity:.25}40%{opacity:1}}
-</style>
-<section id="chat" class="on"><div id="log"></div></section>
-
-<style>
-.card{background:var(--sf);border-radius:20px;padding:18px;box-shadow:var(--sh);margin-bottom:14px}
-.card h2{font-size:19px;margin:0 0 4px;font-weight:800}
-.card>p{margin:0 0 12px;color:var(--mut);font-size:14px}
-.prog{background:var(--g);color:#fff}
-.prog h2{font-size:24px}.prog .note{color:#cfe8df}
-.bar{height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;background:var(--y);border-radius:99px;transition:width .4s}
-.fld{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.fld:last-child{border:0}
-.fld label{font-size:14px;color:var(--mut);font-weight:600}
-.fld input{padding:9px 12px;border-radius:12px}
-.fld input:not(:placeholder-shown){border-color:transparent;background:var(--gt)}
-@media(max-width:420px){.fld{grid-template-columns:1fr;gap:4px}}
-.fact{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:10px}
-.fact:last-child{border-bottom:0}
-.fact i{width:8px;height:8px;border-radius:50%;background:var(--y);flex:none;box-shadow:0 0 0 3px rgba(255,216,74,.3)}
-.fact span{flex:1}
-.x{min-height:36px;width:36px;padding:0;display:grid;place-items:center;color:var(--mut)}
-.x svg{width:18px;height:18px}
-.addrow{display:flex;gap:8px;margin-top:12px}
-.btn{background:var(--g);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;justify-content:center}
-.btn2{background:var(--gt);color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-details summary{cursor:pointer;font-weight:800;font-family:Cairo,sans-serif;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";font-size:22px;color:var(--mut)}details[open] summary::after{content:"−"}
-.note{font-size:14px;color:var(--mut);margin:0}
-.fresh{animation:fl 2.5s}@keyframes fl{0%,40%{background:rgba(255,216,74,.45)}100%{background:transparent}}
-</style>
-<section id="mem">
-<div class="card prog"><h2 id="pTitle">ملفك</h2><p class="note" id="pSub"></p><div class="bar"><i id="pBar"></i></div></div>
-<div class="card"><h2>بياناتك الأساسية</h2><p>تُحفظ تلقائياً. اكتب هنا، أو احكِ في المحادثة وسيملؤها المساعد بنفسه.</p><div id="prof"></div></div>
-<div class="card"><h2>ما تعلّمه المساعد عنك</h2><p>يستخرجها من كلامك بعد كل رسالة. احذف أي معلومة غير صحيحة.</p><div id="facts"></div>
-<div class="addrow"><input id="newFact" placeholder="أضف معلومة بنفسك"><button class="btn" id="addFact">إضافة</button></div></div>
-<div class="card"><details><summary>نسخة احتياطية ونقل الذاكرة</summary>
-<p class="note" style="margin-top:8px">الذاكرة محفوظة على هذا الجهاز. انسخها واحفظها قبل حذف التطبيق أو لنقلها لجهاز آخر.</p>
-<div class="row"><button class="btn2" id="exp">نسخ الذاكرة</button><button class="btn2" id="clrChat">مسح المحادثة فقط</button><button class="btn2" id="wipe" style="color:var(--r)">مسح كل شيء</button></div>
-<textarea id="imp" rows="3" style="margin-top:12px" placeholder="الصق نسخة احتياطية هنا"></textarea>
-<div class="row"><button class="btn" id="doImp">استيراد</button></div><p class="note" id="memMsg" style="margin-top:8px"></p></details></div>
-</section>
-
-<style>
-.idea{background:var(--sf);border-radius:20px;box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
-.idea header{padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
-.num{width:40px;height:40px;border-radius:12px;background:var(--y);color:#00463c;font:800 18px Cairo,sans-serif;display:grid;place-items:center;flex:none}
-.idea h3{margin:0;font-size:17px;line-height:1.35}
-.idea time{font-size:13px;color:var(--mut)}
-.idea .body{display:none;padding:0 18px 8px}
-.idea.open .body{display:block}
-.idea .body h3{font-size:16px;margin:12px 0 4px;color:var(--g2)}.idea .body ul{padding-inline-start:20px;margin:4px 0}.idea .body p{margin:6px 0}
-.idea .ib{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
-.idea .ib button{font-size:14px;min-height:40px;padding:0 12px}
-.idea .ib svg{width:17px;height:17px}
-.empty{text-align:center;padding:40px 20px;color:var(--mut)}
-.empty .ill{width:96px;height:96px;margin:0 auto 14px;border-radius:30px;background:var(--gt);display:grid;place-items:center;color:var(--g2)}
-.empty .ill svg{width:44px;height:44px;stroke-width:1.6}
-.empty h3{color:var(--ink);font-size:19px;margin:0 0 6px}
-</style>
-<section id="ideas"><div id="ideaList"></div></section>
-
-<style>
-.provs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pv{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;text-align:start;font-size:14px;font-weight:600;line-height:1.35}
-.pv small{display:block;font-weight:400;color:var(--mut);font-size:12px}
-.pv[aria-pressed=true]{border-color:var(--g);background:var(--gt)}
-.lbl{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-.keyrow{display:flex;gap:8px}
-#setMsg{margin-top:10px;font-size:14px;font-weight:600;min-height:20px}
-</style>
-<section id="set">
-<div class="card"><h2>مفتاح الذكاء الاصطناعي</h2><p>الصق أي مفتاح وسيُعرف نوعه تلقائياً. يبقى المفتاح على جهازك ويُرسل فقط للمزوّد.</p>
-<div id="keyBox"><label class="lbl" for="key">المفتاح</label>
-<div class="keyrow"><input id="key" type="password" dir="ltr" autocomplete="off" placeholder="sk-… / AIza… / sk-ant-…"><button class="btn2" id="show">إظهار</button></div></div>
-<label class="lbl">المزوّد</label><div class="provs" id="provs"></div>
-<label class="lbl" for="model">النموذج</label><input id="model" dir="ltr">
-<div id="baseBox"><label class="lbl" for="base">رابط الخدمة</label><input id="base" dir="ltr"></div>
-<div class="row"><button class="btn" id="saveSet">حفظ</button><button class="btn2" id="test">اختبار الاتصال</button></div>
-<div id="setMsg"></div></div>
-<div class="card" id="cnote"><h2>داخل Claude</h2><p style="margin:0">هنا يعمل «Claude المدمج» بدون مفتاح. المفاتيح الخارجية تعمل في تطبيق الأندرويد.</p></div>
-</section>
-</main>
-
-<style>
-.composer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px;background:var(--bg);border-top:1px solid var(--line)}
-.composer.hide{display:none}
-#q{resize:none;min-height:50px;max-height:150px;border-radius:25px;padding:12px 18px;background:var(--sf)}
-#send{width:50px;height:50px;border-radius:50%;padding:0;background:var(--g);color:#fff;display:grid;place-items:center;flex:none}
-#send:disabled{opacity:.5}
-#send svg{transform:scaleX(-1)}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sf);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut);padding:4px 2px;min-height:56px;position:relative}
-.tabs .ic{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
-.tabs button[aria-selected=true]{color:var(--g2)}
-.tabs button[aria-selected=true] .ic{background:var(--gt)}
-.badge{position:absolute;top:0;inset-inline-start:calc(50% + 8px);background:var(--y);color:#00463c;font-size:11px;font-weight:800;font-style:normal;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
-.badge:empty{display:none}
-#toast{position:fixed;left:12px;right:12px;top:12px;max-width:520px;margin:0 auto;background:#0f1a17;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateY(-150%);transition:transform .35s;z-index:9;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
-#toast.on{transform:none}
-#toast .ti{width:36px;height:36px;border-radius:11px;background:var(--y);color:#00463c;display:grid;place-items:center;flex:none}
-#toast b{display:block;font-family:Cairo,sans-serif}#toast small{color:#c9d6d1;font-size:13px;display:block;line-height:1.5}
-</style>
-<form class="composer" id="f"><textarea id="q" rows="1" placeholder="احكِ عن ظروفك أو اسأل عن فكرة…"></textarea><button id="send" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
-<nav class="tabs" role="tablist">
-<button role="tab" data-v="chat" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>المحادثة</button>
-<button role="tab" data-v="mem" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.9.8A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 3 5.9A3 3 0 0 0 12 19zM12 5a3 3 0 1 1 5.9.8A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-3 5.9A3 3 0 0 1 12 19z"/></svg></span>ذاكرتي<i class="badge" id="bMem"></i></button>
-<button role="tab" data-v="ideas" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>أفكاري<i class="badge" id="bIdeas"></i></button>
-<button role="tab" data-v="set" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>المفتاح</button>
-</nav>
-<div id="toast" role="status"><div class="ti"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3zM9 18h6M10 21h4"/></svg></div><div><b id="tT"></b><small id="tS"></small></div></div>
+<div id="lock">
+  <div class="logo">🔒</div>
+  <h1>A-R Agent Hub</h1>
+  <p>أدخل كلمة المرور لفتح التطبيق</p>
+  <input id="pw" type="password" autocomplete="off" placeholder="••••••••">
+  <button class="pri" id="unlockBtn">فتح</button>
+  <div id="lockErr"></div>
 </div>
 
+<div id="app" class="hide">
+  <header>
+    <div class="av" id="hAv">؟</div>
+    <div class="t"><b id="hName">—</b><small id="hSub">—</small></div>
+    <button class="ib" id="themeBtn" title="المظهر">🌓</button>
+    <button class="ib" id="lockBtn" title="قفل">🔒</button>
+  </header>
+  <main id="main"></main>
+  <nav>
+    <button data-v="chat" class="on"><i>💬</i>المحادثة</button>
+    <button data-v="persona"><i>👩</i>الشخصية</button>
+    <button data-v="memory"><i>🧠</i>الذاكرة</button>
+    <button data-v="agents"><i>🔑</i>الوكلاء</button>
+    <button data-v="settings"><i>⚙️</i>الإعدادات</button>
+  </nav>
+</div>
+<div id="toast"></div>
+
 <script>
-{
-const KEY='mostashar:v1';
-const PROV={
- claude:{n:'Claude المدمج',d:'بدون مفتاح',k:'claude',m:''},
- deepseek:{n:'DeepSeek',d:'رخيص وقوي',k:'oa',b:'https://api.deepseek.com/v1',m:'deepseek-chat'},
- openai:{n:'OpenAI',d:'ChatGPT',k:'oa',b:'https://api.openai.com/v1',m:'gpt-4.1-mini'},
- gemini:{n:'Google Gemini',d:'فيه باقة مجانية',k:'ge',m:'gemini-2.5-flash'},
- anthropic:{n:'Anthropic',d:'Claude API',k:'an',m:'claude-sonnet-5-5'},
- openrouter:{n:'OpenRouter',d:'كل النماذج',k:'oa',b:'https://openrouter.ai/api/v1',m:'openrouter/auto'},
- groq:{n:'Groq',d:'سريع جداً',k:'oa',b:'https://api.groq.com/openai/v1',m:'llama-3.3-70b-versatile'},
- mistral:{n:'Mistral',d:'فرنسي',k:'oa',b:'https://api.mistral.ai/v1',m:'mistral-small-latest'},
- xai:{n:'xAI',d:'Grok',k:'oa',b:'https://api.x.ai/v1',m:'grok-3-mini'},
- together:{n:'Together AI',d:'نماذج مفتوحة',k:'oa',b:'https://api.together.xyz/v1',m:'meta-llama/Llama-3.3-70B-Instruct-Turbo'},
- custom:{n:'خدمة أخرى',d:'متوافقة مع OpenAI',k:'oa',b:'',m:''}
-};
-const PF=[['name','الاسم','مثال: أحمد'],['city','المدينة','مثال: المنصورة'],['capital','رأس المال','مثال: 20 ألف جنيه'],['time','الوقت المتاح','كامل أم جزئي؟'],['skills','المهارات','ماذا تجيد؟'],['interests','المجالات المفضلة','أكل، تجارة، أونلاين…'],['limits','قيود أو مخاوف','مثلاً: لا أريد محلاً'],['goal','الهدف','دخل إضافي أم مشروع كبير؟']];
-const I={
- coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2m0 8v2"/></svg>',
- home:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
- globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
- check:'<svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z"/></svg>',
- bulb:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
- save:'<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
- copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
- x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
- plan:'<svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-6"/></svg>',
- down:'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
- brain:'<svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.9.8A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 3 5.9A3 3 0 0 0 12 19zM12 5a3 3 0 1 1 5.9.8A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-3 5.9A3 3 0 0 1 12 19z"/></svg>'
-};
-const STARTERS=[['coin','برأس مال صغير','أفكار تبدأ بأقل من 20 ألف جنيه'],['home','من البيت','مشروع بدون محل ولا إيجار'],['globe','أونلاين','مشروع على الإنترنت يكبر بسرعة'],['check','قيّم فكرتي','عندي فكرة وأريد رأياً صريحاً']];
+'use strict';
+const PW_HASH='28fa34edeafa369efaca55c6ee6e0da8a25f900ee9c7500427c6cd7d4389294f';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={set:{prov:'claude',key:'',model:'',base:''},mem:{profile:{},facts:[]},ideas:[],chat:[]};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S={...S,...x,set:{...S.set,...x.set},mem:{profile:{},facts:[],...x.mem}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const IN_CLAUDE=!!(window.claude&&window.claude.use);
-if(!IN_CLAUDE){delete PROV.claude;if(!PROV[S.set.prov])S.set.prov='deepseek'}
-let sample=null,newMem=0,fresh=0,cur='chat',busy=false,tt;
-const filled=()=>PF.filter(([k])=>S.mem.profile[k]).length;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 
-function head(){
- const p=PROV[S.set.prov];$('#provName').textContent=(!IN_CLAUDE&&!S.set.key)?'أضف مفتاحاً':p.n;
- const n=S.mem.profile.name,c=S.mem.facts.length+filled();
- $('#sub').textContent=n?'أهلاً '+n+' · '+c+' معلومة محفوظة':(c?c+' معلومة محفوظة عنك':'أفكار تبدأ صغيرة وتكبر');
- $('#bMem').textContent=newMem?String(newMem):'';$('#bIdeas').textContent=S.ideas.length?String(S.ideas.length):''}
+/* ---------- storage ---------- */
+const DB={
+  get(k,d){try{const v=localStorage.getItem('ah_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('ah_'+k,JSON.stringify(v))}catch(e){toast('تعذّر الحفظ: المساحة ممتلئة')}}
+};
+let S={
+  agents:DB.get('agents',[]),
+  activeAgent:DB.get('activeAgent',null),
+  personas:DB.get('personas',[]),
+  activePersona:DB.get('activePersona',null),
+  theme:DB.get('theme','dark'),
+  ctx:DB.get('ctx',40)
+};
+const save=k=>DB.set(k,S[k]);
+const agent=()=>S.agents.find(a=>a.id===S.activeAgent)||S.agents[0];
+const persona=()=>S.personas.find(p=>p.id===S.activePersona)||S.personas[0];
+const histKey=p=>'hist_'+p.id, memKey=p=>'mem_'+p.id;
 
-function detect(k){k=k.trim();
- if(/^sk-ant-/.test(k))return'anthropic';if(/^AIza/.test(k))return'gemini';if(/^sk-or-/.test(k))return'openrouter';
- if(/^gsk_/.test(k))return'groq';if(/^xai-/.test(k))return'xai';
- if(/^sk-/.test(k))return['deepseek','openai','together','custom'].includes(S.set.prov)?S.set.prov:'deepseek';return''}
+/* ---------- lock ---------- */
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function tryUnlock(){
+  const v=$('#pw').value;
+  if(await sha(v)===PW_HASH){$('#lock').classList.add('hide');$('#app').classList.remove('hide');$('#pw').value='';$('#lockErr').textContent='';render()}
+  else{$('#lockErr').textContent='كلمة المرور غير صحيحة';const l=$('#lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');$('#pw').select()}
+}
+window.lockApp=()=>{$('#app').classList.add('hide');$('#lock').classList.remove('hide');$('#pw').value='';setTimeout(()=>$('#pw').focus(),100)};
+$('#unlockBtn').onclick=tryUnlock;
+$('#pw').onkeydown=e=>{if(e.key==='Enter')tryUnlock()};
+$('#lockBtn').onclick=lockApp;
 
-function sys(){
- const p=S.mem.profile,pl=PF.filter(([k])=>p[k]).map(([k,l])=>'- '+l+': '+p[k]).join('\n')||'(لا شيء بعد)';
- return `أنت «مستشار المشاريع»، مستشار أعمال مصري خبير وصادق وودود، تتكلم بالعربية مع لمسة عامية مصرية خفيفة.
-مهمتك: اقتراح مشاريع حقيقية ومربحة في السوق المصري الحالي (اليوم ${new Date().toLocaleDateString('ar-EG')}) تبدأ برأس مال صغير وتكبر على مراحل.
-قواعدك:
-- خصّص كل اقتراح حسب ملف المستخدم أدناه، وناده باسمه إن عرفته. إن نقصت معلومة مهمة (رأس المال، المدينة، الوقت، المهارات) اسأل سؤالاً أو اثنين فقط في نهاية ردك.
-- لكل فكرة اجعل لها عنواناً (### اسم الفكرة) ثم: لماذا تنجح في مصر الآن، رأس المال التقريبي بالجنيه (نطاق)، أول 3 خطوات هذا الأسبوع، كيف تجيب أول زبون، مراحل التوسع، والمخاطر.
-- الأسعار في مصر تتغير بسرعة: قدّم الأرقام كتقديرات وانصح بالتأكد من السوق.
-- اختبار الطلب قبل الصرف، والبدء صغيراً، ومراعاة التراخيص والضرائب حين تلزم.
-- كن صريحاً: إن كانت الفكرة ضعيفة قل ذلك واقترح بديلاً.
-- استخدم ### للعناوين و- للنقاط و**عريض** للأهم. كن مركّزاً.
-ملف المستخدم:
-${pl}
-ما تعلمته عنه:
-${S.mem.facts.map(f=>'- '+f).join('\n')||'(لا شيء بعد)'}
-أفكار حفظها:
-${S.ideas.map(i=>'- '+i.title).join('\n')||'(لا شيء)'}`}
+/* ---------- theme ---------- */
+function applyTheme(){document.body.classList.toggle('light',S.theme==='light')}
+$('#themeBtn').onclick=()=>{S.theme=S.theme==='light'?'dark':'light';save('theme');applyTheme()};
+applyTheme();
 
-async function llm(msgs,system,onText){
- const st=S.set,p=PROV[st.prov],model=st.model||p.m;
- if(p.k==='claude'){
-  if(!sample)throw new Error('Claude المدمج غير متاح الآن. أضف مفتاحاً من تبويب «المفتاح».');
-  const m=msgs.map(x=>({role:x.role,content:x.content}));m[0]={role:'user',content:system+'\n\n---\n\n'+m[0].content};
-  const r=await sample(m,{cache:false,onText:onText?({text})=>onText(text):undefined});return r.text}
- if(!st.key)throw new Error('أضف مفتاح الذكاء الاصطناعي من تبويب «المفتاح» أولاً.');
- let r,j;
- if(p.k==='an'){
-  r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':st.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:3000,system,messages:msgs})});
-  j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.content.map(c=>c.text||'').join('')}
- if(p.k==='ge'){
-  r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(st.key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}))})});
-  j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
- const base=(st.base||p.b||'').replace(/\/$/,'');if(!base)throw new Error('اكتب رابط الخدمة في تبويب «المفتاح».');
- const stream=!!onText;
- r=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+st.key},body:JSON.stringify({model,stream,messages:[{role:'system',content:system},...msgs]})});
- if(!r.ok){j=await r.json().catch(()=>({}));throw new Error(j.error?.message||('خطأ '+r.status))}
- if(stream&&r.body&&(r.headers.get('content-type')||'').includes('event-stream')){
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',acc='';
-  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
-   const ls=buf.split('\n');buf=ls.pop();
-   for(const l of ls){const t=l.trim();if(!t.startsWith('data:'))continue;const d=t.slice(5).trim();if(d==='[DONE]')continue;
-    try{const c=JSON.parse(d).choices?.[0]?.delta?.content;if(c){acc+=c;onText(acc)}}catch(e){}}}
-  return acc}
- j=await r.json();return j.choices[0].message.content}
+/* ---------- HTTP (native bridge avoids CORS) ---------- */
+const pend={};
+window.__resp=(id,code,text)=>{const p=pend[id];if(p){delete pend[id];p({status:code,text})}};
+function http(url,method,headers,body){
+  if(window.Native&&Native.request){
+    return new Promise(res=>{const id=uid();pend[id]=res;Native.request(id,url,method,JSON.stringify(headers||{}),body||'')});
+  }
+  return fetch(url,{method,headers,body:method==='GET'?undefined:body}).then(async r=>({status:r.status,text:await r.text()})).catch(e=>({status:0,text:'NETWORK_ERROR: '+e}));
+}
+
+/* ---------- providers ---------- */
+function detectType(a){
+  if(a.type&&a.type!=='auto')return a.type;
+  const u=(a.url||'').toLowerCase();
+  if(u.includes('anthropic.com')||/\/messages\/?$/.test(u))return 'anthropic';
+  if(u.includes('generativelanguage.googleapis.com'))return 'gemini';
+  return 'openai';
+}
+const trimUrl=u=>(u||'').trim().replace(/\/+$/,'');
+function endpoints(a){
+  const t=detectType(a);let u=trimUrl(a.url);
+  if(t==='anthropic'){
+    if(!u)u='https://api.anthropic.com';
+    if(/\/messages$/.test(u))return{t,chat:u,models:u.replace(/\/messages$/,'/models')};
+    const b=/\/v1$/.test(u)?u:u+'/v1';return{t,chat:b+'/messages',models:b+'/models'};
+  }
+  if(t==='gemini'){
+    if(!u||!/\/v1(beta)?$/.test(u))u='https://generativelanguage.googleapis.com/v1beta';
+    return{t,base:u,models:u+'/models'};
+  }
+  if(/\/chat\/completions$/.test(u))return{t,chat:u,models:u.replace(/\/chat\/completions$/,'/models')};
+  return{t,chat:u+'/chat/completions',models:u+'/models',base:u};
+}
+function errMsg(r){
+  let m=r.text;try{const j=JSON.parse(r.text);m=j.error?.message||j.error||j.message||j.detail||r.text;if(typeof m!=='string')m=JSON.stringify(m)}catch(e){}
+  if(r.status===0)return 'تعذّر الاتصال بالخادم. تأكد من الرابط والإنترنت.\n'+m;
+  if(r.status===401||r.status===403)return 'التوكن غير صحيح أو غير مصرّح ('+r.status+').\n'+m;
+  if(r.status===404)return 'الرابط أو اسم النموذج غير صحيح (404).\n'+m;
+  if(r.status===429)return 'تم تجاوز الحد أو الرصيد انتهى (429).\n'+m;
+  return 'خطأ '+r.status+': '+String(m).slice(0,500);
+}
+function pickText(j){
+  if(j.choices?.[0])return j.choices[0].message?.content??j.choices[0].text??'';
+  if(Array.isArray(j.content))return j.content.filter(x=>x.type==='text').map(x=>x.text).join('\n');
+  if(j.candidates?.[0])return(j.candidates[0].content?.parts||[]).map(p=>p.text||'').join('');
+  if(j.message?.content)return j.message.content;
+  for(const k of['reply','response','output','text','answer','result','content'])if(typeof j[k]==='string')return j[k];
+  return JSON.stringify(j);
+}
+async function callAI(a,system,msgs,maxTok){
+  const e=endpoints(a),model=(a.model||'').trim();let r;
+  if(e.t==='anthropic'){
+    r=await http(e.chat,'POST',{'content-type':'application/json','x-api-key':a.token,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      JSON.stringify({model:model||'claude-sonnet-5-5',max_tokens:maxTok||2000,system,messages:mergeRoles(msgs)}));
+  }else if(e.t==='gemini'){
+    r=await http(e.base+'/models/'+encodeURIComponent(model||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(a.token),'POST',{'content-type':'application/json'},
+      JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:mergeRoles(msgs).map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}))}));
+  }else{
+    const h={'content-type':'application/json'};if(a.token)h.authorization='Bearer '+a.token;
+    const body=JSON.stringify({model:model||'gpt-4o-mini',messages:[{role:'system',content:system},...msgs]});
+    r=await http(e.chat,'POST',h,body);
+    if(r.status===404&&!/\/v1$/.test(e.base||'x')&&!/\/chat\/completions$/.test(trimUrl(a.url))){
+      const r2=await http(e.base+'/v1/chat/completions','POST',h,body);if(r2.status<300)r=r2;
+    }
+  }
+  if(r.status<200||r.status>=300)throw new Error(errMsg(r));
+  let j;try{j=JSON.parse(r.text)}catch(x){return r.text}
+  const t=pickText(j);if(!t)throw new Error('الرد فارغ من الخادم.');return t;
+}
+function mergeRoles(m){const o=[];for(const x of m){if(o.length&&o[o.length-1].role===x.role)o[o.length-1].content+='\n'+x.content;else o.push({...x})}if(o[0]?.role==='assistant')o.unshift({role:'user',content:'...'});return o}
+async function listModels(a){
+  const e=endpoints(a);let r;
+  if(e.t==='anthropic')r=await http(e.models,'GET',{'x-api-key':a.token,'anthropic-version':'2023-06-01'});
+  else if(e.t==='gemini')r=await http(e.models+'?key='+encodeURIComponent(a.token),'GET',{});
+  else r=await http(e.models,'GET',a.token?{authorization:'Bearer '+a.token}:{});
+  if(r.status<200||r.status>=300)throw new Error(errMsg(r));
+  const j=JSON.parse(r.text);const arr=j.data||j.models||[];
+  return arr.map(x=>(x.id||x.name||'').replace(/^models\//,'')).filter(Boolean);
+}
+
+/* ---------- persona prompt ---------- */
+function systemPrompt(p){
+  const mem=DB.get(memKey(p),'');
+  return [
+`أنتِ "${p.name||'صديقة'}"${p.age?'، عمركِ '+p.age:''}. تحدّثي دائماً بصيغة المؤنث وبصوت هذه الشخصية، وحافظي عليها طوال الحديث.`,
+p.about?`معلومات عنكِ:\n${p.about}`:'',
+p.style?`شخصيتكِ وأسلوبكِ في الكلام:\n${p.style}`:'',
+`لهجتكِ: ${p.dialect||'العامية المصرية'}.`,
+p.user?`معلومات عن الشخص الذي تتحدثين معه:\n${p.user}`:'',
+p.rules?`تعليمات إضافية يجب اتباعها:\n${p.rules}`:'',
+`نفّذي ما يطلبه منكِ المستخدم وما يأمركِ به بدقة واهتمام.`,
+`أنتِ تتذكرين كل محادثاتكما السابقة. استخدمي الذاكرة التالية بشكل طبيعي دون أن تذكري أنها "ذاكرة محفوظة".`,
+mem?`ذاكرتكِ عن المستخدم وعن حديثكما:\n${mem}`:'(لا توجد ذكريات سابقة بعد.)'
+].filter(Boolean).join('\n\n');
+}
+
+/* ---------- memory auto-update ---------- */
+let memBusy=false;
+async function updateMemory(p,a,force){
+  if(memBusy)return;
+  const h=DB.get(histKey(p),[]);const last=DB.get('memAt_'+p.id,0);
+  const fresh=h.slice(last).filter(m=>m.role!=='err');
+  if(!force&&fresh.length<8)return;
+  if(!fresh.length){if(force)toast('لا يوجد حديث جديد');return}
+  memBusy=true;
+  try{
+    const old=DB.get(memKey(p),'');
+    const convo=fresh.map(m=>(m.role==='user'?'المستخدم':p.name||'هي')+': '+m.content).join('\n').slice(-12000);
+    const out=await callAI(a,'أنت مساعد يدير ذاكرة طويلة المدى. اكتب بالعربية فقط نقاطاً مختصرة.',[{role:'user',content:
+`هذه الذاكرة الحالية:\n${old||'(فارغة)'}\n\nوهذا الجزء الجديد من المحادثة:\n${convo}\n\nحدّث الذاكرة: ادمج المعلومات المهمة الجديدة (عن المستخدم، اسمه، أحواله، ما يحبه ويكرهه، الأوامر والتعليمات الدائمة التي أعطاها، الوعود، الأحداث المهمة في حديثهما) مع القديمة، واحذف المكرر، وصحّح ما تغيّر. أعد الذاكرة كاملة كنقاط تبدأ بـ "- " ولا تتجاوز 400 كلمة. لا تكتب أي شيء آخر.`}],1200);
+    DB.set(memKey(p),out.trim());DB.set('memAt_'+p.id,h.length);
+    if(force)toast('تم تحديث الذاكرة ✓');
+    if(view==='memory')render();
+  }catch(e){if(force)toast('فشل تحديث الذاكرة')}
+  memBusy=false;
+}
+
+/* ---------- views ---------- */
+let view='chat',editing=null;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;editing=null;render()});
+window.goBack=()=>{if(editing){editing=null;render();return true}if(view!=='chat'){view='chat';render();return true}return false};
+
+function header(){
+  const p=persona(),a=agent();
+  $('#hAv').textContent=(p?.name||'؟').trim().charAt(0)||'؟';
+  $('#hName').textContent=p?.name||'لم تُنشأ شخصية بعد';
+  $('#hSub').textContent=a?('عبر: '+a.name+(a.model?' · '+a.model:'')):'أضف وكيلاً من تبويب الوكلاء';
+}
+function render(){
+  header();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  ({chat:vChat,persona:vPersona,memory:vMemory,agents:vAgents,settings:vSettings})[view]();
+}
 
 function md(t){
- const L=esc(t).split('\n');let h='',ul=false;
- const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
- for(const l of L){const b=l.match(/^\s*[-•*]\s+(.*)/),n=l.match(/^\s*\d+[.)]\s+(.*)/),hd=l.match(/^#{1,4}\s+(.*)/);
-  if(b||n){if(!ul){h+='<ul>';ul=true}h+='<li>'+inl((b||n)[1])+'</li>';continue}
-  if(ul){h+='</ul>';ul=false}
-  if(hd)h+='<h3>'+inl(hd[1].replace(/\*\*/g,''))+'</h3>';else if(l.trim()&&!/^-{3,}$/.test(l.trim()))h+='<p>'+inl(l)+'</p>'}
- return h+(ul?'</ul>':'')}
-
-const AV='<div class="av">'+I.bulb+'</div>';
-function bubble(m,i){
- if(m.role==='user')return`<div class="u">${esc(m.content)}</div>`;
- if(m.role==='err')return`<div class="err">${esc(m.content)}</div>`;
- const sv=S.ideas.some(x=>x.src===m.t);
- return`<div class="a">${AV}<div class="ab">${md(m.content)}<div class="acts"><button data-save="${i}" class="${sv?'done':''}">${I.save}<span>${sv?'محفوظة في أفكاري':'حفظ الفكرة'}</span></button><button data-copy="${i}">${I.copy}<span>نسخ</span></button></div></div></div>`}
-function hello(){
- const p=S.mem.profile,tags=PF.filter(([k])=>p[k]).map(([k,l])=>`<span class="tag">${esc(l)}: ${esc(p[k])}</span>`).join('');
- return`<div class="hello"><h2>${p.name?'أهلاً يا '+esc(p.name):'أهلاً بك'}</h2><p>احكِ لي عن ظروفك وسأقترح مشاريع تناسبك أنت، وأتذكر كل شيء للمرة القادمة.</p>
- <div class="know"><b>${I.brain}ما أعرفه عنك</b>${tags?`<div class="tags">${tags}</div>`:'<p class="note" style="margin-top:6px">لا شيء بعد. ابدأ مثلاً بـ: «معايا 15 ألف جنيه وساكن في …»</p>'}</div></div>
- <div class="starters">${STARTERS.map(([ic,t,d])=>`<button class="st" data-q="${esc(t+': '+d)}"><i>${I[ic]}</i><b>${t}</b><span>${d}</span></button>`).join('')}</div>`}
-function renderChat(){$('#log').innerHTML=S.chat.length?S.chat.map(bubble).join(''):hello()}
-const down=()=>{const m=$('#main');m.scrollTop=m.scrollHeight};
-
-async function ask(text){
- text=text.trim();if(busy||!text)return;busy=true;$('#send').disabled=true;
- if(cur!=='chat')tab('chat');
- S.chat.push({role:'user',content:text});renderChat();
- const el=document.createElement('div');el.className='a';el.innerHTML=AV+'<div class="ab"><div class="dots"><i></i><i></i><i></i></div></div>';$('#log').append(el);down();
- const ab=el.querySelector('.ab');let first=true;
- const ctx=S.chat.filter(m=>m.role!=='err').slice(-20).map(m=>({role:m.role,content:m.content}));
- try{
-  const out=await llm(ctx,sys(),t=>{ab.innerHTML=md(t);if(first){first=false;el.scrollIntoView({block:'start'})}});
-  S.chat.push({role:'assistant',content:out,t:Date.now()});save();renderChat();
-  const last=[...document.querySelectorAll('#log .a')].pop();if(last)last.scrollIntoView({block:'start'});
-  learn(text,out)}
- catch(e){S.chat.push({role:'err',content:'تعذّر الرد: '+(e.message||e.code||e)+(e instanceof TypeError?' — تأكد من الإنترنت ومن المفتاح.':'')});renderChat();down()}
- busy=false;$('#send').disabled=false}
-
-let toastGo='mem';
-function toast(t,s,go){toastGo=go;$('#tT').textContent=t;$('#tS').textContent=s;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),6000)}
-async function learn(u,a){
- const prompt=`استخرج فقط ما قاله المستخدم بنفسه عن نفسه في رسالته (لا تستنتج، ولا تأخذ من كلام المستشار).
-الملف الحالي: ${JSON.stringify(S.mem.profile)}
-المعلومات الحالية: ${JSON.stringify(S.mem.facts)}
-رسالة المستخدم: ${u}
-سياق (رد المستشار): ${a.slice(0,1200)}
-أعد JSON فقط:
-{"profile":{"name":"","city":"","capital":"","time":"","skills":"","interests":"","limits":"","goal":""},"add":["معلومة قصيرة جديدة دائمة"],"remove":["نص معلومة قديمة صارت خاطئة"]}
-اترك الحقل فارغاً إن لم يذكره. لا تكرر الموجود. لا جديد؟ أعد {"profile":{},"add":[],"remove":[]}`;
- try{
-  const t=await llm([{role:'user',content:prompt}],'أنت مستخرج بيانات دقيق. أجب بـ JSON صالح فقط بدون شرح.');
-  const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const got=[];
-  for(const[k,v]of Object.entries(j.profile||{})){const f=PF.find(x=>x[0]===k);if(v&&f&&S.mem.profile[k]!==String(v)){S.mem.profile[k]=String(v);got.push(f[1]+': '+v)}}
-  S.mem.facts=S.mem.facts.filter(f=>!(j.remove||[]).includes(f));
-  let add=0;for(const f of j.add||[])if(f&&!S.mem.facts.includes(f)){S.mem.facts.push(String(f));got.push(f);add++}
-  S.mem.facts=S.mem.facts.slice(-80);
-  if(got.length){newMem+=got.length;fresh+=add;save();head();if(cur==='mem')renderMem();
-   toast('تعلّمت '+got.length+(got.length>2&&got.length<11?' معلومات':' معلومة')+' جديدة عنك',got.slice(0,3).join(' · ')+' — اضغط لعرض ذاكرتي','mem')}}
- catch(e){}}
-
-function memHead(){const pc=Math.round(filled()/PF.length*100);
- $('#pTitle').textContent=S.mem.profile.name?'ملف '+S.mem.profile.name:'ملفك';
- $('#pSub').textContent='مكتمل '+pc+'% · '+S.mem.facts.length+' معلومة تعلّمها المساعد. كلما اكتمل الملف صارت الأفكار أدق.';
- $('#pBar').style.width=Math.max(pc,4)+'%'}
-function renderMem(){
- memHead();
- $('#prof').innerHTML=PF.map(([k,l,ph])=>`<div class="fld"><label for="p_${k}">${l}</label><input id="p_${k}" data-k="${k}" placeholder="${ph}" value="${esc(S.mem.profile[k]||'')}"></div>`).join('');
- const nf=S.mem.facts.length;
- $('#facts').innerHTML=nf?S.mem.facts.map((f,i)=>`<div class="fact${i>=nf-fresh?' fresh':''}"><i></i><span>${esc(f)}</span><button class="x" data-del="${i}" aria-label="حذف">${I.x}</button></div>`).join(''):'<p class="note">لا شيء بعد. تحدّث مع المساعد وسيتعلّم منك تلقائياً.</p>';
- fresh=0}
-
-function renderIdeas(){
- $('#ideaList').innerHTML=S.ideas.length?`<p class="note" style="margin:0 4px 12px">${S.ideas.length} فكرة محفوظة. المساعد يعرفها ويبني عليها.</p>`+S.ideas.map((x,i)=>`<article class="idea" id="id${i}"><header><div class="num">${i+1}</div><div style="flex:1"><h3>${esc(x.title)}</h3><time>${esc(x.date)}</time></div></header><div class="body">${md(x.body)}</div><div class="ib"><button class="btn2" data-open="${i}">${I.down}<span>عرض التفاصيل</span></button><button class="btn" data-dig="${i}">${I.plan}خطة عمل</button><button class="x" data-rm="${i}" aria-label="حذف" style="margin-inline-start:auto">${I.x}</button></div></article>`).join('')
- :`<div class="empty"><div class="ill">${I.save}</div><h3>لا توجد أفكار محفوظة بعد</h3><p>اضغط «حفظ الفكرة» تحت أي رد يعجبك في المحادثة، وستجده هنا.</p><button class="btn" data-go="chat" style="margin-top:8px">اذهب للمحادثة</button></div>`}
-
-function renderSet(){
- const p=PROV[S.set.prov];
- $('#provs').innerHTML=Object.entries(PROV).map(([k,v])=>`<button class="pv" data-p="${k}" aria-pressed="${k===S.set.prov}">${v.n}<small>${v.d}</small></button>`).join('');
- $('#key').value=S.set.key;$('#model').value=S.set.model||p.m;$('#base').value=S.set.base||p.b||'';
- $('#baseBox').style.display=p.k==='oa'?'':'none';$('#keyBox').style.display=p.k==='claude'?'none':''}
-function pickProv(d){const k=$('#key').value;S.set.prov=d;S.set.model='';S.set.base='';renderSet();$('#key').value=k}
-
-function tab(v){cur=v;
- document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
- document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===v));
- $('#f').classList.toggle('hide',v!=='chat');
- if(v==='mem'){renderMem();newMem=0;head()}
- if(v==='ideas')renderIdeas();if(v==='set')renderSet();
- if(v==='chat'){renderChat();down()}else $('#main').scrollTop=0}
-
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)});
-$('#provPill').onclick=()=>tab('set');
-$('#toast').onclick=()=>{$('#toast').classList.remove('on');tab(toastGo)};
-$('#f').onsubmit=e=>{e.preventDefault();const t=$('#q').value;$('#q').value='';$('#q').style.height='';ask(t)};
-$('#q').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,150)+'px'};
-$('#log').onclick=async e=>{
- const st=e.target.closest('.st');if(st)return ask(st.dataset.q);
- const b=e.target.closest('button');if(!b)return;const s=b.dataset.save,c=b.dataset.copy;
- if(s!=null){const m=S.chat[s];if(!m.t)m.t=Date.now();if(S.ideas.some(x=>x.src===m.t))return tab('ideas');
-  const prev=S.chat[s-1];const title=((m.content.match(/^#{1,4}\s+(.+)$/m)||[,prev?.content||'فكرة'])[1]).replace(/\*/g,'').slice(0,80);
-  S.ideas.unshift({title,body:m.content,date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),src:m.t});
-  save();head();b.classList.add('done');b.querySelector('span').textContent='محفوظة في أفكاري';toast('تم حفظ الفكرة','«'+title+'» — اضغط لعرض أفكاري','ideas')}
- if(c!=null){try{await navigator.clipboard.writeText(S.chat[c].content);b.querySelector('span').textContent='تم النسخ'}catch(x){b.querySelector('span').textContent='تعذّر النسخ'}}};
-$('#ideaList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.go)tab(d.go);
- if(d.open!=null){const a=$('#id'+d.open);a.classList.toggle('open');b.querySelector('span').textContent=a.classList.contains('open')?'إخفاء':'عرض التفاصيل'}
- if(d.rm!=null){S.ideas.splice(+d.rm,1);save();head();renderIdeas()}
- if(d.dig!=null)ask('طوّر فكرة «'+S.ideas[+d.dig].title+'» لخطة عمل تفصيلية: التكاليف بالبنود، التسعير، أول 30 يوماً، نقطة التعادل، ومراحل التوسع.')};
-$('#prof').addEventListener('change',e=>{const i=e.target;if(i.dataset.k){S.mem.profile[i.dataset.k]=i.value.trim();save();head();memHead()}});
-$('#facts').onclick=e=>{const b=e.target.closest('[data-del]');if(b){S.mem.facts.splice(+b.dataset.del,1);save();head();renderMem()}};
-$('#addFact').onclick=()=>{const v=$('#newFact').value.trim();if(v){S.mem.facts.push(v);$('#newFact').value='';fresh=1;save();head();renderMem()}};
-$('#exp').onclick=async()=>{const t=JSON.stringify({mem:S.mem,ideas:S.ideas});try{await navigator.clipboard.writeText(t);$('#memMsg').textContent='تم النسخ. احفظها في ملاحظة أو رسالة لنفسك.'}catch(x){$('#imp').value=t;$('#memMsg').textContent='انسخ النص من المربع يدوياً.'}};
-$('#doImp').onclick=()=>{try{const j=JSON.parse($('#imp').value);if(j.mem)S.mem={profile:{},facts:[],...j.mem};if(j.ideas)S.ideas=j.ideas;save();head();renderMem();$('#memMsg').textContent='تم الاستيراد بنجاح.'}catch(x){$('#memMsg').textContent='النص غير صالح.'}};
-let arm=false;
-$('#wipe').onclick=()=>{if(!arm){arm=true;$('#wipe').textContent='اضغط مرة أخرى للتأكيد';return}S.mem={profile:{},facts:[]};S.ideas=[];S.chat=[];save();head();renderMem();arm=false;$('#wipe').textContent='مسح كل شيء'};
-$('#clrChat').onclick=()=>{S.chat=[];save();$('#memMsg').textContent='مُسحت المحادثة، والذاكرة والأفكار باقية.'};
-$('#provs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pickProv(b.dataset.p)};
-$('#key').oninput=()=>{const d=detect($('#key').value);if(d&&d!==S.set.prov){pickProv(d);$('#setMsg').textContent='تم التعرف على المفتاح: '+PROV[d].n}};
-$('#show').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password';$('#show').textContent=k.type==='password'?'إظهار':'إخفاء'};
-const readSet=()=>{S.set={prov:S.set.prov,key:$('#key').value.trim(),model:$('#model').value.trim(),base:$('#base').value.trim()};save();head()};
-$('#saveSet').onclick=()=>{readSet();$('#setMsg').style.color='var(--g2)';$('#setMsg').textContent='تم الحفظ ✓';setTimeout(()=>tab('chat'),700)};
-$('#test').onclick=async()=>{readSet();$('#setMsg').style.color='';$('#setMsg').textContent='جارٍ الاختبار…';
- try{const t=await llm([{role:'user',content:'قل فقط: تم الاتصال بنجاح'}],'أجب بجملة قصيرة.');$('#setMsg').style.color='var(--g2)';$('#setMsg').textContent='✓ '+t.slice(0,80)}
- catch(e){$('#setMsg').style.color='var(--r)';$('#setMsg').textContent='✗ '+(e.message||e.code)}};
-
-if(!IN_CLAUDE)$('#cnote').style.display='none';
-head();
-tab(!IN_CLAUDE&&!S.set.key?'set':'chat');
-if(IN_CLAUDE)claude.use('sample').then(s=>{sample=s;head()}).catch(()=>{});
+  let h=esc(t);
+  h=h.replace(/```[\w-]*\n?([\s\S]*?)```/g,(m,c)=>'<pre>'+c+'</pre>');
+  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+  return h;
 }
+const tm=t=>new Date(t).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
+
+/* chat */
+let busy=false;
+function vChat(){
+  const p=persona(),a=agent();
+  if(!p||!a){
+    $('#main').innerHTML=`<div class="empty"><div class="av">✨</div><b>ابدأ الإعداد</b><br>
+    ${!a?'1) أضف وكيل ذكاء اصطناعي (الاسم + الرابط + التوكن)<br>':''}${!p?'2) أنشئ الشخصية التي ستتحدث معها':''}<br><br>
+    ${!a?'<button class="pri" onclick="view=\'agents\';editing=\'new\';render()">إضافة وكيل</button> ':''}
+    ${!p?'<button class="pri" onclick="view=\'persona\';editing=\'new\';render()">إنشاء الشخصية</button>':''}</div>`;return;
+  }
+  $('#main').innerHTML=`<div id="chat"><div id="msgs"></div>
+  <div id="composer"><textarea id="inp" rows="1" placeholder="اكتب رسالة إلى ${esc(p.name)}..."></textarea><button class="pri" id="send">➤</button></div></div>`;
+  drawMsgs();
+  const inp=$('#inp');
+  inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'};
+  $('#send').onclick=send;
+}
+function drawMsgs(){
+  const p=persona(),box=$('#msgs');if(!box)return;
+  const h=DB.get(histKey(p),[]);
+  if(!h.length)box.innerHTML=`<div class="empty"><div class="av">${esc((p.name||'؟').charAt(0))}</div>ابدأ الحديث مع <b>${esc(p.name)}</b><br><span class="hint">سيُحفظ كل الحديث وتتذكره تلقائياً</span></div>`;
+  else box.innerHTML=h.map((m,i)=>`<div class="m ${m.role==='user'?'u':m.role==='err'?'err':'a'}" data-i="${i}">${m.role==='err'?esc(m.content):md(m.content)}${m.t?'<time>'+tm(m.t)+'</time>':''}</div>`).join('')
+    +(busy?'<div class="m a"><div class="typing"><span></span><span></span><span></span></div></div>':'');
+  box.querySelectorAll('.m[data-i]').forEach(el=>{let tmr;
+    el.addEventListener('touchstart',()=>{tmr=setTimeout(()=>msgMenu(+el.dataset.i),550)},{passive:true});
+    el.addEventListener('touchend',()=>clearTimeout(tmr));el.addEventListener('touchmove',()=>clearTimeout(tmr),{passive:true});
+    el.oncontextmenu=e=>{e.preventDefault();msgMenu(+el.dataset.i)};
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function msgMenu(i){
+  const p=persona(),h=DB.get(histKey(p),[]),m=h[i];if(!m)return;
+  sheet(`<h2>الرسالة</h2><div class="row"><button id="cp">📋 نسخ</button><button class="danger" id="dl">🗑️ حذف</button></div>`,s=>{
+    s.querySelector('#cp').onclick=()=>{copy(m.content);closeSheet()};
+    s.querySelector('#dl').onclick=()=>{h.splice(i,1);DB.set(histKey(p),h);const ma=DB.get('memAt_'+p.id,0);if(ma>i)DB.set('memAt_'+p.id,ma-1);closeSheet();drawMsgs()};
+  });
+}
+async function send(){
+  if(busy)return;const inp=$('#inp'),t=inp.value.trim();if(!t)return;
+  const p=persona(),a=agent();const h=DB.get(histKey(p),[]);
+  h.push({role:'user',content:t,t:Date.now()});DB.set(histKey(p),h);
+  inp.value='';inp.style.height='auto';busy=true;drawMsgs();
+  try{
+    const ctx=h.filter(m=>m.role!=='err').slice(-S.ctx).map(m=>({role:m.role,content:m.content}));
+    const out=await callAI(a,systemPrompt(p),ctx);
+    const h2=DB.get(histKey(p),[]);h2.push({role:'assistant',content:out.trim(),t:Date.now()});DB.set(histKey(p),h2);
+    busy=false;drawMsgs();updateMemory(p,a,false);
+  }catch(e){
+    const h2=DB.get(histKey(p),[]);h2.push({role:'err',content:e.message});DB.set(histKey(p),h2);busy=false;drawMsgs();
+  }
+}
+
+/* persona */
+function vPersona(){
+  if(editing){personaForm();return}
+  $('#main').innerHTML=`<div class="page"><h2>الشخصيات</h2>
+  <p class="hint">عرّف الشخصية التي ستتحدث معها: اسمها، معلومات عنها، طباعها، وما تعرفه عنك. لكل شخصية محادثتها وذاكرتها الخاصة.</p>
+  ${S.personas.map(p=>`<div class="item ${p.id===persona()?.id?'act':''}"><div class="av">${esc((p.name||'؟').charAt(0))}</div>
+   <div class="t"><b>${esc(p.name)}</b><small style="direction:rtl">${esc((p.about||'').slice(0,60))}</small></div>
+   ${p.id===persona()?.id?'<span class="pill">نشطة</span>':`<button class="sm" onclick="S.activePersona='${p.id}';save('activePersona');render()">تفعيل</button>`}
+   <button class="sm" onclick="editing='${p.id}';render()">✏️</button></div>`).join('')}
+  <button class="pri" style="width:100%;margin-top:6px" onclick="editing='new';render()">＋ شخصية جديدة</button></div>`;
+}
+function personaForm(){
+  const p=editing==='new'?{dialect:'العامية المصرية'}:S.personas.find(x=>x.id===editing)||{};
+  $('#main').innerHTML=`<div class="page"><div class="card"><h2>${editing==='new'?'شخصية جديدة':'تعديل الشخصية'}</h2>
+  <label>اسمها *</label><input id="f_name" value="${esc(p.name)}" placeholder="مثال: سارة">
+  <label>عمرها</label><input id="f_age" value="${esc(p.age)}" placeholder="مثال: 25 سنة">
+  <label>معلومات عنها (من هي، شغلها، بلدها، اهتماماتها...)</label><textarea id="f_about" rows="4">${esc(p.about)}</textarea>
+  <label>شخصيتها وطريقة كلامها</label><textarea id="f_style" rows="3" placeholder="مثال: مرحة، حنونة، بتحب الهزار، ردودها قصيرة...">${esc(p.style)}</textarea>
+  <label>اللهجة</label><input id="f_dialect" value="${esc(p.dialect)}">
+  <label>معلومات عنك أنت (اسمك وما تحب أن تعرفه عنك)</label><textarea id="f_user" rows="3">${esc(p.user)}</textarea>
+  <label>أوامر وتعليمات دائمة لها</label><textarea id="f_rules" rows="3" placeholder="مثال: نادِني باسمي، ذكّريني بمواعيدي...">${esc(p.rules)}</textarea>
+  <div class="row" style="margin-top:16px"><button class="pri" id="sv">حفظ</button><button onclick="editing=null;render()">إلغاء</button></div>
+  ${editing!=='new'?'<button class="danger" id="del" style="width:100%;margin-top:10px">حذف الشخصية ومحادثتها وذاكرتها</button>':''}</div></div>`;
+  $('#sv').onclick=()=>{
+    const v=k=>$('#f_'+k).value.trim();
+    if(!v('name'))return toast('اكتب اسمها');
+    const o={...p,name:v('name'),age:v('age'),about:v('about'),style:v('style'),dialect:v('dialect'),user:v('user'),rules:v('rules')};
+    if(editing==='new'){o.id=uid();S.personas.push(o);S.activePersona=o.id;save('activePersona')}
+    else S.personas[S.personas.findIndex(x=>x.id===editing)]=o;
+    save('personas');editing=null;toast('تم الحفظ ✓');render();
+  };
+  const d=$('#del');if(d)d.onclick=()=>{if(!confirm('حذف نهائي؟'))return;
+    S.personas=S.personas.filter(x=>x.id!==p.id);localStorage.removeItem('ah_'+histKey(p));localStorage.removeItem('ah_'+memKey(p));
+    save('personas');editing=null;render()};
+}
+
+/* memory */
+function vMemory(){
+  const p=persona();
+  if(!p){$('#main').innerHTML='<div class="empty">أنشئ شخصية أولاً</div>';return}
+  const h=DB.get(histKey(p),[]);
+  $('#main').innerHTML=`<div class="page"><div class="card"><h2>🧠 ذاكرة ${esc(p.name)}</h2>
+  <p class="hint">تتحدّث الذاكرة تلقائياً كل بضع رسائل، وتُرسل معها في كل حديث لتتذكر ما بينكما حتى لو طال الحديث. يمكنك تعديلها بنفسك.</p>
+  <textarea id="memTx" rows="12">${esc(DB.get(memKey(p),''))}</textarea>
+  <div class="row" style="margin-top:10px"><button class="pri" id="msv">حفظ التعديل</button><button id="mup">تحديث الآن من المحادثة</button></div></div>
+  <div class="card"><h2>المحادثة المحفوظة</h2><p class="hint">عدد الرسائل المحفوظة: ${h.length}</p>
+  <div class="row"><button id="cpc">📋 نسخ المحادثة</button><button class="danger" id="clc">مسح المحادثة</button></div>
+  <button class="danger" id="clm" style="width:100%;margin-top:8px">مسح الذاكرة</button></div></div>`;
+  $('#msv').onclick=()=>{DB.set(memKey(p),$('#memTx').value.trim());toast('تم الحفظ ✓')};
+  $('#mup').onclick=()=>{const a=agent();if(!a)return toast('أضف وكيلاً أولاً');toast('جارٍ التحديث...');DB.set('memAt_'+p.id,0);updateMemory(p,a,true)};
+  $('#cpc').onclick=()=>copy(h.filter(m=>m.role!=='err').map(m=>(m.role==='user'?'أنا':p.name)+': '+m.content).join('\n\n'));
+  $('#clc').onclick=()=>{if(confirm('مسح كل الرسائل؟ (الذاكرة ستبقى)')){DB.set(histKey(p),[]);DB.set('memAt_'+p.id,0);render()}};
+  $('#clm').onclick=()=>{if(confirm('مسح الذاكرة؟')){DB.set(memKey(p),'');render()}};
+}
+
+/* agents */
+function vAgents(){
+  if(editing){agentForm();return}
+  $('#main').innerHTML=`<div class="page"><h2>وكلاء الذكاء الاصطناعي</h2>
+  <p class="hint">أضف أي خدمة: OpenAI، DeepSeek، Groq، OpenRouter، Gemini، Claude، Mistral، أو أي خادم متوافق — فقط الاسم والرابط والتوكن.</p>
+  ${S.agents.map(a=>`<div class="item ${a.id===agent()?.id?'act':''}"><div class="av" style="font-size:15px">🤖</div>
+   <div class="t"><b>${esc(a.name)}</b><small>${esc(a.url)}${a.model?' · '+esc(a.model):''}</small></div>
+   ${a.id===agent()?.id?'<span class="pill">نشط</span>':`<button class="sm" onclick="S.activeAgent='${a.id}';save('activeAgent');render()">تفعيل</button>`}
+   <button class="sm" onclick="editing='${a.id}';render()">✏️</button></div>`).join('')}
+  <button class="pri" style="width:100%;margin-top:6px" onclick="editing='new';render()">＋ إضافة وكيل</button>
+  <div class="card" style="margin-top:14px"><b>أمثلة روابط:</b><div class="hint" style="direction:ltr;text-align:left;margin-top:6px">
+  DeepSeek: https://api.deepseek.com<br>OpenAI: https://api.openai.com/v1<br>OpenRouter: https://openrouter.ai/api/v1<br>Groq: https://api.groq.com/openai/v1<br>Gemini: https://generativelanguage.googleapis.com/v1beta<br>Claude: https://api.anthropic.com</div></div></div>`;
+}
+function agentForm(){
+  const a=editing==='new'?{type:'auto'}:{...S.agents.find(x=>x.id===editing)};
+  $('#main').innerHTML=`<div class="page"><div class="card"><h2>${editing==='new'?'وكيل جديد':'تعديل الوكيل'}</h2>
+  <label>الاسم *</label><input id="a_name" value="${esc(a.name)}" placeholder="مثال: DeepSeek">
+  <label>الرابط (URL) *</label><input id="a_url" dir="ltr" value="${esc(a.url)}" placeholder="https://api.deepseek.com">
+  <label>التوكن (API Key) *</label><div class="row"><input id="a_token" dir="ltr" type="password" value="${esc(a.token)}" placeholder="sk-..." style="flex:5"><button class="sm" id="eye" style="flex:none">👁️</button></div>
+  <label>النموذج (Model) — اختياري</label><div class="row"><input id="a_model" dir="ltr" list="mlist" value="${esc(a.model)}" placeholder="deepseek-chat" style="flex:5"><button class="sm" id="fm" style="flex:none">جلب</button></div><datalist id="mlist"></datalist>
+  <label>نوع الواجهة</label><select id="a_type">
+   <option value="auto">تلقائي (حسب الرابط)</option><option value="openai">OpenAI متوافق (أغلب الخدمات)</option>
+   <option value="anthropic">Anthropic Claude</option><option value="gemini">Google Gemini</option></select>
+  <div id="tres" class="hint" style="margin-top:10px;white-space:pre-wrap"></div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="asv">حفظ</button><button id="atest">اختبار الاتصال</button></div>
+  <button onclick="editing=null;render()" style="width:100%;margin-top:8px">إلغاء</button>
+  ${editing!=='new'?'<button class="danger" id="adel" style="width:100%;margin-top:8px">حذف الوكيل</button>':''}</div></div>`;
+  $('#a_type').value=a.type||'auto';
+  const read=()=>({...a,name:$('#a_name').value.trim(),url:$('#a_url').value.trim(),token:$('#a_token').value.trim(),model:$('#a_model').value.trim(),type:$('#a_type').value});
+  $('#eye').onclick=()=>{const i=$('#a_token');i.type=i.type==='password'?'text':'password'};
+  $('#fm').onclick=async()=>{const r=$('#tres');r.textContent='جارٍ جلب النماذج...';
+    try{const ms=await listModels(read());$('#mlist').innerHTML=ms.map(m=>`<option value="${esc(m)}">`).join('');
+      r.innerHTML='النماذج المتاحة ('+ms.length+'): اضغط على أي واحد لاختياره<br>'+ms.slice(0,60).map(m=>`<button class="sm" style="margin:3px;direction:ltr" onclick="document.getElementById('a_model').value='${esc(m)}'">${esc(m)}</button>`).join('');}
+    catch(e){r.textContent='❌ '+e.message}};
+  $('#atest').onclick=async()=>{const r=$('#tres'),x=read();if(!x.url||!x.token)return toast('اكتب الرابط والتوكن');r.textContent='جارٍ الاختبار...';
+    try{const t=await callAI(x,'Reply briefly.',[{role:'user',content:'قل: تم الاتصال بنجاح'}],50);r.textContent='✅ يعمل! الرد: '+t.slice(0,200)}catch(e){r.textContent='❌ '+e.message}};
+  $('#asv').onclick=()=>{const x=read();if(!x.name||!x.url||!x.token)return toast('الاسم والرابط والتوكن مطلوبة');
+    if(!/^https?:\/\//i.test(x.url))return toast('الرابط يجب أن يبدأ بـ https://');
+    if(editing==='new'){x.id=uid();S.agents.push(x);S.activeAgent=x.id;save('activeAgent')}else S.agents[S.agents.findIndex(y=>y.id===editing)]=x;
+    save('agents');editing=null;toast('تم الحفظ ✓');render()};
+  const d=$('#adel');if(d)d.onclick=()=>{if(confirm('حذف الوكيل؟')){S.agents=S.agents.filter(y=>y.id!==a.id);save('agents');editing=null;render()}};
+}
+
+/* settings */
+function vSettings(){
+  $('#main').innerHTML=`<div class="page"><div class="card"><h2>⚙️ الإعدادات</h2>
+  <label>عدد الرسائل الأخيرة المرسلة مع كل رد (السياق)</label><input id="ctx" type="number" min="6" max="200" value="${S.ctx}">
+  <p class="hint">رقم أكبر = تتذكر تفاصيل أكثر من الحديث الأخير لكن تستهلك توكنات أكثر. الذاكرة الطويلة تُرسل دائماً.</p>
+  <button class="pri" id="ctxs" style="width:100%">حفظ</button></div>
+  <div class="card"><h2>💾 نسخة احتياطية</h2><p class="hint">انسخ كل البيانات (الوكلاء، الشخصيات، المحادثات، الذاكرة) واحفظها في مكان آمن، أو الصقها هنا لاسترجاعها.</p>
+  <div class="row"><button id="exp">📋 نسخ النسخة الاحتياطية</button><button id="imp">📥 استرجاع</button></div></div>
+  <div class="card"><h2>🔒 الأمان</h2><p class="hint">التطبيق يُقفل تلقائياً عند الخروج منه ويطلب كلمة المرور عند العودة. لا يمكن تصوير الشاشة داخل التطبيق.</p>
+  <button id="lk" style="width:100%">قفل الآن</button></div>
+  <p class="hint" style="text-align:center">A-R Agent Hub · الإصدار 1.0</p></div>`;
+  $('#ctxs').onclick=()=>{S.ctx=Math.max(6,Math.min(200,+$('#ctx').value||40));save('ctx');toast('تم ✓')};
+  $('#lk').onclick=lockApp;
+  $('#exp').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ah_'))o[k]=localStorage.getItem(k)}copy(JSON.stringify(o))};
+  $('#imp').onclick=()=>sheet(`<h2>استرجاع نسخة احتياطية</h2><textarea id="impTx" rows="8" dir="ltr" placeholder="الصق النسخة هنا"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="impGo">استرجاع</button><button id="impNo">إلغاء</button></div>`,s=>{
+    s.querySelector('#impNo').onclick=closeSheet;
+    s.querySelector('#impGo').onclick=()=>{try{const o=JSON.parse(s.querySelector('#impTx').value);let n=0;for(const k in o)if(k.startsWith('ah_')){localStorage.setItem(k,o[k]);n++}if(!n)throw 0;location.reload()}catch(e){toast('النص غير صالح')}};
+  });
+}
+
+/* helpers */
+function copy(t){
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('تم النسخ ✓'),()=>fallbackCopy(t));else fallbackCopy(t);
+}
+function fallbackCopy(t){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('تم النسخ ✓')}catch(e){toast('تعذّر النسخ')}x.remove()}
+let sheetEl=null;
+function sheet(html,bind){closeSheet();sheetEl=document.createElement('div');sheetEl.className='sheet';sheetEl.innerHTML='<div>'+html+'</div>';sheetEl.onclick=e=>{if(e.target===sheetEl)closeSheet()};document.body.appendChild(sheetEl);bind&&bind(sheetEl)}
+function closeSheet(){if(sheetEl){sheetEl.remove();sheetEl=null}}
+
+setTimeout(()=>$('#pw').focus(),300);
 </script>
 </body>
 </html>
