@@ -19,6 +19,12 @@ const start=()=>sh('adb shell am start -W -n com.ar.player/.MainActivity');
   console.log('movie list',await ev("document.querySelectorAll('#nav button')[1].click();new Promise(r=>setTimeout(()=>{document.querySelector('.card').click();setTimeout(()=>r(document.querySelector('.acts .btn').textContent),1500)},2500))"));
   await play('6-movie',"document.querySelector('.acts .btn').click();1",14000);
   console.log('resume button:',await ev("document.querySelector('.acts .btn').textContent"),await ev('Native.positions()'));
+  const pinned=()=>/mode=pinned|windowingMode=pinned|mWindowingMode=pinned/.test(sh('adb shell dumpsys activity activities'));
+  console.log('small window: start',await ev("document.querySelector('.acts .btn').click();1"));await wait(8000);sh('adb shell input keyevent 3');await wait(4000);console.log('  after Home, pinned=',pinned());shot('8-pip-home');
+  sh('adb shell am start -a android.settings.SETTINGS');await wait(4000);console.log('  in Settings, pinned=',pinned());shot('9-pip-settings');
+  sh('adb shell am broadcast -a com.ar.player.TOGGLE -p com.ar.player');
+  start();await wait(3000);console.log('  second video',await ev("document.querySelector('.acts .btn').click();1"));await wait(6000);console.log('  ',top(),'pinned=',pinned());
+  console.log('   open players:',(sh('adb shell dumpsys activity activities').match(/Hist +#\d+: ActivityRecord\{[^}]*PlayerActivity/g)||[]).length);sh('adb shell input keyevent 4');await wait(1500);
   console.log('log',(await(await fetch('http://localhost:8099/log')).json()).filter(x=>!/logo|seg\d/.test(x)).slice(-25).join('\n'));
   sh('adb shell am force-stop com.ar.player');start();await wait(6000);await connect();console.log('after restart rows=',await ev("document.querySelectorAll('.row').length"));shot('7-restart');process.exit(0)
 })().catch(e=>{console.log('FAILED',e.stack);shot('x-failed');process.exit(1)});

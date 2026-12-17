@@ -7,8 +7,8 @@ which ffmpeg >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq ff
 sh test/media.sh /tmp/media
 node test/mock.js /tmp/media & MOCK=$!
 IMG="system-images;android-34;google_apis;x86_64"
-yes | sdkmanager --install emulator "$IMG" 2>&1 | tail -3
-echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force 2>&1 | tail -3
+yes | sdkmanager --install emulator "$IMG" 2>&1 | tail -c 200
+echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force 2>&1 | tail -c 200
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 & EMU=$!
 up=0
 for i in $(seq 1 90); do

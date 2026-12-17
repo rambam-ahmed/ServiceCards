@@ -1,13 +1,21 @@
 package com.ar.player;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
+import android.app.RemoteAction;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -30,6 +38,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
@@ -39,6 +48,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
+import java.util.Collections;
 import java.util.Iterator;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -47,6 +57,9 @@ import org.json.JSONObject;
 public class PlayerActivity extends Activity {
     /** Set by MainActivity; a channel list can be too large for an Intent. */
     static JSONObject request;
+    /** The open player, so starting another video closes one still playing in the small window. */
+    private static PlayerActivity current;
+    private static final String TOGGLE = "com.ar.player.TOGGLE";
     private static final int[] MODES = {AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL, AspectRatioFrameLayout.RESIZE_MODE_ZOOM};
     private static final String[] MODE_NAMES = {"الحجم الأصلي", "ملء الشاشة", "تكبير"};
     private static final int MAX_RETRIES = 6;
@@ -58,11 +71,18 @@ public class PlayerActivity extends Activity {
     private TextView title, errorText;
     private JSONArray items;
     private int index, mode, retries;
-    private boolean live, useAlt, wasPip;
+    private boolean live, useAlt, wasPip, resumed, receiving;
     private long resumeAt;
 
     private final Runnable saver = new Runnable() {
         @Override public void run() { savePosition(); handler.postDelayed(this, 10000); }
+    };
+    private final BroadcastReceiver toggle = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (player == null) return;
+            if (player.getPlayWhenReady()) player.pause();
+            else { if (live) player.seekToDefaultPosition(); player.play(); }
+        }
     };
     private final Runnable retry = () -> { if (player != null) { player.seekToDefaultPosition(); load(); } };
 
@@ -71,6 +91,11 @@ public class PlayerActivity extends Activity {
         super.onCreate(state);
         JSONObject r = request;
         if (r == null || r.optJSONArray("items") == null) { finish(); return; }
+        if (current != null && current != this) current.finish();
+        current = this;
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(toggle, new IntentFilter(TOGGLE), Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(toggle, new IntentFilter(TOGGLE), getPackageName() + ".INTERNAL", null);
+        receiving = true;
         items = r.optJSONArray("items");
         index = r.optInt("index");
         live = r.optBoolean("live");
@@ -111,9 +136,9 @@ public class PlayerActivity extends Activity {
             view.setResizeMode(MODES[mode]);
             Toast.makeText(this, MODE_NAMES[mode], Toast.LENGTH_SHORT).show();
         });
-        if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
+        if (hasPip())
             button(R.drawable.ic_pip, "نافذة عائمة", v -> pip());
-        button(R.drawable.ic_ext, "مشغل خارجي", v -> MainActivity.openExternal(this, url()));
+        button(R.drawable.ic_ext, "مشغل خارجي", v -> { if (player != null) player.pause(); MainActivity.openExternal(this, url()); });
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
         errorBox = new LinearLayout(this);
@@ -205,6 +230,8 @@ public class PlayerActivity extends Activity {
                     else { savePosition(); if (index + 1 < items.length()) move(1); else finish(); }
                 }
             }
+            @Override public void onPlayWhenReadyChanged(boolean p, int why) { updatePip(); }
+            @Override public void onVideoSizeChanged(VideoSize v) { updatePip(); }
             @Override
             public void onPlayerError(PlaybackException e) {
                 Log.w("ARPlayer", "error " + e.getErrorCodeName());
@@ -287,22 +314,65 @@ public class PlayerActivity extends Activity {
 
     private boolean isPip() { return isInPictureInPictureMode(); }
 
+    private boolean hasPip() { return getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE); }
+
+    private boolean playing() { return player != null && player.getPlayWhenReady() && errorBox.getVisibility() != View.VISIBLE; }
+
+    private PictureInPictureParams pipParams() {
+        VideoSize v = player == null ? VideoSize.UNKNOWN : player.getVideoSize();
+        float f = v.height > 0 ? v.width * v.pixelWidthHeightRatio / v.height : 16f / 9;
+        f = Math.max(0.45f, Math.min(2.35f, f));
+        boolean on = playing();
+        String label = on ? "إيقاف مؤقت" : "تشغيل";
+        PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(TOGGLE).setPackage(getPackageName()),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        RemoteAction act = new RemoteAction(Icon.createWithResource(this, on ? R.drawable.ic_pause : R.drawable.ic_play), label, label, pi);
+        PictureInPictureParams.Builder p = new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(Math.round(f * 1000), 1000))
+                .setActions(Collections.singletonList(act));
+        if (Build.VERSION.SDK_INT >= 31) p.setAutoEnterEnabled(on).setSeamlessResizeEnabled(true);
+        return p.build();
+    }
+
+    /** Keeps the system ready to shrink the video by itself when the viewer goes to another app. */
+    private void updatePip() {
+        if (!hasPip() || isFinishing()) return;
+        try { setPictureInPictureParams(pipParams()); } catch (Exception e) { Log.w("ARPlayer", "pip params refused"); }
+    }
+
     private void pip() {
         try {
-            enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build());
+            enterPictureInPictureMode(pipParams());
         } catch (Exception e) { Toast.makeText(this, "النافذة العائمة غير متاحة", Toast.LENGTH_SHORT).show(); }
+    }
+
+    /** Android 8 to 11 have no automatic mode, so the small window is opened here. */
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (Build.VERSION.SDK_INT < 31 && hasPip() && playing() && !isFinishing()) pip();
     }
 
     @Override
     public void onPictureInPictureModeChanged(boolean on, Configuration c) {
         super.onPictureInPictureModeChanged(on, c);
-        wasPip = on || wasPip;
+        Log.i("ARPlayer", "pip " + on);
+        if (on) wasPip = true;
+        else handler.postDelayed(() -> { if (resumed) wasPip = false; }, 700);
         view.setUseController(!on);
         bar.setVisibility(View.GONE);
-        if (!on && hasWindowFocus()) wasPip = false;
     }
 
-    @Override protected void onResume() { super.onResume(); if (!isPip()) wasPip = false; }
+    @Override protected void onResume() { super.onResume(); resumed = true; if (!isPip()) wasPip = false; }
+
+    @Override protected void onPause() { super.onPause(); resumed = false; savePosition(); }
+
+    @Override
+    protected void onDestroy() {
+        if (receiving) unregisterReceiver(toggle);
+        if (current == this) current = null;
+        super.onDestroy();
+    }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
@@ -325,6 +395,6 @@ public class PlayerActivity extends Activity {
             player.release();
             player = null;
         }
-        if (wasPip) finish();
+        if (wasPip && !isPip()) finish();
     }
 }
