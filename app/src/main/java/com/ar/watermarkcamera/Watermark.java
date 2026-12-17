@@ -23,18 +23,27 @@ final class Watermark {
         return new SimpleDateFormat("d/M/yyyy", Locale.US).format(new Date(time));
     }
 
-    /** Prints the date once, at the bottom right of the picture, on a dark plate, so it reads on any background. */
+    /** Date and time as shown in the archive, for example 18/12/2026 - 12:13 ص. */
+    static String dateTimeText(long time) {
+        return new SimpleDateFormat("d/M/yyyy - h:mm a", Locale.forLanguageTag("ar-EG-u-nu-latn")).format(new Date(time));
+    }
+
+    /** Prints the date once, small and black, at the bottom right; a hairline light edge keeps it readable on dark photos. */
     static void drawDate(Canvas c, float w, float h, String date) {
-        float ts = Math.min(w, h) * 0.042f;
+        float ts = Math.min(w, h) * 0.026f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTextSize(ts);
         p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        float right = w - ts * 0.8f, left = right - p.measureText(date) - ts * 1.2f;
-        float bottom = h - ts * 0.8f, top = bottom - ts * 1.7f;
-        p.setColor(0xB3000000);
-        c.drawRoundRect(left, top, right, bottom, ts * 0.5f, ts * 0.5f, p);
-        p.setColor(0xFFFFFFFF);
-        c.drawText(date, left + ts * 0.6f, (top + bottom) / 2f - (p.ascent() + p.descent()) / 2f, p);
+        p.setTextAlign(Paint.Align.RIGHT);
+        float x = w - ts * 0.8f, y = h - ts * 0.9f;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(ts * 0.14f);
+        p.setColor(0xB3FFFFFF);
+        c.drawText(date, x, y, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF000000);
+        c.drawText(date, x, y, p);
     }
 
     private static final float ANGLE = -30f;

@@ -42,7 +42,7 @@ final class Archive {
             }
             Vault.Item it = found.get(i);
             ((TextView) v.findViewById(R.id.rowText)).setText(it.text);
-            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateText(it.taken)
+            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateTimeText(it.taken)
                     + (it.who.isEmpty() ? "" : "  |  طالب البيان: " + it.who));
             ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
             return v;
@@ -127,7 +127,7 @@ final class Archive {
         text.setText(it.text);
         who.setText("طالب البيان: " + it.who);
         who.setVisibility(it.who.isEmpty() ? View.GONE : View.VISIBLE);
-        date.setText("تاريخ التصوير: " + Watermark.dateText(it.taken));
+        date.setText("تاريخ ووقت التصوير: " + Watermark.dateTimeText(it.taken));
         image.setImageBitmap(thumb(it.id));
         detail.setVisibility(View.VISIBLE);
         act.background(() -> {

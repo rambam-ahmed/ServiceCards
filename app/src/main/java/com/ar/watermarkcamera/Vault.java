@@ -163,7 +163,7 @@ final class Vault {
                 i.who = o.optString("who");
                 i.taken = o.getLong("taken");
                 i.file = o.getString("file");
-                i.plain = Words.plain(i.text + " " + i.who + " " + Watermark.dateText(i.taken));
+                i.plain = Words.plain(i.text + " " + i.who + " " + Watermark.dateTimeText(i.taken));
                 list.add(i);
             }
         }
