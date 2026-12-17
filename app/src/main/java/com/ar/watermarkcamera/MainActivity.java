@@ -84,7 +84,19 @@ public class MainActivity extends ComponentActivity {
     private ImageButton flash;
     private ImageView thumb, reviewImage;
     private LinearLayout colors;
-    private View review;
+    private View review, adjust, done;
+    private CropView crop;
+    private SeekBar zoomBar;
+    private Shot shot;
+    private long backAt;
+
+    /** A photo just taken, kept in memory until the user has adjusted it. */
+    private static final class Shot {
+        byte[] jpeg;
+        int degrees;
+        long taken;
+        Watermark mark;
+    }
     private EditText caption;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
@@ -110,6 +122,22 @@ public class MainActivity extends ComponentActivity {
         thumb = findViewById(R.id.thumb);
         colors = findViewById(R.id.colors);
         review = findViewById(R.id.review);
+        adjust = findViewById(R.id.adjust);
+        done = findViewById(R.id.done);
+        crop = findViewById(R.id.crop);
+        zoomBar = findViewById(R.id.zoom);
+        zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar b, int p, boolean user) {
+                if (user) crop.setZoom((float) (CropView.MIN * Math.pow(CropView.MAX / CropView.MIN, p / 1000.0)));
+            }
+            @Override public void onStartTrackingTouch(SeekBar b) { }
+            @Override public void onStopTrackingTouch(SeekBar b) { }
+        });
+        crop.onZoom = this::showZoom;
+        findViewById(R.id.zoomIn).setOnClickListener(v -> { crop.setZoom(crop.getZoom() * 1.2f); showZoom(); });
+        findViewById(R.id.zoomOut).setOnClickListener(v -> { crop.setZoom(crop.getZoom() / 1.2f); showZoom(); });
+        findViewById(R.id.retake).setOnClickListener(v -> closeAdjust());
+        done.setOnClickListener(v -> finishAdjust());
         reviewImage = findViewById(R.id.reviewImage);
         caption = findViewById(R.id.caption);
 
@@ -171,7 +199,12 @@ public class MainActivity extends ComponentActivity {
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (review.getVisibility() == View.VISIBLE) closeReview();
+                if (adjust.getVisibility() == View.VISIBLE) {
+                    if (!done.isEnabled()) return;
+                    long now = System.currentTimeMillis();
+                    if (now - backAt < 3000) closeAdjust();
+                    else { backAt = now; toast("الصورة لم تُحفظ بعد. اضغط رجوع مرة أخرى لإلغائها"); }
+                } else if (review.getVisibility() == View.VISIBLE) closeReview();
                 else if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
                         && !markView.mark.text.trim().isEmpty()) closePanel();
                 else finish();
@@ -383,53 +416,114 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
+    /** Opens the adjusting screen with a screen-sized copy; the original stays untouched for saving. */
     private void process(byte[] jpeg, int degrees, Watermark mark, long taken) {
         try {
-            Bitmap done = null;
-            // If a very large sensor does not fit in memory, retry at half size.
-            for (int sample = 1; done == null && sample <= 4; sample *= 2) {
-                try { done = stamp(jpeg, degrees, mark, sample, taken); }
-                catch (OutOfMemoryError e) { System.gc(); }
-            }
-            if (done == null) throw new IOException("decode failed");
-            Uri uri = save(done, taken);
-            float k = Math.min(1f, 1080f / Math.min(done.getWidth(), done.getHeight()));
-            Bitmap small = Bitmap.createScaledBitmap(done, Math.round(done.getWidth() * k),
-                    Math.round(done.getHeight() * k), true);
-            if (small != done) done.recycle();
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+            int longest = Math.max(o.outWidth, o.outHeight);
+            o.inJustDecodeBounds = false;
+            o.inSampleSize = 1;
+            while (longest / o.inSampleSize > 3000) o.inSampleSize *= 2;
+            Bitmap b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+            if (b == null) throw new IOException("decode failed");
+            Matrix m = new Matrix();
+            m.postRotate(degrees);
+            Bitmap up = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            Shot s = new Shot();
+            s.jpeg = jpeg;
+            s.degrees = degrees;
+            s.taken = taken;
+            s.mark = mark;
             runOnUiThread(() -> {
-                lastPhoto = uri;
-                thumb.setImageBitmap(small);
-                thumb.setClipToOutline(true);
+                shot = s;
+                crop.mark = mark;
+                crop.date = Watermark.dateText(taken);
+                crop.setPhoto(up);
+                showZoom();
                 setBusy(false);
-                showReview(small);
-                toast("تم حفظ الصورة في المعرض");
+                adjust.setVisibility(View.VISIBLE);
             });
-        } catch (Exception e) {
-            Log.e("ARCamera", "save failed", e);
-            fail("تعذر حفظ الصورة، تأكد من وجود مساحة كافية");
+        } catch (Exception | OutOfMemoryError e) {
+            Log.e("ARCamera", "open failed", e);
+            fail("تعذر فتح الصورة، حاول مرة أخرى");
         }
     }
 
-    private static Bitmap stamp(byte[] jpeg, int degrees, Watermark mark, int sample, long taken) throws IOException {
+    private void showZoom() {
+        zoomBar.setProgress((int) Math.round(1000 * Math.log(crop.getZoom() / CropView.MIN)
+                / Math.log(CropView.MAX / CropView.MIN)));
+    }
+
+    private void closeAdjust() {
+        if (!done.isEnabled()) return;
+        adjust.setVisibility(View.GONE);
+        crop.setPhoto(null);
+        shot = null;
+    }
+
+    private void finishAdjust() {
+        final Shot s = shot;
+        if (s == null || !done.isEnabled()) return;
+        final float[] area = crop.getCrop();
+        done.setEnabled(false);
+        done.setAlpha(0.5f);
+        worker.execute(() -> {
+            Uri uri = null;
+            Bitmap small = null;
+            try {
+                Bitmap full = null;
+                // If a very large sensor does not fit in memory, retry at half size.
+                for (int sample = 1; full == null && sample <= 8; sample *= 2) {
+                    try { full = stamp(s, area, sample); }
+                    catch (OutOfMemoryError e) { System.gc(); }
+                }
+                if (full == null) throw new IOException("out of memory");
+                uri = save(full, s.taken);
+                int side = Math.min(1080, full.getWidth());
+                small = Bitmap.createScaledBitmap(full, side, side, true);
+                if (small != full) full.recycle();
+            } catch (Exception e) {
+                Log.e("ARCamera", "save failed", e);
+            }
+            final Uri saved = uri;
+            final Bitmap picture = small;
+            runOnUiThread(() -> {
+                done.setEnabled(true);
+                done.setAlpha(1f);
+                if (saved == null || picture == null) {
+                    toast("تعذر حفظ الصورة، تأكد من وجود مساحة كافية ثم اضغط تم");
+                    return;
+                }
+                closeAdjust();
+                lastPhoto = saved;
+                thumb.setImageBitmap(picture);
+                thumb.setClipToOutline(true);
+                showReview(picture);
+                toast("تم حفظ الصورة في المعرض");
+            });
+        });
+    }
+
+    /** Cuts the chosen square out of the original, then prints the watermark and the date on it. */
+    private static Bitmap stamp(Shot s, float[] area, int sample) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inSampleSize = sample;
-        Bitmap b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+        Bitmap b = BitmapFactory.decodeByteArray(s.jpeg, 0, s.jpeg.length, o);
         if (b == null) throw new IOException("decode failed");
-        // Keep only the centred square the user framed. Being centred, it is the same at any rotation.
-        int side = Math.round(Math.min(b.getWidth(), b.getHeight()) * Watermark.SQUARE);
+        // A strong zoom leaves few pixels; keep the output large enough for crisp text.
+        int side = Math.max(1080, Math.round(Math.min(b.getWidth(), b.getHeight()) * area[2]));
         Bitmap square;
         try { square = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888); }
         catch (OutOfMemoryError e) { b.recycle(); throw e; }
         Matrix m = new Matrix();
-        m.postTranslate(-b.getWidth() / 2f, -b.getHeight() / 2f);
-        m.postRotate(degrees);
-        m.postTranslate(side / 2f, side / 2f);
+        CropView.place(m, b, s.degrees, area, side);
         Canvas c = new Canvas(square);
         c.drawBitmap(b, m, new Paint(Paint.FILTER_BITMAP_FLAG));
         b.recycle();
-        mark.draw(c, side, side);
-        Watermark.drawDate(c, side, side, Watermark.dateText(taken));
+        s.mark.draw(c, side, side);
+        Watermark.drawDate(c, side, side, Watermark.dateText(s.taken));
         return square;
     }
 

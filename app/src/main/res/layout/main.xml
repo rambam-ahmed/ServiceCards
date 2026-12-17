@@ -51,6 +51,32 @@
         </LinearLayout>
     </LinearLayout>
 
+    <LinearLayout android:id="@+id/adjust" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#16202B" android:clickable="true" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:text="اضبط الصورة داخل المربع" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center"
+            android:text="حرّك الصورة بإصبعك، وكبّرها أو صغّرها من الشريط" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginVertical="14dp" android:layout_weight="1">
+            <com.ar.watermarkcamera.CropView android:id="@+id/crop" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical"
+            android:layoutDirection="ltr" android:orientation="horizontal">
+            <Button android:id="@+id/zoomOut" android:layout_width="48dp" android:layout_height="48dp" android:minWidth="0dp" android:padding="0dp"
+                android:background="@drawable/bg_round" android:contentDescription="تصغير" android:text="−" android:textColor="#FFFFFF" android:textSize="24sp" />
+            <SeekBar android:id="@+id/zoom" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+                android:contentDescription="الزوم" android:max="1000" />
+            <Button android:id="@+id/zoomIn" android:layout_width="48dp" android:layout_height="48dp" android:minWidth="0dp" android:padding="0dp"
+                android:background="@drawable/bg_round" android:contentDescription="تكبير" android:text="+" android:textColor="#FFFFFF" android:textSize="24sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="14dp" android:orientation="horizontal">
+            <Button android:id="@+id/done" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3"
+                android:background="@drawable/bg_button" android:text="تم" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
+            <Button android:id="@+id/retake" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="12dp" android:layout_weight="2"
+                android:background="@drawable/bg_chip" android:text="إعادة التصوير" android:textColor="#FFFFFF" android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <LinearLayout android:id="@+id/noPermission" android:layout_width="match_parent" android:layout_height="match_parent"
         android:background="#16202B" android:clickable="true" android:gravity="center" android:orientation="vertical"
         android:padding="32dp" android:visibility="gone">

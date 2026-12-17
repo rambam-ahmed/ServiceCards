@@ -22,12 +22,15 @@ adb shell mkdir -p /data/data/$P/shared_prefs; adb push mark.xml /data/data/$P/s
 adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/$P"
 adb shell am start -W -n $P/.MainActivity; sleep 10; shot 3-arabic-word
 tap start; sleep 3; shot 4-camera
-tap shutter; sleep 12; shot 5-review
+tap shutter; sleep 10; shot 5a-adjust
+tap zoomIn; tap zoomIn; tap zoomIn; tap zoomIn
+adb shell input swipe 700 1000 300 800 800; sleep 1; shot 5b-zoomed
+tap done; sleep 8; shot 5c-review
 tap caption; sleep 2; adb shell input text "Hello%sfrom%sCairo"; sleep 2; shot 6-typing
 tap share; sleep 5; shot 7-share-sheet
 adb shell dumpsys activity activities | grep -iE "EXTRA_TEXT|SEND|Chooser" | head -20 > shots/intent.txt
 adb shell input keyevent 4; sleep 2; tap again; sleep 2
-tap flip; sleep 6; tap shutter; sleep 12; shot 8-front
+tap flip; sleep 6; tap shutter; sleep 10; tap zoomOut; shot 8-front-out; tap done; sleep 8
 adb shell ls -la '/sdcard/DCIM/*/' | tee shots/files.txt
 adb pull "/sdcard/DCIM/A-R Camera" shots/photos
 adb logcat -d --pid=$(adb shell pidof $P | tr -d "\r") | tail -600 > shots/log.txt
