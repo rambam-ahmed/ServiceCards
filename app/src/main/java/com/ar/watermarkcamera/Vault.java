@@ -37,7 +37,7 @@ import javax.crypto.spec.SecretKeySpec;
 final class Vault {
     static final class Item {
         long id;
-        String text, file, plain;
+        String text, who, file, plain;
         long taken;
     }
 
@@ -121,19 +121,19 @@ final class Vault {
 
     // ---- records ----
 
-    private byte[] pack(String text, long taken, String file) throws Exception {
-        return seal(key(), new JSONObject().put("text", text).put("taken", taken).put("file", file)
+    private byte[] pack(String text, String who, long taken, String file) throws Exception {
+        return seal(key(), new JSONObject().put("text", text).put("who", who).put("taken", taken).put("file", file)
                 .toString().getBytes(StandardCharsets.UTF_8));
     }
 
     /** Stores a photo with its text and returns the record id, after proving it can be read back. */
-    long add(byte[] jpeg, byte[] thumb, String text, long taken) throws Exception {
+    long add(byte[] jpeg, byte[] thumb, String text, String who, long taken) throws Exception {
         String file = UUID.randomUUID() + ".bin";
         try {
             write(file, jpeg);
             if (!Arrays.equals(jpeg, read(file))) throw new IOException("verify failed");
             ContentValues v = new ContentValues();
-            v.put("data", pack(text, taken, file));
+            v.put("data", pack(text, who, taken, file));
             v.put("thumb", seal(key(), thumb));
             return db.getWritableDatabase().insertOrThrow("records", null, v);
         } catch (Exception e) {
@@ -142,12 +142,12 @@ final class Vault {
         }
     }
 
-    void updateText(long id, String text) throws Exception {
+    void updateText(long id, String text, String who) throws Exception {
         Item it = null;
         for (Item i : all()) if (i.id == id) it = i;
         if (it == null) throw new IOException("record missing");
         ContentValues v = new ContentValues();
-        v.put("data", pack(text, it.taken, it.file));
+        v.put("data", pack(text, who, it.taken, it.file));
         db.getWritableDatabase().update("records", v, "id=?", new String[]{"" + id});
     }
 
@@ -160,9 +160,10 @@ final class Vault {
                 Item i = new Item();
                 i.id = c.getLong(0);
                 i.text = o.getString("text");
+                i.who = o.optString("who");
                 i.taken = o.getLong("taken");
                 i.file = o.getString("file");
-                i.plain = Words.plain(i.text + " " + Watermark.dateText(i.taken));
+                i.plain = Words.plain(i.text + " " + i.who + " " + Watermark.dateText(i.taken));
                 list.add(i);
             }
         }
@@ -187,11 +188,11 @@ final class Vault {
     void saveDraft(byte[] jpeg, long taken) throws Exception {
         clearDraft();
         write("draft.img", jpeg);
-        saveDraftText("", taken);
+        saveDraftText("", "", taken);
     }
 
-    void saveDraftText(String text, long taken) throws Exception {
-        write("draft.txt", new JSONObject().put("text", text).put("taken", taken)
+    void saveDraftText(String text, String who, long taken) throws Exception {
+        write("draft.txt", new JSONObject().put("text", text).put("who", who).put("taken", taken)
                 .toString().getBytes(StandardCharsets.UTF_8));
     }
 

@@ -98,14 +98,14 @@ public class MainActivity extends ComponentActivity {
         long taken;
         Watermark mark;
     }
-    private EditText caption;
+    private EditText caption, requester;
     private Button save;
     private Vault vault;
     private Archive archive;
     /** The finished photo on the writing screen. savedId is 0 until it is stored in the archive. */
     private byte[] photo;
     private long photoTaken, savedId;
-    private String savedText = "";
+    private String savedText = "", savedWho = "";
     private boolean saving;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
@@ -196,11 +196,14 @@ public class MainActivity extends ComponentActivity {
         archive = new Archive(this, vault);
         save = findViewById(R.id.save);
         save.setOnClickListener(v -> saveRecord());
-        caption.addTextChangedListener(new TextWatcher() {
+        requester = findViewById(R.id.requester);
+        TextWatcher changes = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(Editable e) { showSaveState(); }
-        });
+        };
+        caption.addTextChangedListener(changes);
+        requester.addTextChangedListener(changes);
         findViewById(R.id.search).setOnClickListener(v -> archive.open());
         findViewById(R.id.share).setOnClickListener(v -> {
             if (photo != null) share(photo, caption.getText().toString(), photoTaken);
@@ -241,10 +244,10 @@ public class MainActivity extends ComponentActivity {
     @Override protected void onPause() {
         super.onPause();
         if (photo == null || savedId != 0) return;
-        final String text = caption.getText().toString();
+        final String text = caption.getText().toString(), who = requester.getText().toString();
         final long taken = photoTaken;
         background(() -> {
-            try { if (vault.hasDraft()) vault.saveDraftText(text, taken); }
+            try { if (vault.hasDraft()) vault.saveDraftText(text, who, taken); }
             catch (Exception e) { Log.e("ARCamera", "draft text failed", e); }
         });
     }
@@ -341,19 +344,25 @@ public class MainActivity extends ComponentActivity {
 
     // ---- photo review and sharing ----
 
-    private void showReview(byte[] jpeg, Bitmap picture, long taken, String text) {
+    private void showReview(byte[] jpeg, Bitmap picture, long taken, String text, String who) {
         photo = jpeg;
         photoTaken = taken;
         savedId = 0;
-        savedText = "";
+        savedText = savedWho = "";
         reviewImage.setImageBitmap(picture);
         caption.setText(text);
+        requester.setText(who);
         showSaveState();
         review.setVisibility(View.VISIBLE);
     }
 
+    private boolean isSaved() {
+        return savedId != 0 && caption.getText().toString().trim().equals(savedText)
+                && requester.getText().toString().trim().equals(savedWho);
+    }
+
     private void showSaveState() {
-        boolean same = savedId != 0 && caption.getText().toString().trim().equals(savedText);
+        boolean same = isSaved();
         save.setEnabled(!saving && !same);
         save.setAlpha(saving || same ? 0.6f : 1f);
         save.setText(saving ? "جارٍ الحفظ…" : same ? "تم الحفظ في الأرشيف ✓"
@@ -363,7 +372,7 @@ public class MainActivity extends ComponentActivity {
     /** Puts the photo and its text in the encrypted archive, and stays here so it can still be shared. */
     private void saveRecord() {
         if (photo == null || saving) return;
-        final String text = caption.getText().toString().trim();
+        final String text = caption.getText().toString().trim(), who = requester.getText().toString().trim();
         if (text.isEmpty()) {
             caption.setError("اكتب البيانات أولاً حتى تستطيع البحث بها");
             caption.requestFocus();
@@ -378,10 +387,10 @@ public class MainActivity extends ComponentActivity {
             long id = 0;
             try {
                 if (old == 0) {
-                    id = vault.add(jpeg, thumbnail(jpeg), text, taken);
+                    id = vault.add(jpeg, thumbnail(jpeg), text, who, taken);
                     vault.clearDraft();
                 } else {
-                    vault.updateText(old, text);
+                    vault.updateText(old, text, who);
                     id = old;
                 }
             } catch (Exception | OutOfMemoryError e) {
@@ -393,6 +402,7 @@ public class MainActivity extends ComponentActivity {
                 if (result != 0) {
                     savedId = result;
                     savedText = text;
+                    savedWho = who;
                     toast("تم الحفظ في الأرشيف المشفر");
                 } else toast("تعذر الحفظ، تأكد من وجود مساحة كافية ثم حاول مرة أخرى");
                 showSaveState();
@@ -426,12 +436,12 @@ public class MainActivity extends ComponentActivity {
             byte[] jpeg = vault.draftPhoto();
             JSONObject info = vault.draftInfo();
             Bitmap b = forScreen(jpeg);
-            String text = info.getString("text");
+            String text = info.getString("text"), who = info.optString("who");
             long taken = info.getLong("taken");
             runOnUiThread(() -> {
                 if (photo != null || shot != null) return;
                 panel.setVisibility(View.GONE);
-                showReview(jpeg, b, taken, text);
+                showReview(jpeg, b, taken, text, who);
                 toast("هذه آخر صورة لم تحفظها");
             });
         } catch (Exception | OutOfMemoryError e) {
@@ -441,7 +451,7 @@ public class MainActivity extends ComponentActivity {
 
     private void leaveReview() {
         if (saving) return;
-        boolean same = savedId != 0 && caption.getText().toString().trim().equals(savedText);
+        boolean same = isSaved();
         if (same) { closeReview(); return; }
         hideKeyboard();
         new AlertDialog.Builder(this)
@@ -458,9 +468,10 @@ public class MainActivity extends ComponentActivity {
         boolean unsaved = savedId == 0;
         photo = null;
         savedId = 0;
-        savedText = "";
+        savedText = savedWho = "";
         reviewImage.setImageBitmap(null);
         caption.setText("");
+        requester.setText("");
         caption.setError(null);
         if (unsaved) background(vault::clearDraft);
     }
@@ -502,6 +513,7 @@ public class MainActivity extends ComponentActivity {
         im.hideSoftInputFromWindow(word.getWindowToken(), 0);
         word.clearFocus();
         caption.clearFocus();
+        requester.clearFocus();
     }
 
     // ---- camera ----
@@ -653,7 +665,7 @@ public class MainActivity extends ComponentActivity {
                     return;
                 }
                 closeAdjust();
-                showReview(ready, picture, s.taken, "");
+                showReview(ready, picture, s.taken, "", "");
             });
         });
     }

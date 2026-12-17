@@ -24,7 +24,7 @@ final class Archive {
     private final Vault vault;
     private final View screen, detail;
     private final EditText query;
-    private final TextView info, text, date;
+    private final TextView info, text, date, who;
     private final ImageView image;
     private final LruCache<Long, Bitmap> thumbs = new LruCache<>(60);
     private List<Vault.Item> all = new ArrayList<>(), found = new ArrayList<>();
@@ -42,7 +42,8 @@ final class Archive {
             }
             Vault.Item it = found.get(i);
             ((TextView) v.findViewById(R.id.rowText)).setText(it.text);
-            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateText(it.taken));
+            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateText(it.taken)
+                    + (it.who.isEmpty() ? "" : "  |  طالب البيان: " + it.who));
             ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
             return v;
         }
@@ -58,6 +59,7 @@ final class Archive {
         image = a.findViewById(R.id.detailImage);
         text = a.findViewById(R.id.detailText);
         date = a.findViewById(R.id.detailDate);
+        who = a.findViewById(R.id.detailWho);
         ListView list = a.findViewById(R.id.results);
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, x, i, id) -> show(found.get(i)));
@@ -68,6 +70,7 @@ final class Archive {
         });
         a.findViewById(R.id.closeArchive).setOnClickListener(x -> back());
         a.findViewById(R.id.closeDetail).setOnClickListener(x -> back());
+        // The requester is for the archive only and is never shared.
         a.findViewById(R.id.detailShare).setOnClickListener(x -> {
             if (shownJpeg != null) act.share(shownJpeg, shown.text, shown.taken);
         });
@@ -122,6 +125,8 @@ final class Archive {
         shown = it;
         shownJpeg = null;
         text.setText(it.text);
+        who.setText("طالب البيان: " + it.who);
+        who.setVisibility(it.who.isEmpty() ? View.GONE : View.VISIBLE);
         date.setText("تاريخ التصوير: " + Watermark.dateText(it.taken));
         image.setImageBitmap(thumb(it.id));
         detail.setVisibility(View.VISIBLE);

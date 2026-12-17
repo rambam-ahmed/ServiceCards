@@ -26,7 +26,7 @@ tap shutter; sleep 10; shot 5a-adjust
 tap zoomIn; tap zoomIn; tap zoomIn; tap zoomIn
 adb shell input swipe 700 1000 300 800 800; sleep 1; shot 5b-zoomed
 tap done; sleep 8; shot 5c-review
-tap caption; sleep 2; adb shell input text "Hello%sfrom%sCairo"; sleep 2; shot 6-typing
+tap caption; sleep 2; adb shell input text "Hello%sfrom%sCairo"; sleep 1; adb shell input keyevent 4; sleep 1; tap requester; adb shell input text "RequesterOmar"; sleep 2; shot 6-typing
 tap share; sleep 5; shot 7-share-sheet
 adb shell dumpsys activity activities | grep -iE "EXTRA_TEXT|SEND|Chooser" | head -20 > shots/intent.txt
 adb shell input keyevent 4; sleep 2
@@ -38,7 +38,7 @@ adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 10;
 tap save; sleep 5; tap again; sleep 2
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8; tap start; sleep 2
 tap search; sleep 3; shot 10-search-empty
-tap query; adb shell input text "cairo"; sleep 3; shot 11-results
+tap query; adb shell input text "omar"; sleep 3; shot 11-results
 tap row; sleep 4; shot 12-record
 tap detailShare; sleep 4; shot 13-record-share; adb shell input keyevent 4; sleep 2
 tap detailDelete; sleep 2; shot 14-delete-ask; adb shell input keyevent 4; sleep 1
@@ -46,7 +46,7 @@ tap closeDetail; sleep 1; adb shell input text "zzz"; sleep 2; shot 15-no-result
 { echo "gallery:"; adb shell content query --uri content://media/external/images/media --projection _data
   echo "vault:"; adb shell ls -la /data/data/$P/files/vault /data/data/$P/databases
   echo "plain text or jpeg found in storage (want none):"
-  adb shell "grep -rlE 'Cairo|Alex|JFIF' /data/data/$P/files /data/data/$P/databases"
+  adb shell "grep -rlE 'Cairo|Alex|RequesterOmar|JFIF' /data/data/$P/files /data/data/$P/databases"
   echo "end"; } > shots/files.txt 2>&1
 adb logcat -d --pid=$(adb shell pidof $P | tr -d "\r") | tail -600 > shots/log.txt
 adb logcat -d | grep -iE "camera|jpeg" | tail -300 > shots/hal.txt

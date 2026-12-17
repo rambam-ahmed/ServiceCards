@@ -41,8 +41,11 @@
             android:contentDescription="الصورة الملتقطة" android:scaleType="fitCenter" />
         <EditText android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
             android:background="@drawable/bg_input" android:gravity="top|start" android:hint="اكتب بيانات الصورة هنا"
-            android:inputType="textMultiLine|textCapSentences" android:minLines="3" android:maxLines="5" android:padding="14dp"
+            android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:maxLines="4" android:padding="14dp"
             android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" />
+        <EditText android:id="@+id/requester" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input" android:hint="طالب البيان (لا يُشارك)" android:imeOptions="actionDone" android:inputType="text"
+            android:paddingHorizontal="14dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" />
         <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp"
             android:background="@drawable/bg_button" android:text="حفظ في الأرشيف" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:orientation="horizontal">
@@ -110,6 +113,8 @@
                     android:adjustViewBounds="true" android:contentDescription="الصورة المحفوظة" android:scaleType="fitCenter" />
                 <TextView android:id="@+id/detailDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
                     android:textColor="@color/amber" android:textSize="15sp" />
+                <TextView android:id="@+id/detailWho" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:textColor="@color/amber" android:textIsSelectable="true" android:textSize="16sp" />
                 <TextView android:id="@+id/detailText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
                     android:lineSpacingMultiplier="1.2" android:textColor="#FFFFFF" android:textIsSelectable="true" android:textSize="18sp" />
             </LinearLayout>
