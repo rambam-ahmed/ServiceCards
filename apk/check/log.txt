@@ -1,0 +1,25 @@
+mock on 8099
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: no devices/emulators found
+adb: no devices/emulators found
+FAILED Error: Command failed: adb shell am start -W -n com.ar.player/.MainActivity
+adb: no devices/emulators found
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
+    at execSync (node:child_process:1015:15)
+    at sh (/home/runner/work/ServiceCards/ServiceCards/test/drive.js:2:13)
+    at start (/home/runner/work/ServiceCards/ServiceCards/test/drive.js:11:17)
+    at /home/runner/work/ServiceCards/ServiceCards/test/drive.js:12:12
+    at Object.<anonymous> (/home/runner/work/ServiceCards/ServiceCards/test/drive.js:24:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+error: no devices/emulators found
+shot Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+
+--- player log
+- waiting for device -
