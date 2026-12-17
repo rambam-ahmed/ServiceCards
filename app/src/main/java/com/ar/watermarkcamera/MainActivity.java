@@ -20,6 +20,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
@@ -63,6 +64,11 @@ public class MainActivity extends ComponentActivity {
     private LifecycleCameraController camera;
     private boolean cameraStarted, askedOnce, flashOn, busy;
     private Uri lastPhoto;
+    private final Runnable watchdog = () -> {
+        Log.w("ARCamera", "capture timed out");
+        setBusy(false);
+        toast("الكاميرا لم تستجب، حاول مرة أخرى");
+    };
 
     private WatermarkView markView;
     private TextView chip;
@@ -232,7 +238,7 @@ public class MainActivity extends ComponentActivity {
         camera.setEnabledUseCases(CameraController.IMAGE_CAPTURE);
         camera.setPreviewTargetSize(new CameraController.OutputSize(AspectRatio.RATIO_4_3));
         camera.setImageCaptureTargetSize(new CameraController.OutputSize(AspectRatio.RATIO_4_3));
-        camera.setImageCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY);
+        camera.setImageCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY);
         camera.setImageCaptureFlashMode(flashOn ? ImageCapture.FLASH_MODE_ON : ImageCapture.FLASH_MODE_OFF);
         view.setController(camera);
         camera.bindToLifecycle(this);
@@ -262,6 +268,8 @@ public class MainActivity extends ComponentActivity {
                         blink.setVisibility(View.VISIBLE);
                         blink.postDelayed(() -> blink.setVisibility(View.GONE), 90);
                     });
+                    Log.i("ARCamera", "captured " + image.getWidth() + "x" + image.getHeight()
+                            + " rotation " + image.getImageInfo().getRotationDegrees());
                     byte[] jpeg;
                     int degrees;
                     try {
@@ -275,6 +283,7 @@ public class MainActivity extends ComponentActivity {
                     process(jpeg, degrees, mark);
                 }
                 @Override public void onError(@NonNull ImageCaptureException e) {
+                    Log.e("ARCamera", "capture failed", e);
                     fail("تعذر التقاط الصورة، حاول مرة أخرى");
                 }
             });
@@ -304,6 +313,7 @@ public class MainActivity extends ComponentActivity {
                 toast("تم حفظ الصورة في المعرض");
             });
         } catch (Exception e) {
+            Log.e("ARCamera", "save failed", e);
             fail("تعذر حفظ الصورة، تأكد من وجود مساحة كافية");
         }
     }
@@ -376,6 +386,8 @@ public class MainActivity extends ComponentActivity {
     private void setBusy(boolean b) {
         busy = b;
         shutter.setAlpha(b ? 0.4f : 1f);
+        shutter.removeCallbacks(watchdog);
+        if (b) shutter.postDelayed(watchdog, 20000);
     }
 
     private void fail(String message) { runOnUiThread(() -> { setBusy(false); toast(message); }); }
