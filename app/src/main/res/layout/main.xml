@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical"
+            android:orientation="horizontal" android:paddingHorizontal="12dp">
+            <ImageButton android:id="@+id/flash" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="@drawable/bg_round" android:contentDescription="الفلاش" android:src="@drawable/ic_flash_off" />
+            <TextView android:id="@+id/chip" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+                android:layout_marginHorizontal="12dp" android:background="@drawable/bg_chip" android:gravity="center"
+                android:paddingHorizontal="14dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="#FFFFFF" android:textSize="15sp" />
+            <ImageButton android:id="@+id/edit" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="@drawable/bg_round" android:contentDescription="تغيير العلامة المائية" android:src="@drawable/ic_edit" />
+        </LinearLayout>
+
+        <com.ar.watermarkcamera.RatioFrame android:id="@+id/frame" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="1">
+            <androidx.camera.view.PreviewView android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <com.ar.watermarkcamera.WatermarkView android:id="@+id/mark" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <View android:id="@+id/blink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="#000000" android:visibility="gone" />
+        </com.ar.watermarkcamera.RatioFrame>
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="116dp" android:paddingHorizontal="28dp">
+            <ImageView android:id="@+id/thumb" android:layout_width="54dp" android:layout_height="54dp"
+                android:layout_gravity="center_vertical|start" android:background="@drawable/bg_chip" android:scaleType="centerCrop"
+                android:contentDescription="آخر صورة" />
+            <View android:id="@+id/shutter" android:layout_width="78dp" android:layout_height="78dp" android:layout_gravity="center"
+                android:background="@drawable/bg_shutter" android:clickable="true" android:focusable="true" android:contentDescription="التقاط صورة" />
+            <ImageButton android:id="@+id/flip" android:layout_width="54dp" android:layout_height="54dp"
+                android:layout_gravity="center_vertical|end" android:background="@drawable/bg_round"
+                android:contentDescription="تبديل الكاميرا" android:src="@drawable/ic_switch" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/noPermission" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#16202B" android:clickable="true" android:gravity="center" android:orientation="vertical"
+        android:padding="32dp" android:visibility="gone">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center"
+            android:text="التطبيق يحتاج إذن الكاميرا حتى يلتقط الصور" android:textColor="#FFFFFF" android:textSize="18sp" />
+        <Button android:id="@+id/grant" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp"
+            android:background="@drawable/bg_button" android:text="السماح بالكاميرا" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout android:id="@+id/panelBack" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="true">
+        <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="@drawable/bg_panel">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:paddingHorizontal="22dp" android:paddingTop="22dp" android:paddingBottom="20dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="اكتب كلمة العلامة المائية" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+                <EditText android:id="@+id/word" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_input" android:hint="مثال: اسمك أو اسم نشاطك" android:textColorHint="#99FFFFFF"
+                    android:imeOptions="actionDone" android:inputType="text" android:maxLength="60" android:paddingHorizontal="16dp"
+                    android:selectAllOnFocus="true" android:textColor="#FFFFFF" android:textSize="18sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:text="حجم الكلمة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+                <SeekBar android:id="@+id/size" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:text="وضوح العلامة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+                <SeekBar android:id="@+id/alpha" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
+                <Button android:id="@+id/start" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_button" android:text="ابدأ التصوير" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</FrameLayout>

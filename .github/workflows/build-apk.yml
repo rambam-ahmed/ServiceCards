@@ -1,7 +1,7 @@
-name: Build Agent Hub APK
+name: Build A-R Camera APK
 on:
   push:
-    branches: [ai-agent-hub]
+    branches: [watermark-camera]
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,16 +39,31 @@ jobs:
             echo "attempt $t failed"; tail -40 build.log; sleep 20
           done
           if [ $ok = 1 ]; then
-            cp app/build/outputs/apk/release/app-release.apk apk/AgentHub.apk
+            cp app/build/outputs/apk/release/app-release.apk apk/AR-Camera.apk
             echo "$SIGNED" > apk/signing.txt
             rm -f apk/build-error.log
           else
             cp build.log apk/build-error.log
           fi
+      - name: Allow emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try the app on an emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
+          script: timeout 420 bash test/run.sh
       - name: Commit APK back to branch
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -f apk
+          [ -d shots ] && git add -f shots
           git commit -m "Built APK [skip ci]" || echo "nothing to commit"
           git push

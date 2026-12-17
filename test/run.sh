@@ -1,0 +1,30 @@
+#!/bin/bash
+# Drives the built app on an emulator: seed a word, start, take a photo, pull the result.
+P=com.ar.watermarkcamera
+mkdir -p shots; adb root; sleep 4; adb wait-for-device
+adb install -g apk/AR-Camera.apk
+adb logcat -c
+tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml u.xml >/dev/null
+  xy=$(python3 - "$1" <<'PY'
+import re,sys
+m=re.search(r'resource-id="[^"]*:id/%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%sys.argv[1],open('u.xml').read())
+a=list(map(int,m.groups())) if m else [0]*4
+print((a[0]+a[2])//2,(a[1]+a[3])//2)
+PY
+); echo "tap $1 $xy"; adb shell input tap $xy; }
+shot(){ adb exec-out screencap -p > shots/$1.png; }
+adb shell am start -W -n $P/.MainActivity; sleep 12; shot 1-first-open
+tap start; sleep 2; shot 2-empty-word
+adb shell am force-stop $P
+U=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="text">تصوير أحمد</string></map>\n' > mark.xml
+adb shell mkdir -p /data/data/$P/shared_prefs; adb push mark.xml /data/data/$P/shared_prefs/mark.xml
+adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/$P"
+adb shell am start -W -n $P/.MainActivity; sleep 10; shot 3-arabic-word
+tap start; sleep 3; shot 4-camera
+tap shutter; sleep 12; shot 5-after-photo
+tap flip; sleep 6; tap shutter; sleep 12; shot 6-front
+adb shell ls -la "/sdcard/DCIM/A-R\ Camera/" | tee shots/files.txt
+adb pull "/sdcard/DCIM/A-R Camera" shots/photos
+adb logcat -d | grep -E "AndroidRuntime|watermarkcamera|CameraX" | tail -150 > shots/log.txt
+exit 0
