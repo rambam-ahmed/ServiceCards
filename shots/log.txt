@@ -1,0 +1,92 @@
+12-17 20:22:53.040   436   577 V installd: DexInv: --- END '/data/app/~~svlyNS4Fm84mCtOFgpMHMw==/com.ar.watermarkcamera-Bv9ubmRlt3Sd59gmYkgLhw==/base.apk' (success) ---
+12-17 20:22:53.046   497   556 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.ar.watermarkcamera token=1 restoreSet=0
+12-17 20:22:53.342  1678  1678 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.ar.watermarkcamera. Reason: package android.intent.action.PACKAGE_ADDED
+12-17 20:22:53.342  1715  1715 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) }
+12-17 20:22:53.356   713   713 D AvrcpMediaPlayerList: Name of package changed: com.ar.watermarkcamera
+12-17 20:22:53.424  1153  4404 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-17 20:22:53.434  1153  4404 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-17 20:22:53.444  1398  3199 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-17 20:22:53.446  1398  4431 I FontsPackageChangeOp: Package com.ar.watermarkcamera has no metadata
+12-17 20:22:53.488   713   713 D AvrcpMediaPlayerList: Name of package changed: com.ar.watermarkcamera
+12-17 20:22:53.503  1398  3199 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://e2mDDZoYSa7pbZ4PZSojxFXgwzQt7GI7prBy5Oo5B2WAFxUV9IEaqlBM0SoQL-LiPeG4gAAqAhgn-AXVWkC_4A==@com.ar.watermarkcamera/ was not found. Marking affiliation data as stale...
+12-17 20:22:53.534  1153  4404 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.ar.watermarkcamera flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-17 20:22:53.849   497  1101 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ar.watermarkcamera/.MainActivity} from uid 0
+12-17 20:22:53.965   497   540 I ActivityManager: Start proc 4555:com.ar.watermarkcamera/u0a167 for pre-top-activity {com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity}
+12-17 20:22:55.138   431  2015 I CameraService: CameraService::connect call (PID -1 "com.ar.watermarkcamera", camera ID 0) for HAL version default and Camera API version 2
+12-17 20:22:55.142   431  2015 I Camera2ClientBase: Camera 0: Opened. Client: com.ar.watermarkcamera (PID 4555, UID 10167)
+12-17 20:22:59.518   437  4534 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.ar.watermarkcamera/1/com.ar.watermarkcamera.MainActivity/raw_traces/1797538979200670469.perfetto_trace.pb
+12-17 20:22:59.971  4555  4909 D ProfileInstaller: Installing profile for com.ar.watermarkcamera
+12-17 20:23:01.212   497   538 D ArtManagerInternalImpl: /data/misc/iorapd/com.ar.watermarkcamera/1/com.ar.watermarkcamera.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-17 20:23:01.223   497   538 I ActivityTaskManager: Displayed com.ar.watermarkcamera/.MainActivity: +1s223ms
+12-17 20:23:07.666   497  2430 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-17 20:23:07.668   497   539 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-17 20:23:07.668   497   539 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-17 20:23:07.668   497   539 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-17 20:23:07.668   497   539 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-17 20:23:07.668   497   539 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.ar.watermarkcamera flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-17 20:23:07.840  1153  5097 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.ar.watermarkcamera flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-17 20:23:10.697  5142  5142 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:10.715  5142  5142 I AndroidRuntime: Using default boot image
+12-17 20:23:10.715  5142  5142 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:11.622  5142  5142 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-17 20:23:13.067  5142  5142 D AndroidRuntime: Shutting down VM
+12-17 20:23:14.106  5341  5341 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:14.107  5341  5341 I AndroidRuntime: Using default boot image
+12-17 20:23:14.107  5341  5341 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:14.240  5341  5341 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-17 20:23:14.295  5341  5341 D AndroidRuntime: Shutting down VM
+12-17 20:23:19.856   497  2419 I ActivityManager: Force stopping com.ar.watermarkcamera appid=10167 user=0: from pid 5486
+12-17 20:23:19.857   497  2419 I ActivityManager: Killing 4555:com.ar.watermarkcamera/u0a167 (adj 0): stop com.ar.watermarkcamera due to from pid 5486
+12-17 20:23:19.857   497  2419 W ActivityTaskManager: Force removing ActivityRecord{c9efff1 u0 com.ar.watermarkcamera/.MainActivity t9 f}}: app died, no saved state
+12-17 20:23:19.883   497   609 W InputDispatcher: channel 'cea518 com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-17 20:23:19.883   497   609 E InputDispatcher: channel 'cea518 com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-17 20:23:19.896   497   534 W InputDispatcher: Attempted to unregister already unregistered input channel 'cea518 com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity (server)'
+12-17 20:23:20.028   431  2015 I Camera2ClientBase: Closed Camera 0. Client was: com.ar.watermarkcamera (PID 4555, UID 10167)
+12-17 20:23:20.274   497   793 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ar.watermarkcamera/.MainActivity} from uid 0
+12-17 20:23:20.308   497   540 I ActivityManager: Start proc 5511:com.ar.watermarkcamera/u0a167 for pre-top-activity {com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity}
+12-17 20:23:21.590   497   538 D ArtManagerInternalImpl: /data/misc/iorapd/com.ar.watermarkcamera/1/com.ar.watermarkcamera.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-17 20:23:21.590   497   538 I ActivityTaskManager: Displayed com.ar.watermarkcamera/.MainActivity: +1s314ms
+12-17 20:23:21.634   431  2015 I CameraService: CameraService::connect call (PID -1 "com.ar.watermarkcamera", camera ID 0) for HAL version default and Camera API version 2
+12-17 20:23:21.635   431  2015 I Camera2ClientBase: Camera 0: Opened. Client: com.ar.watermarkcamera (PID 5511, UID 10167)
+12-17 20:23:25.427   437  5507 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.ar.watermarkcamera/1/com.ar.watermarkcamera.MainActivity/raw_traces/1797539005415392685.perfetto_trace.pb
+12-17 20:23:26.049  5511  5596 D ProfileInstaller: Skipping profile installation for com.ar.watermarkcamera
+12-17 20:23:33.250  5607  5607 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:33.267  5607  5607 I AndroidRuntime: Using default boot image
+12-17 20:23:33.267  5607  5607 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:33.378  5607  5607 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-17 20:23:34.397  5607  5607 D AndroidRuntime: Shutting down VM
+12-17 20:23:34.949  5623  5623 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:34.950  5623  5623 I AndroidRuntime: Using default boot image
+12-17 20:23:34.951  5623  5623 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:35.034  5623  5623 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-17 20:23:35.037  5623  5623 D AndroidRuntime: Shutting down VM
+12-17 20:23:39.540  5648  5648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:39.541  5648  5648 I AndroidRuntime: Using default boot image
+12-17 20:23:39.541  5648  5648 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:39.645  5648  5648 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-17 20:23:40.686  5648  5648 D AndroidRuntime: Shutting down VM
+12-17 20:23:41.320  5665  5665 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:41.321  5665  5665 I AndroidRuntime: Using default boot image
+12-17 20:23:41.321  5665  5665 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:41.390  5665  5665 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-17 20:23:41.401  5665  5665 D AndroidRuntime: Shutting down VM
+12-17 20:23:56.851  5994  5994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:56.852  5994  5994 I AndroidRuntime: Using default boot image
+12-17 20:23:56.852  5994  5994 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:57.009  5994  5994 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-17 20:23:58.091  5994  5994 D AndroidRuntime: Shutting down VM
+12-17 20:23:58.902  6010  6010 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:23:58.903  6010  6010 I AndroidRuntime: Using default boot image
+12-17 20:23:58.903  6010  6010 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:23:59.122  6010  6010 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-17 20:23:59.132  6010  6010 D AndroidRuntime: Shutting down VM
+12-17 20:24:05.618  6027  6027 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:24:05.619  6027  6027 I AndroidRuntime: Using default boot image
+12-17 20:24:05.619  6027  6027 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:24:05.660  6027  6027 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-17 20:24:06.739  6027  6027 D AndroidRuntime: Shutting down VM
+12-17 20:24:07.305  6044  6044 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-17 20:24:07.307  6044  6044 I AndroidRuntime: Using default boot image
+12-17 20:24:07.307  6044  6044 I AndroidRuntime: Leaving lock profiling enabled
+12-17 20:24:07.350  6044  6044 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-17 20:24:07.353  6044  6044 D AndroidRuntime: Shutting down VM
