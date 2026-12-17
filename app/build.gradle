@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+def ksPath = System.getenv("AR_KS")
+def ksPass = System.getenv("AR_KS_PASS")
+android {
+    namespace 'com.ar.player'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.ar.player"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        ar {
+            if (ksPath != null) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias "ar"
+                keyPassword ksPass
+                storeType "pkcs12"
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPath != null ? signingConfigs.ar : signingConfigs.debug
+        }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+}
