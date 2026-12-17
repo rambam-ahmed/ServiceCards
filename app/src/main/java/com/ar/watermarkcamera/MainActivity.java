@@ -2,7 +2,6 @@ package com.ar.watermarkcamera;
 
 import android.Manifest;
 import android.content.ClipData;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -14,11 +13,10 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaActionSound;
+import android.app.AlertDialog;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -26,6 +24,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -39,6 +38,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.FileProvider;
 import androidx.camera.core.AspectRatio;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
@@ -49,9 +49,12 @@ import androidx.camera.view.LifecycleCameraController;
 import androidx.camera.view.PreviewView;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -59,7 +62,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends ComponentActivity {
-    private static final String FOLDER = "A-R Camera";
     private static final int[] COLORS = {0xFFFFFFFF, 0xFF000000, 0xFFFFEB3B, 0xFFFF9800, 0xFFF44336,
             0xFFFF4FA3, 0xFF9C27B0, 0xFF2196F3, 0xFF00E5FF, 0xFF4CAF50};
     private static final String[] COLOR_NAMES = {"أبيض", "أسود", "أصفر", "برتقالي", "أحمر",
@@ -70,7 +72,6 @@ public class MainActivity extends ComponentActivity {
     private SharedPreferences prefs;
     private LifecycleCameraController camera;
     private boolean cameraStarted, askedOnce, flashOn, busy;
-    private Uri lastPhoto;
     private final Runnable watchdog = () -> {
         Log.w("ARCamera", "capture timed out");
         setBusy(false);
@@ -82,7 +83,7 @@ public class MainActivity extends ComponentActivity {
     private EditText word;
     private View panel, noPermission, shutter, blink;
     private ImageButton flash;
-    private ImageView thumb, reviewImage;
+    private ImageView reviewImage;
     private LinearLayout colors;
     private View review, adjust, done;
     private CropView crop;
@@ -98,6 +99,14 @@ public class MainActivity extends ComponentActivity {
         Watermark mark;
     }
     private EditText caption;
+    private Button save;
+    private Vault vault;
+    private Archive archive;
+    /** The finished photo on the writing screen. savedId is 0 until it is stored in the archive. */
+    private byte[] photo;
+    private long photoTaken, savedId;
+    private String savedText = "";
+    private boolean saving;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -119,7 +128,6 @@ public class MainActivity extends ComponentActivity {
         shutter = findViewById(R.id.shutter);
         blink = findViewById(R.id.blink);
         flash = findViewById(R.id.flash);
-        thumb = findViewById(R.id.thumb);
         colors = findViewById(R.id.colors);
         review = findViewById(R.id.review);
         adjust = findViewById(R.id.adjust);
@@ -184,13 +192,20 @@ public class MainActivity extends ComponentActivity {
                     flashOn ? ImageCapture.FLASH_MODE_ON : ImageCapture.FLASH_MODE_OFF);
         });
         findViewById(R.id.flip).setOnClickListener(v -> flip());
-        thumb.setOnClickListener(v -> {
-            if (lastPhoto == null) toast("لم تلتقط صورة بعد");
-            else review.setVisibility(View.VISIBLE);
+        vault = new Vault(this);
+        archive = new Archive(this, vault);
+        save = findViewById(R.id.save);
+        save.setOnClickListener(v -> saveRecord());
+        caption.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable e) { showSaveState(); }
         });
-        reviewImage.setOnClickListener(v -> openLast());
-        findViewById(R.id.share).setOnClickListener(v -> share());
-        findViewById(R.id.again).setOnClickListener(v -> closeReview());
+        findViewById(R.id.search).setOnClickListener(v -> archive.open());
+        findViewById(R.id.share).setOnClickListener(v -> {
+            if (photo != null) share(photo, caption.getText().toString(), photoTaken);
+        });
+        findViewById(R.id.again).setOnClickListener(v -> leaveReview());
         findViewById(R.id.grant).setOnClickListener(v -> {
             if (askedOnce && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA))
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -204,7 +219,8 @@ public class MainActivity extends ComponentActivity {
                     long now = System.currentTimeMillis();
                     if (now - backAt < 3000) closeAdjust();
                     else { backAt = now; toast("الصورة لم تُحفظ بعد. اضغط رجوع مرة أخرى لإلغائها"); }
-                } else if (review.getVisibility() == View.VISIBLE) closeReview();
+                } else if (archive.back()) return;
+                else if (review.getVisibility() == View.VISIBLE) leaveReview();
                 else if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
                         && !markView.mark.text.trim().isEmpty()) closePanel();
                 else finish();
@@ -214,6 +230,23 @@ public class MainActivity extends ComponentActivity {
         // The word is asked for on every launch, with the last one ready to reuse.
         if (state != null && !state.getBoolean("panel", true)) panel.setVisibility(View.GONE);
         if (!granted()) ask();
+        background(() -> {
+            cleanShared();
+            restoreDraft();
+        });
+    }
+
+    void background(Runnable r) { if (!worker.isShutdown()) worker.execute(r); }
+
+    @Override protected void onPause() {
+        super.onPause();
+        if (photo == null || savedId != 0) return;
+        final String text = caption.getText().toString();
+        final long taken = photoTaken;
+        background(() -> {
+            try { if (vault.hasDraft()) vault.saveDraftText(text, taken); }
+            catch (Exception e) { Log.e("ARCamera", "draft text failed", e); }
+        });
     }
 
     @Override protected void onSaveInstanceState(@NonNull Bundle out) {
@@ -236,16 +269,9 @@ public class MainActivity extends ComponentActivity {
 
     private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 
-    private boolean granted() {
-        return has(Manifest.permission.CAMERA)
-                && (Build.VERSION.SDK_INT > 28 || has(Manifest.permission.WRITE_EXTERNAL_STORAGE));
-    }
+    private boolean granted() { return has(Manifest.permission.CAMERA); }
 
-    private void ask() {
-        askPermission.launch(Build.VERSION.SDK_INT > 28
-                ? new String[]{Manifest.permission.CAMERA}
-                : new String[]{Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE});
-    }
+    private void ask() { askPermission.launch(new String[]{Manifest.permission.CAMERA}); }
 
     private void refreshPermission() {
         boolean ok = granted();
@@ -315,35 +341,163 @@ public class MainActivity extends ComponentActivity {
 
     // ---- photo review and sharing ----
 
-    private void showReview(Bitmap picture) {
+    private void showReview(byte[] jpeg, Bitmap picture, long taken, String text) {
+        photo = jpeg;
+        photoTaken = taken;
+        savedId = 0;
+        savedText = "";
         reviewImage.setImageBitmap(picture);
-        caption.setText("");
+        caption.setText(text);
+        showSaveState();
         review.setVisibility(View.VISIBLE);
+    }
+
+    private void showSaveState() {
+        boolean same = savedId != 0 && caption.getText().toString().trim().equals(savedText);
+        save.setEnabled(!saving && !same);
+        save.setAlpha(saving || same ? 0.6f : 1f);
+        save.setText(saving ? "جارٍ الحفظ…" : same ? "تم الحفظ في الأرشيف ✓"
+                : savedId != 0 ? "حفظ التعديل" : "حفظ في الأرشيف");
+    }
+
+    /** Puts the photo and its text in the encrypted archive, and stays here so it can still be shared. */
+    private void saveRecord() {
+        if (photo == null || saving) return;
+        final String text = caption.getText().toString().trim();
+        if (text.isEmpty()) {
+            caption.setError("اكتب البيانات أولاً حتى تستطيع البحث بها");
+            caption.requestFocus();
+            return;
+        }
+        hideKeyboard();
+        saving = true;
+        showSaveState();
+        final byte[] jpeg = photo;
+        final long taken = photoTaken, old = savedId;
+        background(() -> {
+            long id = 0;
+            try {
+                if (old == 0) {
+                    id = vault.add(jpeg, thumbnail(jpeg), text, taken);
+                    vault.clearDraft();
+                } else {
+                    vault.updateText(old, text);
+                    id = old;
+                }
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "archive save failed", e);
+            }
+            final long result = id;
+            runOnUiThread(() -> {
+                saving = false;
+                if (result != 0) {
+                    savedId = result;
+                    savedText = text;
+                    toast("تم الحفظ في الأرشيف المشفر");
+                } else toast("تعذر الحفظ، تأكد من وجود مساحة كافية ثم حاول مرة أخرى");
+                showSaveState();
+            });
+        });
+    }
+
+    private static byte[] thumbnail(byte[] jpeg) throws IOException {
+        Bitmap b = forScreen(jpeg);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Bitmap.createScaledBitmap(b, 240, 240, true).compress(Bitmap.CompressFormat.JPEG, 85, out);
+        return out.toByteArray();
+    }
+
+    /** Decodes at about screen size. */
+    static Bitmap forScreen(byte[] jpeg) throws IOException {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+        o.inSampleSize = 1;
+        while (o.outWidth / o.inSampleSize > 2000) o.inSampleSize *= 2;
+        o.inJustDecodeBounds = false;
+        Bitmap b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+        if (b == null) throw new IOException("decode failed");
+        return b;
+    }
+
+    private void restoreDraft() {
+        try {
+            if (!vault.hasDraft()) return;
+            byte[] jpeg = vault.draftPhoto();
+            JSONObject info = vault.draftInfo();
+            Bitmap b = forScreen(jpeg);
+            String text = info.getString("text");
+            long taken = info.getLong("taken");
+            runOnUiThread(() -> {
+                if (photo != null || shot != null) return;
+                panel.setVisibility(View.GONE);
+                showReview(jpeg, b, taken, text);
+                toast("هذه آخر صورة لم تحفظها");
+            });
+        } catch (Exception | OutOfMemoryError e) {
+            Log.e("ARCamera", "draft restore failed", e);
+        }
+    }
+
+    private void leaveReview() {
+        if (saving) return;
+        boolean same = savedId != 0 && caption.getText().toString().trim().equals(savedText);
+        if (same) { closeReview(); return; }
+        hideKeyboard();
+        new AlertDialog.Builder(this)
+                .setTitle(savedId == 0 ? "الصورة لم تُحفظ" : "التعديل لم يُحفظ")
+                .setMessage(savedId == 0 ? "لو خرجت الآن ستُحذف الصورة وبياناتها." : "لو خرجت الآن سيبقى النص القديم في الأرشيف.")
+                .setPositiveButton("البقاء", null)
+                .setNegativeButton("خروج بدون حفظ", (d, w) -> closeReview())
+                .show();
     }
 
     private void closeReview() {
         hideKeyboard();
         review.setVisibility(View.GONE);
+        boolean unsaved = savedId == 0;
+        photo = null;
+        savedId = 0;
+        savedText = "";
+        reviewImage.setImageBitmap(null);
+        caption.setText("");
+        caption.setError(null);
+        if (unsaved) background(vault::clearDraft);
     }
 
     /** Sends the picture as a picture and the words as real text (the caption in WhatsApp). */
-    private void share() {
-        if (lastPhoto == null) return;
+    void share(byte[] jpeg, String words, long taken) {
         hideKeyboard();
-        String text = caption.getText().toString().trim();
-        Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
-                .putExtra(Intent.EXTRA_STREAM, lastPhoto)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
-        send.setClipData(ClipData.newRawUri(null, lastPhoto));
-        try {
-            startActivity(Intent.createChooser(send, "مشاركة الصورة والنص"));
-        } catch (RuntimeException e) {
-            toast("تعذر فتح قائمة المشاركة");
-        }
+        final String text = words.trim();
+        background(() -> {
+            try {
+                // Other apps cannot read the archive, so they get a temporary copy that is cleared later.
+                File dir = new File(getCacheDir(), "share");
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no folder");
+                File f = new File(dir, "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(taken)) + ".jpg");
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(jpeg); }
+                Uri uri = FileProvider.getUriForFile(this, "com.ar.watermarkcamera.share", f);
+                Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
+                send.setClipData(ClipData.newRawUri(null, uri));
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, "مشاركة الصورة والنص")));
+            } catch (Exception e) {
+                Log.e("ARCamera", "share failed", e);
+                runOnUiThread(() -> toast("تعذر فتح قائمة المشاركة"));
+            }
+        });
     }
 
-    private void hideKeyboard() {
+    private void cleanShared() {
+        File[] files = new File(getCacheDir(), "share").listFiles();
+        if (files == null) return;
+        for (File f : files)
+            if (System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete();
+    }
+
+    void hideKeyboard() {
         InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         im.hideSoftInputFromWindow(word.getWindowToken(), 0);
         word.clearFocus();
@@ -470,7 +624,7 @@ public class MainActivity extends ComponentActivity {
         done.setEnabled(false);
         done.setAlpha(0.5f);
         worker.execute(() -> {
-            Uri uri = null;
+            byte[] jpeg = null;
             Bitmap small = null;
             try {
                 Bitmap full = null;
@@ -480,28 +634,26 @@ public class MainActivity extends ComponentActivity {
                     catch (OutOfMemoryError e) { System.gc(); }
                 }
                 if (full == null) throw new IOException("out of memory");
-                uri = save(full, s.taken);
-                int side = Math.min(1080, full.getWidth());
-                small = Bitmap.createScaledBitmap(full, side, side, true);
-                if (small != full) full.recycle();
-            } catch (Exception e) {
-                Log.e("ARCamera", "save failed", e);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                if (!full.compress(Bitmap.CompressFormat.JPEG, 95, out)) throw new IOException("compress failed");
+                full.recycle();
+                jpeg = out.toByteArray();
+                small = forScreen(jpeg);
+                vault.saveDraft(jpeg, s.taken);
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "finish failed", e);
             }
-            final Uri saved = uri;
+            final byte[] ready = jpeg;
             final Bitmap picture = small;
             runOnUiThread(() -> {
                 done.setEnabled(true);
                 done.setAlpha(1f);
-                if (saved == null || picture == null) {
-                    toast("تعذر حفظ الصورة، تأكد من وجود مساحة كافية ثم اضغط تم");
+                if (ready == null || picture == null) {
+                    toast("تعذر تجهيز الصورة، حاول مرة أخرى");
                     return;
                 }
                 closeAdjust();
-                lastPhoto = saved;
-                thumb.setImageBitmap(picture);
-                thumb.setClipToOutline(true);
-                showReview(picture);
-                toast("تم حفظ الصورة في المعرض");
+                showReview(ready, picture, s.taken, "");
             });
         });
     }
@@ -527,46 +679,6 @@ public class MainActivity extends ComponentActivity {
         return square;
     }
 
-    private Uri save(Bitmap b, long now) throws IOException {
-        String name = "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date(now)) + ".jpg";
-        ContentValues v = new ContentValues();
-        v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-        v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-        v.put(MediaStore.Images.Media.DATE_TAKEN, now);
-        if (Build.VERSION.SDK_INT >= 29) {
-            v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/" + FOLDER);
-            v.put(MediaStore.Images.Media.IS_PENDING, 1);
-        } else {
-            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), FOLDER);
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no folder");
-            v.put(MediaStore.Images.Media.DATA, new File(dir, name).getAbsolutePath());
-        }
-        Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
-        if (uri == null) throw new IOException("no entry");
-        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-            if (out == null || !b.compress(Bitmap.CompressFormat.JPEG, 95, out)) throw new IOException("write failed");
-        } catch (IOException | RuntimeException e) {
-            getContentResolver().delete(uri, null, null);
-            throw e;
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            ContentValues ready = new ContentValues();
-            ready.put(MediaStore.Images.Media.IS_PENDING, 0);
-            getContentResolver().update(uri, ready, null, null);
-        }
-        return uri;
-    }
-
-    private void openLast() {
-        if (lastPhoto == null) { toast("لم تلتقط صورة بعد"); return; }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(lastPhoto, "image/jpeg")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
-        } catch (RuntimeException e) {
-            toast("افتح الصورة من معرض الصور");
-        }
-    }
-
     private void setBusy(boolean b) {
         busy = b;
         shutter.setAlpha(b ? 0.4f : 1f);
@@ -576,5 +688,5 @@ public class MainActivity extends ComponentActivity {
 
     private void fail(String message) { runOnUiThread(() -> { setBusy(false); toast(message); }); }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+    void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 }

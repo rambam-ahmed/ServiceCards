@@ -1,0 +1,180 @@
+package com.ar.watermarkcamera;
+
+import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.util.LruCache;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** The search screen and the full record screen. Nothing is listed until something is typed. */
+final class Archive {
+    private final MainActivity act;
+    private final Vault vault;
+    private final View screen, detail;
+    private final EditText query;
+    private final TextView info, text, date;
+    private final ImageView image;
+    private final LruCache<Long, Bitmap> thumbs = new LruCache<>(60);
+    private List<Vault.Item> all = new ArrayList<>(), found = new ArrayList<>();
+    private Vault.Item shown;
+    private byte[] shownJpeg;
+
+    private final BaseAdapter adapter = new BaseAdapter() {
+        @Override public int getCount() { return found.size(); }
+        @Override public Object getItem(int i) { return found.get(i); }
+        @Override public long getItemId(int i) { return found.get(i).id; }
+        @Override public View getView(int i, View v, ViewGroup parent) {
+            if (v == null) {
+                v = act.getLayoutInflater().inflate(R.layout.row, parent, false);
+                v.findViewById(R.id.rowImage).setClipToOutline(true);
+            }
+            Vault.Item it = found.get(i);
+            ((TextView) v.findViewById(R.id.rowText)).setText(it.text);
+            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateText(it.taken));
+            ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
+            return v;
+        }
+    };
+
+    Archive(MainActivity a, Vault v) {
+        act = a;
+        vault = v;
+        screen = a.findViewById(R.id.archive);
+        detail = a.findViewById(R.id.detail);
+        query = a.findViewById(R.id.query);
+        info = a.findViewById(R.id.info);
+        image = a.findViewById(R.id.detailImage);
+        text = a.findViewById(R.id.detailText);
+        date = a.findViewById(R.id.detailDate);
+        ListView list = a.findViewById(R.id.results);
+        list.setAdapter(adapter);
+        list.setOnItemClickListener((p, x, i, id) -> show(found.get(i)));
+        query.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int b, int c, int d) { }
+            @Override public void onTextChanged(CharSequence s, int b, int c, int d) { }
+            @Override public void afterTextChanged(Editable e) { filter(); }
+        });
+        a.findViewById(R.id.closeArchive).setOnClickListener(x -> back());
+        a.findViewById(R.id.closeDetail).setOnClickListener(x -> back());
+        a.findViewById(R.id.detailShare).setOnClickListener(x -> {
+            if (shownJpeg != null) act.share(shownJpeg, shown.text, shown.taken);
+        });
+        a.findViewById(R.id.detailDelete).setOnClickListener(x -> askDelete());
+    }
+
+    void open() {
+        query.setText("");
+        info.setText("جارٍ فتح الأرشيف…");
+        screen.setVisibility(View.VISIBLE);
+        load();
+    }
+
+    private void load() {
+        act.background(() -> {
+            try {
+                List<Vault.Item> list = vault.all();
+                act.runOnUiThread(() -> { all = list; filter(); });
+            } catch (Exception e) {
+                Log.e("ARCamera", "archive failed", e);
+                act.runOnUiThread(() -> info.setText("تعذر فتح الأرشيف المشفر"));
+            }
+        });
+    }
+
+    private void filter() {
+        String q = query.getText().toString();
+        found = new ArrayList<>();
+        if (!q.trim().isEmpty())
+            for (Vault.Item i : all) if (Words.match(i.plain, q)) found.add(i);
+        adapter.notifyDataSetChanged();
+        if (q.trim().isEmpty()) info.setText(all.isEmpty() ? "الأرشيف فارغ. احفظ أول صورة ثم ابحث عنها هنا"
+                : "اكتب أي كلمة من البيانات أو تاريخ التصوير. عدد المحفوظ: " + all.size());
+        else info.setText(found.isEmpty() ? "لا توجد نتائج" : "عدد النتائج: " + found.size());
+    }
+
+    private Bitmap thumb(long id) {
+        Bitmap b = thumbs.get(id);
+        if (b != null) return b;
+        try {
+            byte[] j = vault.thumb(id);
+            b = j == null ? null : BitmapFactory.decodeByteArray(j, 0, j.length);
+        } catch (Exception e) {
+            Log.e("ARCamera", "thumb failed", e);
+        }
+        if (b != null) thumbs.put(id, b);
+        return b;
+    }
+
+    private void show(Vault.Item it) {
+        act.hideKeyboard();
+        shown = it;
+        shownJpeg = null;
+        text.setText(it.text);
+        date.setText("تاريخ التصوير: " + Watermark.dateText(it.taken));
+        image.setImageBitmap(thumb(it.id));
+        detail.setVisibility(View.VISIBLE);
+        act.background(() -> {
+            try {
+                byte[] j = vault.photo(it);
+                Bitmap b = MainActivity.forScreen(j);
+                act.runOnUiThread(() -> {
+                    if (shown != it) return;
+                    shownJpeg = j;
+                    image.setImageBitmap(b);
+                });
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "photo failed", e);
+                act.runOnUiThread(() -> act.toast("تعذر فتح الصورة المشفرة"));
+            }
+        });
+    }
+
+    private void askDelete() {
+        final Vault.Item it = shown;
+        if (it == null) return;
+        new AlertDialog.Builder(act).setTitle("حذف السجل؟")
+                .setMessage("ستُحذف الصورة وبياناتها نهائياً ولا يمكن استرجاعها.")
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton("حذف", (d, w) -> act.background(() -> {
+                    try {
+                        vault.delete(it);
+                        act.runOnUiThread(() -> { if (shown == it) back(); act.toast("تم الحذف"); });
+                    } catch (RuntimeException e) {
+                        act.runOnUiThread(() -> act.toast("تعذر الحذف"));
+                    }
+                    load();
+                })).show();
+    }
+
+    /** Returns false when neither screen is open. */
+    boolean back() {
+        act.hideKeyboard();
+        if (detail.getVisibility() == View.VISIBLE) {
+            detail.setVisibility(View.GONE);
+            shown = null;
+            shownJpeg = null;
+            image.setImageBitmap(null);
+            return true;
+        }
+        if (screen.getVisibility() != View.VISIBLE) return false;
+        screen.setVisibility(View.GONE);
+        query.setText("");
+        all = new ArrayList<>();
+        found = new ArrayList<>();
+        adapter.notifyDataSetChanged();
+        thumbs.evictAll();
+        return true;
+    }
+}
