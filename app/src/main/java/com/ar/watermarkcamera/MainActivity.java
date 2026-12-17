@@ -26,7 +26,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -86,9 +85,7 @@ public class MainActivity extends ComponentActivity {
     private ImageView thumb, reviewImage;
     private LinearLayout colors;
     private View review;
-    private TextView reviewDate;
     private EditText caption;
-    private CheckBox withDate;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -114,9 +111,7 @@ public class MainActivity extends ComponentActivity {
         colors = findViewById(R.id.colors);
         review = findViewById(R.id.review);
         reviewImage = findViewById(R.id.reviewImage);
-        reviewDate = findViewById(R.id.reviewDate);
         caption = findViewById(R.id.caption);
-        withDate = findViewById(R.id.withDate);
 
         markView.mark.text = prefs.getString("text", "");
         markView.mark.size = prefs.getInt("size", 25);
@@ -168,8 +163,6 @@ public class MainActivity extends ComponentActivity {
         reviewImage.setOnClickListener(v -> openLast());
         findViewById(R.id.share).setOnClickListener(v -> share());
         findViewById(R.id.again).setOnClickListener(v -> closeReview());
-        withDate.setChecked(prefs.getBoolean("withDate", true));
-        withDate.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean("withDate", on).apply());
         findViewById(R.id.grant).setOnClickListener(v -> {
             if (askedOnce && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA))
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -289,10 +282,8 @@ public class MainActivity extends ComponentActivity {
 
     // ---- photo review and sharing ----
 
-    private void showReview(Bitmap picture, long taken) {
+    private void showReview(Bitmap picture) {
         reviewImage.setImageBitmap(picture);
-        reviewDate.setText("تاريخ التصوير: " + new SimpleDateFormat("EEEE d/M/yyyy - h:mm a",
-                Locale.forLanguageTag("ar-EG-u-nu-latn")).format(new Date(taken)));
         caption.setText("");
         review.setVisibility(View.VISIBLE);
     }
@@ -307,7 +298,6 @@ public class MainActivity extends ComponentActivity {
         if (lastPhoto == null) return;
         hideKeyboard();
         String text = caption.getText().toString().trim();
-        if (withDate.isChecked()) text = (text.isEmpty() ? "" : text + "\n") + reviewDate.getText();
         Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
                 .putExtra(Intent.EXTRA_STREAM, lastPhoto)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -398,7 +388,7 @@ public class MainActivity extends ComponentActivity {
             Bitmap done = null;
             // If a very large sensor does not fit in memory, retry at half size.
             for (int sample = 1; done == null && sample <= 4; sample *= 2) {
-                try { done = stamp(jpeg, degrees, mark, sample); }
+                try { done = stamp(jpeg, degrees, mark, sample, taken); }
                 catch (OutOfMemoryError e) { System.gc(); }
             }
             if (done == null) throw new IOException("decode failed");
@@ -412,7 +402,7 @@ public class MainActivity extends ComponentActivity {
                 thumb.setImageBitmap(small);
                 thumb.setClipToOutline(true);
                 setBusy(false);
-                showReview(small, taken);
+                showReview(small);
                 toast("تم حفظ الصورة في المعرض");
             });
         } catch (Exception e) {
@@ -421,28 +411,26 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
-    private static Bitmap stamp(byte[] jpeg, int degrees, Watermark mark, int sample) throws IOException {
+    private static Bitmap stamp(byte[] jpeg, int degrees, Watermark mark, int sample, long taken) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inMutable = true;
         o.inSampleSize = sample;
         Bitmap b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
         if (b == null) throw new IOException("decode failed");
-        if (degrees % 360 != 0) {
-            boolean side = degrees % 180 != 0;
-            int w = side ? b.getHeight() : b.getWidth(), h = side ? b.getWidth() : b.getHeight();
-            Bitmap up;
-            try { up = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); }
-            catch (OutOfMemoryError e) { b.recycle(); throw e; }
-            Matrix m = new Matrix();
-            m.postTranslate(-b.getWidth() / 2f, -b.getHeight() / 2f);
-            m.postRotate(degrees);
-            m.postTranslate(w / 2f, h / 2f);
-            new Canvas(up).drawBitmap(b, m, new Paint(Paint.FILTER_BITMAP_FLAG));
-            b.recycle();
-            b = up;
-        }
-        mark.draw(new Canvas(b), b.getWidth(), b.getHeight());
-        return b;
+        // Keep only the centred square the user framed. Being centred, it is the same at any rotation.
+        int side = Math.round(Math.min(b.getWidth(), b.getHeight()) * Watermark.SQUARE);
+        Bitmap square;
+        try { square = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888); }
+        catch (OutOfMemoryError e) { b.recycle(); throw e; }
+        Matrix m = new Matrix();
+        m.postTranslate(-b.getWidth() / 2f, -b.getHeight() / 2f);
+        m.postRotate(degrees);
+        m.postTranslate(side / 2f, side / 2f);
+        Canvas c = new Canvas(square);
+        c.drawBitmap(b, m, new Paint(Paint.FILTER_BITMAP_FLAG));
+        b.recycle();
+        mark.draw(c, side, side);
+        Watermark.drawDate(c, side, side, Watermark.dateText(taken));
+        return square;
     }
 
     private Uri save(Bitmap b, long now) throws IOException {

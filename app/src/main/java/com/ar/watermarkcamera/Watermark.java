@@ -5,12 +5,38 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /** Draws the small repeated text. The preview and the saved photo both use this, so they match. */
 final class Watermark {
     String text = "";
     int size = 25;   // 0..100
     int alpha = 35;  // 0..100
     int color = 0xFFFFFFFF;
+
+    /** Side of the saved square, as a share of the picture's short side. */
+    static final float SQUARE = 0.9f;
+
+    static String dateText(long time) {
+        return new SimpleDateFormat("d/M/yyyy", Locale.US).format(new Date(time));
+    }
+
+    /** Prints the date at the bottom of the picture on a dark plate, so it reads on any background. */
+    static void drawDate(Canvas c, float w, float h, String date) {
+        float ts = Math.min(w, h) * 0.042f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        p.setTextSize(ts);
+        p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        p.setTextAlign(Paint.Align.CENTER);
+        float half = p.measureText(date) / 2f + ts * 0.7f;
+        float bottom = h - ts * 0.8f, top = bottom - ts * 1.7f;
+        p.setColor(0xB3000000);
+        c.drawRoundRect(w / 2f - half, top, w / 2f + half, bottom, ts * 0.5f, ts * 0.5f, p);
+        p.setColor(0xFFFFFFFF);
+        c.drawText(date, w / 2f, (top + bottom) / 2f - (p.ascent() + p.descent()) / 2f, p);
+    }
 
     private static final float ANGLE = -30f;
 
