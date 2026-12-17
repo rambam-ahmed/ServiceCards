@@ -1,0 +1,18 @@
+gallery:
+No result found.
+vault:
+/data/data/com.ar.watermarkcamera/databases:
+total 64
+drwxrwx--x 2 u0_a167 u0_a167  4096 2026-12-17 22:18 .
+drwx------ 7 u0_a167 u0_a167  4096 2026-12-17 22:18 ..
+-rw-rw---- 1 u0_a167 u0_a167 40960 2026-12-17 22:20 archive.db
+-rw-rw---- 1 u0_a167 u0_a167     0 2026-12-17 22:20 archive.db-journal
+
+/data/data/com.ar.watermarkcamera/files/vault:
+total 276
+drwx------ 2 u0_a167 u0_a167   4096 2026-12-17 22:20 .
+drwxrwx--x 3 u0_a167 u0_a167   4096 2026-12-17 22:18 ..
+-rw------- 1 u0_a167 u0_a167 107422 2026-12-17 22:18 24a681c5-21dc-4f65-a3a7-cee73ee91faf.bin
+-rw------- 1 u0_a167 u0_a167 145693 2026-12-17 22:20 f725c1c1-1c22-42fc-8680-2e1fe8849b37.bin
+plain text or jpeg found in storage (want none):
+end
