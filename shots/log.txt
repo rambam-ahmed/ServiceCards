@@ -1,0 +1,136 @@
+--------- beginning of main
+12-17 21:39:47.224  7118  7118 W watermarkcamer: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 21:39:47.280  7118  7118 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 21:39:47.280  7118  7118 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 21:39:47.345  7118  7143 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-17 21:39:47.346  7118  7143 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-17 21:39:47.347  7118  7143 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-17 21:39:47.410  7118  7147 I CameraManagerGlobal: Connecting to camera service
+12-17 21:39:47.415  7118  7147 D CameraRepository: Added camera: 0
+12-17 21:39:47.421  7118  7118 D CamLifecycleController: Lifecycle is not set.
+12-17 21:39:47.421  7118  7118 D CameraController: Use cases not attached to camera.
+12-17 21:39:47.421  7118  7118 D CamLifecycleController: Lifecycle is not set.
+12-17 21:39:47.421  7118  7118 D CameraController: Use cases not attached to camera.
+12-17 21:39:47.421  7118  7118 D CamLifecycleController: Lifecycle is not set.
+12-17 21:39:47.421  7118  7118 D CameraController: Use cases not attached to camera.
+12-17 21:39:47.421  7118  7118 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:39:47.421  7118  7118 D CameraController: Use cases not attached to camera.
+12-17 21:39:47.425  7118  7147 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_3
+12-17 21:39:47.425  7118  7147 D CameraRepository: Added camera: 1
+12-17 21:39:47.425  7118  7147 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_FULL
+12-17 21:39:47.425  7118  7147 D CameraValidator: Verifying camera lens facing on generic_x86_64_arm64, lensFacingInteger: null
+12-17 21:39:47.467  7118  7141 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca88210, tid 7141
+12-17 21:39:47.473  7118  7118 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:39:47.473  7118  7118 D CameraController: Use cases not attached to camera.
+12-17 21:39:47.481  7118  7141 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:47.493  7118  7141 D EGL_emulation: eglCreateContext: 0x7e444cacc3f0: maj 3 min 0 rcv 3
+12-17 21:39:47.497  7118  7141 D EGL_emulation: eglMakeCurrent: 0x7e444cacc3f0: ver 3 0 (tinfo 0x7e43ecac9420) (first time)
+12-17 21:39:47.518  7118  7141 I Gralloc4: mapper 4.x is not supported
+12-17 21:39:47.518  7118  7141 D HostConnection: createUnique: call
+12-17 21:39:47.519  7118  7141 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca8bed0, tid 7141
+12-17 21:39:47.528  7118  7141 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:48.074  7118  7141 I OpenGLRenderer: Davey! duration=774ms; Flags=1, IntendedVsync=280684018969, Vsync=280800685631, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=280815167318, AnimationStart=280815168089, PerformTraversalsStart=280815215329, DrawStart=280915387641, SyncQueued=280919302639, SyncStart=280921079555, IssueDrawCommandsStart=280921237569, SwapBuffers=281403844758, FrameCompleted=281459839685, DequeueBufferDuration=33871, QueueBufferDuration=2558265, GpuCompleted=8317708060515651429, 
+12-17 21:39:48.077  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.077  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.078  7118  7118 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b78 to no compatible HDR dynamic ranges.
+12-17 21:39:48.078  7118  7118 D DynamicRangeResolver: DynamicRange@b2c91a{encoding=UNSPECIFIED, bitDepth=0}
+12-17 21:39:48.078  7118  7118 D DynamicRangeResolver: ->
+12-17 21:39:48.078  7118  7118 D DynamicRangeResolver: DynamicRange@165dbc5{encoding=SDR, bitDepth=8}
+12-17 21:39:48.079  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.079  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.079  7118  7118 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@6a45ce6}
+12-17 21:39:48.080  7118  7118 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@2c96172}
+12-17 21:39:48.080  7118  7118 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@2c96172}
+12-17 21:39:48.080  7118  7118 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@2c96172
+12-17 21:39:48.080  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.081  7118  7118 D ImageCapture: createPipeline(cameraId: 0, streamSpec: StreamSpec{resolution=1856x1392, dynamicRange=DynamicRange@165dbc5{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@9c0df1f})
+12-17 21:39:48.081  7118  7118 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@c14a26c}
+12-17 21:39:48.088  7118  7118 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-17 21:39:48.089  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use case androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520 ACTIVE
+12-17 21:39:48.089  7118  7148 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:39:48.089  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use case androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523 ACTIVE
+12-17 21:39:48.089  7118  7148 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:39:48.089  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use case androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520 ACTIVE
+12-17 21:39:48.089  7118  7148 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:39:48.089  7118  7148 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:39:48.090  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use cases [androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523, androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520] now ATTACHED
+12-17 21:39:48.093  7118  7148 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.093  7118  7148 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-17 21:39:48.093  7118  7148 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.094  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Resetting Capture Session
+12-17 21:39:48.094  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Releasing session in state INITIALIZED
+12-17 21:39:48.094  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Attempting to force open the camera.
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: tryOpenCamera(Camera@3c2205[id=0]) [Available Cameras: 1, Already Open: false (Previous state: null)] --> SUCCESS
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: Camera                                       State                 
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: Camera@161d981[id=1]                         UNKNOWN               
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: Camera@3c2205[id=0]                          OPENING               
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:39:48.094  7118  7148 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:39:48.094  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Opening camera.
+12-17 21:39:48.094  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-17 21:39:48.100  7118  7148 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-17 21:39:48.100  7118  7148 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-17 21:39:48.101  7118  7118 D PreviewView: Surface requested by Preview.
+12-17 21:39:48.107  7118  7118 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-17 21:39:48.107  7118  7118 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-17 21:39:48.107  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:39:48.114  7118  7148 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.128  7118  7118 D TextureViewImpl: SurfaceTexture available. Size: 640x480
+12-17 21:39:48.128  7118  7118 D TextureViewImpl: Surface set on Preview.
+12-17 21:39:48.224  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use case androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523 ACTIVE
+12-17 21:39:48.224  7118  7148 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.224  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Use case androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520 ACTIVE
+12-17 21:39:48.224  7118  7148 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.225  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} CameraDevice.onOpened()
+12-17 21:39:48.225  7118  7148 D Camera2CameraImpl: {Camera@3c2205[id=0]} Transitioning camera internal state: OPENING --> OPENED
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: Camera                                       State                 
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: Camera@161d981[id=1]                         UNKNOWN               
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: Camera@3c2205[id=0]                          OPEN                  
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:39:48.225  7118  7148 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:39:48.225  7118  7148 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-17 21:39:48.225  7118  7148 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-17 21:39:48.225  7118  7148 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.226  7118  7148 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c41b2c3d-683f-4f6b-9610-524a44abbe83125621520, androidx.camera.core.Preview-6e3cc8ee-2c1e-4201-8811-bf9ef7bc3b7814509523] for camera: 0
+12-17 21:39:48.226  7118  7148 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@bae68f7] getSurface...done
+12-17 21:39:48.226  7118  7148 D CaptureSession: Opening capture session.
+12-17 21:39:48.227  7118  7148 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@2c96172
+12-17 21:39:48.227  7118  7148 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@c14a26c}
+12-17 21:39:48.227  7118  7148 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@c14a26c
+12-17 21:39:48.244  7118  7148 D CaptureSession: Attempting to send capture request onConfigured
+12-17 21:39:48.244  7118  7148 D CaptureSession: Issuing request for session.
+12-17 21:39:48.244  7118  7148 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-17 21:39:48.246  7118  7154 W Gralloc4: allocator 3.x is not supported
+12-17 21:39:48.246  7118  7148 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-17 21:39:48.246  7118  7148 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-17 21:39:48.365  7118  7118 D StreamStateObserver: Update Preview stream state to STREAMING
+12-17 21:39:48.777  7118  7137 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca8e090, tid 7137
+12-17 21:39:48.780  7118  7137 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:49.115  7118  7161 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca8fc50, tid 7161
+12-17 21:39:49.123  7118  7161 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:49.591  7118  7154 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca7d590, tid 7154
+12-17 21:39:49.594  7118  7154 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:49.968  7118  7138 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca7bcd0, tid 7138
+12-17 21:39:49.978  7118  7138 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:39:53.400  7118  7167 D ProfileInstaller: Skipping profile installation for com.ar.watermarkcamera
+12-17 21:40:02.114  7118  7218 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca8c7d0, tid 7218
+12-17 21:40:02.131  7118  7218 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:40:02.254  7118  7140 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca8f050, tid 7140
+12-17 21:40:02.262  7118  7140 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 21:40:08.881  7118  7118 I AssistStructure: Flattened final assist data: 3560 bytes, containing 1 windows, 27 views
+12-17 21:40:09.100  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:09.101  7118  7118 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:40:09.101  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:18.083  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:18.084  7118  7118 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:40:18.084  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:41.308  7118  7118 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+12-17 21:40:46.928  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:46.929  7118  7118 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:40:46.929  7118  7118 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:40:47.109  7118  7480 D HostConnection: HostConnection::get() New Host Connection established 0x7e445ca921d0, tid 7480
+12-17 21:40:47.177  7118  7480 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
