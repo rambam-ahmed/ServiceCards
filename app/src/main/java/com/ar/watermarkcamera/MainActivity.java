@@ -1,6 +1,7 @@
 package com.ar.watermarkcamera;
 
 import android.Manifest;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -11,6 +12,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
 import android.media.MediaActionSound;
 import android.net.Uri;
 import android.os.Build;
@@ -24,9 +26,11 @@ import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -57,6 +61,10 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends ComponentActivity {
     private static final String FOLDER = "A-R Camera";
+    private static final int[] COLORS = {0xFFFFFFFF, 0xFF000000, 0xFFFFEB3B, 0xFFFF9800, 0xFFF44336,
+            0xFFFF4FA3, 0xFF9C27B0, 0xFF2196F3, 0xFF00E5FF, 0xFF4CAF50};
+    private static final String[] COLOR_NAMES = {"أبيض", "أسود", "أصفر", "برتقالي", "أحمر",
+            "وردي", "بنفسجي", "أزرق", "سماوي", "أخضر"};
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final MediaActionSound sound = new MediaActionSound();
@@ -75,7 +83,12 @@ public class MainActivity extends ComponentActivity {
     private EditText word;
     private View panel, noPermission, shutter, blink;
     private ImageButton flash;
-    private ImageView thumb;
+    private ImageView thumb, reviewImage;
+    private LinearLayout colors;
+    private View review;
+    private TextView reviewDate;
+    private EditText caption;
+    private CheckBox withDate;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -98,11 +111,19 @@ public class MainActivity extends ComponentActivity {
         blink = findViewById(R.id.blink);
         flash = findViewById(R.id.flash);
         thumb = findViewById(R.id.thumb);
+        colors = findViewById(R.id.colors);
+        review = findViewById(R.id.review);
+        reviewImage = findViewById(R.id.reviewImage);
+        reviewDate = findViewById(R.id.reviewDate);
+        caption = findViewById(R.id.caption);
+        withDate = findViewById(R.id.withDate);
 
         markView.mark.text = prefs.getString("text", "");
         markView.mark.size = prefs.getInt("size", 25);
         markView.mark.alpha = prefs.getInt("alpha", 35);
+        markView.mark.color = prefs.getInt("color", 0xFFFFFFFF);
         chip.setText(markView.mark.text);
+        buildColors();
 
         word.setText(markView.mark.text);
         word.addTextChangedListener(new TextWatcher() {
@@ -140,7 +161,15 @@ public class MainActivity extends ComponentActivity {
                     flashOn ? ImageCapture.FLASH_MODE_ON : ImageCapture.FLASH_MODE_OFF);
         });
         findViewById(R.id.flip).setOnClickListener(v -> flip());
-        thumb.setOnClickListener(v -> openLast());
+        thumb.setOnClickListener(v -> {
+            if (lastPhoto == null) toast("لم تلتقط صورة بعد");
+            else review.setVisibility(View.VISIBLE);
+        });
+        reviewImage.setOnClickListener(v -> openLast());
+        findViewById(R.id.share).setOnClickListener(v -> share());
+        findViewById(R.id.again).setOnClickListener(v -> closeReview());
+        withDate.setChecked(prefs.getBoolean("withDate", true));
+        withDate.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean("withDate", on).apply());
         findViewById(R.id.grant).setOnClickListener(v -> {
             if (askedOnce && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA))
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -149,7 +178,8 @@ public class MainActivity extends ComponentActivity {
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
+                if (review.getVisibility() == View.VISIBLE) closeReview();
+                else if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
                         && !markView.mark.text.trim().isEmpty()) closePanel();
                 else finish();
             }
@@ -216,15 +246,85 @@ public class MainActivity extends ComponentActivity {
         markView.invalidate();
         chip.setText(t);
         prefs.edit().putString("text", t).putInt("size", markView.mark.size)
-                .putInt("alpha", markView.mark.alpha).apply();
+                .putInt("alpha", markView.mark.alpha)
+                .putInt("color", markView.mark.color).apply();
         hideKeyboard();
         panel.setVisibility(View.GONE);
+    }
+
+    private void buildColors() {
+        float dp = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < COLORS.length; i++) {
+            final int c = COLORS[i];
+            View v = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp));
+            lp.setMarginEnd(Math.round(10 * dp));
+            v.setLayoutParams(lp);
+            v.setContentDescription(COLOR_NAMES[i]);
+            v.setOnClickListener(x -> {
+                markView.mark.color = c;
+                markView.invalidate();
+                paintColors();
+            });
+            colors.addView(v);
+        }
+        paintColors();
+    }
+
+    private void paintColors() {
+        float dp = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < COLORS.length; i++) {
+            boolean on = COLORS[i] == markView.mark.color;
+            GradientDrawable d = new GradientDrawable();
+            d.setShape(GradientDrawable.OVAL);
+            d.setColor(COLORS[i]);
+            d.setStroke(Math.round((on ? 4 : 1) * dp), on ? 0xFFFFC44D : 0x88FFFFFF);
+            View v = colors.getChildAt(i);
+            v.setBackground(d);
+            v.setSelected(on);
+            v.setScaleX(on ? 1f : 0.82f);
+            v.setScaleY(on ? 1f : 0.82f);
+        }
+    }
+
+    // ---- photo review and sharing ----
+
+    private void showReview(Bitmap picture, long taken) {
+        reviewImage.setImageBitmap(picture);
+        reviewDate.setText("تاريخ التصوير: " + new SimpleDateFormat("EEEE d/M/yyyy - h:mm a",
+                Locale.forLanguageTag("ar-EG-u-nu-latn")).format(new Date(taken)));
+        caption.setText("");
+        review.setVisibility(View.VISIBLE);
+    }
+
+    private void closeReview() {
+        hideKeyboard();
+        review.setVisibility(View.GONE);
+    }
+
+    /** Sends the picture as a picture and the words as real text (the caption in WhatsApp). */
+    private void share() {
+        if (lastPhoto == null) return;
+        hideKeyboard();
+        String text = caption.getText().toString().trim();
+        if (withDate.isChecked()) text = (text.isEmpty() ? "" : text + "\n") + reviewDate.getText();
+        Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                .putExtra(Intent.EXTRA_STREAM, lastPhoto)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
+        send.setClipData(ClipData.newRawUri(null, lastPhoto));
+        try {
+            startActivity(Intent.createChooser(send, "مشاركة الصورة والنص"));
+        } catch (RuntimeException e) {
+            toast("تعذر فتح قائمة المشاركة");
+        }
     }
 
     private void hideKeyboard() {
         InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         im.hideSoftInputFromWindow(word.getWindowToken(), 0);
         word.clearFocus();
+        caption.clearFocus();
     }
 
     // ---- camera ----
@@ -260,6 +360,7 @@ public class MainActivity extends ComponentActivity {
         if (camera == null || busy) return;
         setBusy(true);
         final Watermark mark = markView.mark.copy();
+        final long taken = System.currentTimeMillis();
         try {
             camera.takePicture(worker, new ImageCapture.OnImageCapturedCallback() {
                 @Override public void onCaptureSuccess(@NonNull ImageProxy image) {
@@ -280,7 +381,7 @@ public class MainActivity extends ComponentActivity {
                     } finally {
                         image.close();
                     }
-                    process(jpeg, degrees, mark);
+                    process(jpeg, degrees, mark, taken);
                 }
                 @Override public void onError(@NonNull ImageCaptureException e) {
                     Log.e("ARCamera", "capture failed", e);
@@ -292,7 +393,7 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
-    private void process(byte[] jpeg, int degrees, Watermark mark) {
+    private void process(byte[] jpeg, int degrees, Watermark mark, long taken) {
         try {
             Bitmap done = null;
             // If a very large sensor does not fit in memory, retry at half size.
@@ -301,15 +402,17 @@ public class MainActivity extends ComponentActivity {
                 catch (OutOfMemoryError e) { System.gc(); }
             }
             if (done == null) throw new IOException("decode failed");
-            Uri uri = save(done);
-            int side = Math.max(1, Math.min(done.getWidth(), done.getHeight()) / 200);
-            Bitmap small = Bitmap.createScaledBitmap(done, done.getWidth() / side, done.getHeight() / side, true);
+            Uri uri = save(done, taken);
+            float k = Math.min(1f, 1080f / Math.min(done.getWidth(), done.getHeight()));
+            Bitmap small = Bitmap.createScaledBitmap(done, Math.round(done.getWidth() * k),
+                    Math.round(done.getHeight() * k), true);
             if (small != done) done.recycle();
             runOnUiThread(() -> {
                 lastPhoto = uri;
                 thumb.setImageBitmap(small);
                 thumb.setClipToOutline(true);
                 setBusy(false);
+                showReview(small, taken);
                 toast("تم حفظ الصورة في المعرض");
             });
         } catch (Exception e) {
@@ -342,8 +445,7 @@ public class MainActivity extends ComponentActivity {
         return b;
     }
 
-    private Uri save(Bitmap b) throws IOException {
-        long now = System.currentTimeMillis();
+    private Uri save(Bitmap b, long now) throws IOException {
         String name = "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date(now)) + ".jpg";
         ContentValues v = new ContentValues();
         v.put(MediaStore.Images.Media.DISPLAY_NAME, name);

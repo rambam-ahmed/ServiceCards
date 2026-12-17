@@ -1,6 +1,7 @@
 package com.ar.watermarkcamera;
 
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 
@@ -9,12 +10,13 @@ final class Watermark {
     String text = "";
     int size = 25;   // 0..100
     int alpha = 35;  // 0..100
+    int color = 0xFFFFFFFF;
 
     private static final float ANGLE = -30f;
 
     Watermark copy() {
         Watermark m = new Watermark();
-        m.text = text; m.size = size; m.alpha = alpha;
+        m.text = text; m.size = size; m.alpha = alpha; m.color = color;
         return m;
     }
 
@@ -26,13 +28,14 @@ final class Watermark {
         fill.setTextSize(ts);
         fill.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         int a = Math.round(255 * (0.12f + 0.83f * alpha / 100f));
-        fill.setColor(0xFFFFFFFF);
+        fill.setColor(color);
         fill.setAlpha(a);
         Paint edge = new Paint(fill);
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(ts * 0.10f);
         edge.setStrokeJoin(Paint.Join.ROUND);
-        edge.setColor(0xFF000000);
+        // Dark outline around light text and light outline around dark text, to stay readable.
+        edge.setColor(Color.luminance(color) > 0.18f ? 0xFF000000 : 0xFFFFFFFF);
         edge.setAlpha(Math.round(a * 0.45f));
 
         float stepX = fill.measureText(s) + ts * 3.2f;

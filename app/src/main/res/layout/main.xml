@@ -35,6 +35,26 @@
         </FrameLayout>
     </LinearLayout>
 
+    <LinearLayout android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#16202B" android:clickable="true" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <ImageView android:id="@+id/reviewImage" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:contentDescription="الصورة الملتقطة" android:scaleType="fitCenter" />
+        <TextView android:id="@+id/reviewDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:gravity="center" android:textColor="@color/amber" android:textSize="15sp" />
+        <EditText android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input" android:gravity="top|start" android:hint="اكتب النص الذي سيُرسل مع الصورة"
+            android:inputType="textMultiLine|textCapSentences" android:minLines="3" android:maxLines="5" android:padding="14dp"
+            android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" />
+        <CheckBox android:id="@+id/withDate" android:layout_width="match_parent" android:layout_height="48dp"
+            android:text="أرسل تاريخ التصوير مع النص" android:textColor="#FFFFFF" android:textSize="15sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="4dp" android:orientation="horizontal">
+            <Button android:id="@+id/share" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3"
+                android:background="@drawable/bg_button" android:text="مشاركة" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
+            <Button android:id="@+id/again" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="12dp" android:layout_weight="2"
+                android:background="@drawable/bg_chip" android:text="صورة جديدة" android:textColor="#FFFFFF" android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <LinearLayout android:id="@+id/noPermission" android:layout_width="match_parent" android:layout_height="match_parent"
         android:background="#16202B" android:clickable="true" android:gravity="center" android:orientation="vertical"
         android:padding="32dp" android:visibility="gone">
@@ -54,12 +74,24 @@
                     android:background="@drawable/bg_input" android:hint="مثال: اسمك أو اسم نشاطك" android:textColorHint="#99FFFFFF"
                     android:imeOptions="actionDone" android:inputType="text" android:maxLength="60" android:paddingHorizontal="16dp"
                     android:selectAllOnFocus="true" android:textColor="#FFFFFF" android:textSize="18sp" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                    android:text="حجم الكلمة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
-                <SeekBar android:id="@+id/size" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                    android:text="وضوح العلامة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
-                <SeekBar android:id="@+id/alpha" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="لون الخط" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+                <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:scrollbars="none">
+                    <LinearLayout android:id="@+id/colors" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+                </HorizontalScrollView>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="حجم الكلمة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+                        <SeekBar android:id="@+id/size" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="وضوح العلامة" android:textColor="#CCFFFFFF" android:textSize="14sp" />
+                        <SeekBar android:id="@+id/alpha" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
+                    </LinearLayout>
+                </LinearLayout>
                 <Button android:id="@+id/start" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp"
                     android:background="@drawable/bg_button" android:text="ابدأ التصوير" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
             </LinearLayout>
