@@ -1,0 +1,300 @@
+12-17 21:30:46.626  5367  5395 D CameraStateRegistry: Camera@d42dd45[id=1]                         CLOSING               
+12-17 21:30:46.626  5367  5395 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:46.626  5367  5395 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:30:46.626  5367  5395 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-17 21:30:46.626  5367  5395 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-17 21:30:46.626  5367  5395 D Camera2CameraImpl: {Camera@d42dd45[id=1]} Resetting Capture Session
+12-17 21:30:46.626  5367  5395 D Camera2CameraImpl: {Camera@d42dd45[id=1]} Releasing session in state CLOSING
+12-17 21:30:46.683   300  4285 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-17 21:30:47.021   419   579 I Camera3-Device: disconnectImpl: E
+12-17 21:30:47.030   419   579 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (1188) samples:
+12-17 21:30:47.030   419   579 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-17 21:30:47.030   419   579 I CameraLatencyHistogram:      67.68   30.64   1.43   0.17   0.00   0.00   0.00   0.08   0.00   0.00 (%)
+12-17 21:30:47.032   419   579 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now AVAILABLE_OFF
+12-17 21:30:47.032   419   579 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-17 21:30:46.680   300   300 W HwBinder:300_3: type=1400 audit(0.0:56): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:30:47.164   419   579 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (1187) samples:
+12-17 21:30:47.164   419   579 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-17 21:30:47.164   419   579 I CameraLatencyHistogram:      57.96   13.48   8.09   4.80   2.53   3.03   2.36   1.52   1.77   4.47 (%)
+12-17 21:30:47.165   419   579 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (1) samples:
+12-17 21:30:47.165   419   579 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-17 21:30:47.165   419   579 I CameraLatencyHistogram:      0.00   100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-17 21:30:47.165   419   579 I Camera3-Device: disconnectImpl: X
+12-17 21:30:47.166   419   579 I CameraService: disconnect: Disconnected client for camera 1 for PID 5367
+12-17 21:30:47.166  5367  5395 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.SurfaceRequest$2@7ebb242
+12-17 21:30:47.166  5367  5395 D DeferrableSurface: use count-1,  useCount=0 closed=false androidx.camera.core.impl.ImmediateSurface@6abecbc
+12-17 21:30:47.166  5367  5395 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@6abecbc}
+12-17 21:30:47.166  5367  5395 D Camera2CameraImpl: {Camera@d42dd45[id=1]} CameraDevice.onClosed()
+12-17 21:30:47.166  5367  5395 D Camera2CameraImpl: {Camera@d42dd45[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: Camera                                       State                 
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: Camera@f9b189[id=0]                          CLOSED                
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: Camera@d42dd45[id=1]                         CLOSED                
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:47.166  5367  5395 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-17 21:30:47.166  5367  5395 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-17 21:30:47.166  5367  5395 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-17 21:30:47.179  5367  5635 W watermarkcamer: Long monitor contention with owner CameraX-core_camera_0 (5395) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 529ms
+12-17 21:30:48.929   493  1844 I ActivityManager: Force stopping com.ar.watermarkcamera appid=10167 user=0: from pid 6920
+12-17 21:30:48.929   493  1844 I ActivityManager: Killing 5367:com.ar.watermarkcamera/u0a167 (adj 700): stop com.ar.watermarkcamera due to from pid 6920
+12-17 21:30:48.935   493  1844 W ActivityTaskManager: Force removing ActivityRecord{fd50558 u0 com.ar.watermarkcamera/.MainActivity t10 f}}: app died, no saved state
+12-17 21:30:48.941   419  4798 I Camera3-Device: disconnectImpl: E
+12-17 21:30:48.941   419  4798 I Camera2ClientBase: Closed Camera 1. Client was: com.ar.watermarkcamera (PID 5367, UID 10167)
+12-17 21:30:48.941   419  4798 I Camera3-Device: disconnectImpl: E
+12-17 21:30:48.992   493  1844 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ar.watermarkcamera/.MainActivity} from uid 0
+12-17 21:30:49.031   493   535 I ActivityManager: Start proc 6935:com.ar.watermarkcamera/u0a167 for pre-top-activity {com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity}
+12-17 21:30:49.171  6935  6935 D CameraController: Use cases not attached to camera.
+12-17 21:30:49.171  6935  6935 D CameraController: Use cases not attached to camera.
+12-17 21:30:49.171  6935  6935 D CameraController: Use cases not attached to camera.
+12-17 21:30:49.172  6935  6935 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:30:49.172  6935  6935 D CameraController: Use cases not attached to camera.
+12-17 21:30:49.173  6935  6961 I CameraManagerGlobal: Connecting to camera service
+12-17 21:30:49.174   419  5056 W ServiceManager: Permission failure: android.permission.CAMERA_OPEN_CLOSE_LISTENER from uid=10167 pid=6935
+12-17 21:30:49.180  6935  6961 D CameraRepository: Added camera: 0
+12-17 21:30:49.189  6935  6961 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_3
+12-17 21:30:49.190  6935  6961 D CameraRepository: Added camera: 1
+12-17 21:30:49.202  6935  6961 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_FULL
+12-17 21:30:49.203  6935  6961 D CameraValidator: Verifying camera lens facing on generic_x86_64_arm64, lensFacingInteger: null
+12-17 21:30:49.286  6935  6935 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:30:49.286  6935  6935 D CameraController: Use cases not attached to camera.
+12-17 21:30:50.057  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.057  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.059  6935  6935 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e4383558 to no compatible HDR dynamic ranges.
+12-17 21:30:50.060  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.061  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.062  6935  6935 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@1517dd9}
+12-17 21:30:50.063  6935  6935 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@b531e95}
+12-17 21:30:50.063  6935  6935 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@b531e95}
+12-17 21:30:50.063  6935  6935 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@b531e95
+12-17 21:30:50.063  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.065  6935  6935 D ImageCapture: createPipeline(cameraId: 0, streamSpec: StreamSpec{resolution=1856x1392, dynamicRange=DynamicRange@6e64cb4{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@3c7c876})
+12-17 21:30:50.066  6935  6935 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@c687e77}
+12-17 21:30:50.069  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use case androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979 ACTIVE
+12-17 21:30:50.069  6935  6961 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:30:50.069  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use case androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578 ACTIVE
+12-17 21:30:50.069  6935  6961 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:30:50.069  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use case androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979 ACTIVE
+12-17 21:30:50.069  6935  6961 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:30:50.070  6935  6961 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:30:50.070  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use cases [androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578, androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979] now ATTACHED
+12-17 21:30:50.071  6935  6961 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.071  6935  6961 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-17 21:30:50.071  6935  6961 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.072  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Resetting Capture Session
+12-17 21:30:50.072  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Releasing session in state INITIALIZED
+12-17 21:30:50.072  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Attempting to force open the camera.
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: tryOpenCamera(Camera@b498bf4[id=0]) [Available Cameras: 1, Already Open: false (Previous state: null)] --> SUCCESS
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: Camera                                       State                 
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: Camera@e019019[id=1]                         UNKNOWN               
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: Camera@b498bf4[id=0]                         OPENING               
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:50.081  6935  6961 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:30:50.081  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Opening camera.
+12-17 21:30:50.081  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-17 21:30:50.081  6935  6961 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-17 21:30:50.081  6935  6961 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-17 21:30:50.081  6935  6961 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.082   419  5056 I CameraService: CameraService::connect call (PID -1 "com.ar.watermarkcamera", camera ID 0) for HAL version default and Camera API version 2
+12-17 21:30:50.082   419  5056 I Camera2ClientBase: Camera 0: Opened. Client: com.ar.watermarkcamera (PID 6935, UID 10167)
+12-17 21:30:50.083   419  5056 I CameraDeviceClient: CameraDeviceClient 0: Opened
+12-17 21:30:50.083   419  5056 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+12-17 21:30:50.084   493   533 D ArtManagerInternalImpl: /data/misc/iorapd/com.ar.watermarkcamera/5/com.ar.watermarkcamera.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-17 21:30:50.086   493   533 I ActivityTaskManager: Displayed com.ar.watermarkcamera/.MainActivity: +1s60ms
+12-17 21:30:50.116   300  4285 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-17 21:30:50.112   300   300 W HwBinder:300_3: type=1400 audit(0.0:57): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:30:50.142   419  5056 I CameraProviderManager: Camera device device@3.5/internal/0 torch status is now NOT_AVAILABLE
+12-17 21:30:50.142   419  5056 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+12-17 21:30:50.144  6935  6935 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-17 21:30:50.144  6935  6935 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-17 21:30:50.145  6935  6935 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:30:50.184   300  4285 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-17 21:30:50.184   300  4285 I GCH_CameraDeviceSession: Create: Created a device session for camera 0 with 0 physical cameras
+12-17 21:30:50.245   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=300 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-17 21:30:50.249   300  4285 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-17 21:30:50.250   300  4285 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-17 21:30:50.250   300  4285 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-17 21:30:50.275  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use case androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578 ACTIVE
+12-17 21:30:50.275  6935  6961 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.275  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Use case androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979 ACTIVE
+12-17 21:30:50.275  6935  6961 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.276  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} CameraDevice.onOpened()
+12-17 21:30:50.276  6935  6961 D Camera2CameraImpl: {Camera@b498bf4[id=0]} Transitioning camera internal state: OPENING --> OPENED
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: Camera                                       State                 
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: Camera@e019019[id=1]                         UNKNOWN               
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: Camera@b498bf4[id=0]                         OPEN                  
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:30:50.276  6935  6961 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:30:50.276  6935  6961 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-17 21:30:50.276  6935  6961 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-17 21:30:50.276  6935  6961 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.277  6935  6961 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-71025ba5-8194-42c3-9523-8ebc070e9f7a48535979, androidx.camera.core.Preview-bdef965b-5986-4bb0-9386-8f78e43835584931578] for camera: 0
+12-17 21:30:50.277  6935  6961 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@9367edc] getSurface...done
+12-17 21:30:50.288  6935  6961 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@b531e95
+12-17 21:30:50.288  6935  6961 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@c687e77}
+12-17 21:30:50.288  6935  6961 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@c687e77
+12-17 21:30:50.289   419   899 W CameraDeviceClient: createSurfaceFromGbp: Camera 0 with consumer usage flag: 256: Forcing asynchronous mode for stream
+12-17 21:30:50.289   419   899 W CameraDeviceClient: createSurfaceFromGbp: Camera 0: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-17 21:30:50.312   300   300 W HwBinder:300_3: type=1400 audit(0.0:58): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:30:50.325   300  4285 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-17 21:30:50.325   300  4285 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-17 21:30:50.325   300  4285 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-17 21:30:50.328   419   899 D Camera3-Device: Set real time priority for request queue thread (tid 6974)
+12-17 21:30:50.329  6935  6961 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-17 21:30:50.341  6935  6961 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-17 21:30:50.341  6935  6961 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-17 21:30:52.105   493   594 W NotificationService: Toast already killed. pkg=com.ar.watermarkcamera token=android.os.BinderProxy@49fc88f
+12-17 21:30:54.311  6935  6978 D ProfileInstaller: Skipping profile installation for com.ar.watermarkcamera
+12-17 21:31:06.739   493  1833 W NotificationService: Toast already killed. pkg=com.ar.watermarkcamera token=android.os.BinderProxy@d471d5f
+12-17 21:31:15.152   493  1845 I ActivityManager: Force stopping com.ar.watermarkcamera appid=10167 user=0: from pid 7060
+12-17 21:31:15.153   493  1845 I ActivityManager: Killing 6935:com.ar.watermarkcamera/u0a167 (adj 0): stop com.ar.watermarkcamera due to from pid 7060
+12-17 21:31:15.159   493  1845 W ActivityTaskManager: Force removing ActivityRecord{e50b8d0 u0 com.ar.watermarkcamera/.MainActivity t11 f}}: app died, no saved state
+12-17 21:31:15.205   300   356 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-17 21:31:15.200   300   300 W HwBinder:300_1: type=1400 audit(0.0:61): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:31:15.251   419  6974 E Camera3-OutputStream: getBufferLockedCommon: Stream 0: Can't dequeue next output buffer: Broken pipe (-32)
+12-17 21:31:15.257   419   464 E Camera3-OutputStream: returnBufferCheckedLocked: Stream 0: Error queueing buffer to native window: Broken pipe (-32)
+12-17 21:31:15.307   493  1833 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ar.watermarkcamera/.MainActivity} from uid 0
+12-17 21:31:15.312   419   899 I Camera3-Device: disconnectImpl: E
+12-17 21:31:15.312   419   899 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (651) samples:
+12-17 21:31:15.312   419   899 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-17 21:31:15.312   419   899 I CameraLatencyHistogram:      97.70   1.84   0.31   0.15   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-17 21:31:15.312   419   899 I CameraProviderManager: Camera device device@3.5/internal/0 torch status is now AVAILABLE_OFF
+12-17 21:31:15.312   419   899 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=1
+12-17 21:31:15.360   493   535 I ActivityManager: Start proc 7071:com.ar.watermarkcamera/u0a167 for pre-top-activity {com.ar.watermarkcamera/com.ar.watermarkcamera.MainActivity}
+12-17 21:31:15.428   419   899 W Camera3-OutputStream: disconnectLocked: While disconnecting stream 0 from native window, the native window died from under us
+12-17 21:31:15.428   419   899 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (652) samples:
+12-17 21:31:15.428   419   899 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-17 21:31:15.428   419   899 I CameraLatencyHistogram:      53.99   18.40   8.90   4.91   3.68   3.53   2.30   0.92   0.92   2.45 (%)
+12-17 21:31:15.513   419   899 W Camera3-OutputStream: disconnectLocked: While disconnecting stream 1 from native window, the native window died from under us
+12-17 21:31:15.513   419   899 I Camera3-Device: disconnectImpl: X
+12-17 21:31:15.522   419   899 I CameraService: disconnect: Disconnected client for camera 0 for PID 0
+12-17 21:31:15.522   419   579 I Camera3-Device: disconnectImpl: E
+12-17 21:31:15.522   419   579 E CameraService: binderDied: Java client's binder died, removing it from the list of active clients
+12-17 21:31:15.523   419   899 I Camera3-Device: disconnectImpl: E
+12-17 21:31:15.523   419   899 I Camera2ClientBase: Closed Camera 0. Client was: com.ar.watermarkcamera (PID 6935, UID 10167)
+12-17 21:31:15.523   419   899 I Camera3-Device: disconnectImpl: E
+12-17 21:31:15.543  7071  7071 D CameraController: Use cases not attached to camera.
+12-17 21:31:15.544  7071  7071 D CameraController: Use cases not attached to camera.
+12-17 21:31:15.544  7071  7103 I CameraManagerGlobal: Connecting to camera service
+12-17 21:31:15.544  7071  7071 D CameraController: Use cases not attached to camera.
+12-17 21:31:15.544  7071  7071 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:31:15.544  7071  7071 D CameraController: Use cases not attached to camera.
+12-17 21:31:15.549   419   899 W ServiceManager: Permission failure: android.permission.CAMERA_OPEN_CLOSE_LISTENER from uid=10167 pid=7071
+12-17 21:31:15.583  7071  7071 D CamLifecycleController: CameraProvider is not ready.
+12-17 21:31:15.583  7071  7071 D CameraController: Use cases not attached to camera.
+12-17 21:31:15.593  7071  7103 D CameraRepository: Added camera: 0
+12-17 21:31:15.604  7071  7103 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_3
+12-17 21:31:15.605  7071  7103 D CameraRepository: Added camera: 1
+12-17 21:31:15.605  7071  7103 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_FULL
+12-17 21:31:15.605  7071  7103 D CameraValidator: Verifying camera lens facing on generic_x86_64_arm64, lensFacingInteger: null
+12-17 21:31:16.409   493   533 D ArtManagerInternalImpl: /data/misc/iorapd/com.ar.watermarkcamera/5/com.ar.watermarkcamera.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-17 21:31:16.409   493   533 I ActivityTaskManager: Displayed com.ar.watermarkcamera/.MainActivity: +1s101ms
+12-17 21:31:16.420  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.420  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.421  7071  7071 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5 to no compatible HDR dynamic ranges.
+12-17 21:31:16.422  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.423  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.423  7071  7071 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@c687e77}
+12-17 21:31:16.423  7071  7071 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@8dc8b13}
+12-17 21:31:16.423  7071  7071 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@8dc8b13}
+12-17 21:31:16.423  7071  7071 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@8dc8b13
+12-17 21:31:16.424  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.424  7071  7071 D ImageCapture: createPipeline(cameraId: 0, streamSpec: StreamSpec{resolution=1856x1392, dynamicRange=DynamicRange@1f39baa{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@948127c})
+12-17 21:31:16.425  7071  7071 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@139d705}
+12-17 21:31:16.427  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use case androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849 ACTIVE
+12-17 21:31:16.427  7071  7103 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:31:16.428  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use case androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360 ACTIVE
+12-17 21:31:16.428  7071  7103 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:31:16.428  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use case androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849 ACTIVE
+12-17 21:31:16.428  7071  7103 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:31:16.431  7071  7103 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-17 21:31:16.431  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use cases [androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360, androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849] now ATTACHED
+12-17 21:31:16.431  7071  7103 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.431  7071  7103 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-17 21:31:16.432  7071  7103 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.432  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Resetting Capture Session
+12-17 21:31:16.432  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Releasing session in state INITIALIZED
+12-17 21:31:16.432  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Attempting to force open the camera.
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: tryOpenCamera(Camera@75e858e[id=0]) [Available Cameras: 1, Already Open: false (Previous state: null)] --> SUCCESS
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: Camera                                       State                 
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: Camera@75e858e[id=0]                         OPENING               
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: Camera@d416c9a[id=1]                         UNKNOWN               
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:31:16.432  7071  7103 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:31:16.432  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Opening camera.
+12-17 21:31:16.432  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-17 21:31:16.432  7071  7103 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-17 21:31:16.432  7071  7103 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-17 21:31:16.432  7071  7103 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.437   419   899 I CameraService: CameraService::connect call (PID -1 "com.ar.watermarkcamera", camera ID 0) for HAL version default and Camera API version 2
+12-17 21:31:16.437   419   899 I Camera2ClientBase: Camera 0: Opened. Client: com.ar.watermarkcamera (PID 7071, UID 10167)
+12-17 21:31:16.437   419   899 I CameraDeviceClient: CameraDeviceClient 0: Opened
+12-17 21:31:16.437   419   899 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+12-17 21:31:16.437   300  4285 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-17 21:31:16.432   300   300 W HwBinder:300_3: type=1400 audit(0.0:62): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:31:16.460   419   899 I CameraProviderManager: Camera device device@3.5/internal/0 torch status is now NOT_AVAILABLE
+12-17 21:31:16.460   419   899 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=0, newStatus=0
+12-17 21:31:16.461  7071  7071 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-17 21:31:16.461  7071  7071 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.34482756, 0.0, -0.0][0.0, 0.34482756, -0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-17 21:31:16.461  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:16.476   300  4285 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-17 21:31:16.477   300  4285 I GCH_CameraDeviceSession: Create: Created a device session for camera 0 with 0 physical cameras
+12-17 21:31:16.505   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=300 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-17 21:31:16.505   300  4285 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-17 21:31:16.505   300  4285 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-17 21:31:16.505   300  4285 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-17 21:31:16.509  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use case androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360 ACTIVE
+12-17 21:31:16.510  7071  7103 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.513  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Use case androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849 ACTIVE
+12-17 21:31:16.514  7071  7103 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.514  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} CameraDevice.onOpened()
+12-17 21:31:16.514  7071  7103 D Camera2CameraImpl: {Camera@75e858e[id=0]} Transitioning camera internal state: OPENING --> OPENED
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: Recalculating open cameras:
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: Camera                                       State                 
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: Camera@75e858e[id=0]                         OPEN                  
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: Camera@d416c9a[id=1]                         UNKNOWN               
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: -------------------------------------------------------------------
+12-17 21:31:16.514  7071  7103 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-17 21:31:16.514  7071  7103 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-17 21:31:16.514  7071  7103 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-17 21:31:16.515  7071  7103 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.515  7071  7103 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-a3bfff06-40f9-4a56-865b-4ac70e7539b022117849, androidx.camera.core.Preview-0579fd29-f06e-4425-9472-1a6a14fec5f5267747360] for camera: 0
+12-17 21:31:16.540  7071  7103 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@79a9d62] getSurface...done
+12-17 21:31:16.559  7071  7103 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@8dc8b13
+12-17 21:31:16.560  7071  7103 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@139d705}
+12-17 21:31:16.560  7071  7103 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@139d705
+12-17 21:31:16.560   419  5056 W CameraDeviceClient: createSurfaceFromGbp: Camera 0 with consumer usage flag: 256: Forcing asynchronous mode for stream
+12-17 21:31:16.560   419  5056 W CameraDeviceClient: createSurfaceFromGbp: Camera 0: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-17 21:31:16.560   300  4285 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-17 21:31:16.560   300  4285 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-17 21:31:16.560   300  4285 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-17 21:31:16.556   300   300 W HwBinder:300_3: type=1400 audit(0.0:63): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=8177 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-17 21:31:16.577   419  5056 D Camera3-Device: Set real time priority for request queue thread (tid 7114)
+12-17 21:31:16.580  7071  7103 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-17 21:31:16.605  7071  7103 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-17 21:31:16.605  7071  7103 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-17 21:31:20.454   425  7070 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.ar.watermarkcamera/5/com.ar.watermarkcamera.MainActivity/raw_traces/1797543080434577837.perfetto_trace.pb
+12-17 21:31:21.462  7071  7119 D ProfileInstaller: Skipping profile installation for com.ar.watermarkcamera
+12-17 21:31:26.026  7120  7120 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@186fc; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(1037, 1609 - 1019, 1699); packageName: com.ar.watermarkcamera; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: أزرق; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-17 21:31:26.026  7120  7120 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18abd; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(1175, 1609 - 1019, 1699); packageName: com.ar.watermarkcamera; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: سماوي; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-17 21:31:26.026  7120  7120 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18e7e; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(1313, 1609 - 1019, 1699); packageName: com.ar.watermarkcamera; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: أخضر; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-17 21:31:38.184  1332  1332 I AndroidIME: AbstractIme.onActivate():84 LatinIme.onActivate() : EditorInfo = Package = com.ar.watermarkcamera : Type = Text : Learning = Enable : Suggestion = Show : AutoCorrection = Enable : Microphone = Show : NoPersonalizedLearning = Disable : AutoStartVoiceInput = Disable, IncognitoMode = false
+12-17 21:31:38.227  1332  1332 I ConversationToQueryExtension: ConversationToQueryExtension.isEnabledForHostApp():252 Conv2Query not enabled due to current app [com.ar.watermarkcamera] not in whitelist
+12-17 21:31:38.395  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:38.399  7071  7071 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:31:38.399  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:48.262  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:31:48.263  7071  7071 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:31:48.263  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:32:19.640  1332  1332 I AndroidIME: AbstractIme.onActivate():84 LatinIme.onActivate() : EditorInfo = Package = com.ar.watermarkcamera : Type = Text : Learning = Enable : Suggestion = Show : AutoCorrection = Enable : Microphone = Show : NoPersonalizedLearning = Disable : AutoStartVoiceInput = Disable, IncognitoMode = false
+12-17 21:32:19.691  1332  1332 I ConversationToQueryExtension: ConversationToQueryExtension.isEnabledForHostApp():252 Conv2Query not enabled due to current app [com.ar.watermarkcamera] not in whitelist
+12-17 21:32:19.995  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-17 21:32:19.999  7071  7071 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-17 21:32:19.999  7071  7071 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
