@@ -105,7 +105,7 @@ public class MainActivity extends ComponentActivity {
     /** The finished photo on the writing screen. savedId is 0 until it is stored in the archive. */
     private byte[] photo;
     private long photoTaken, savedId;
-    private String savedText = "", savedWho = "";
+    private String savedText = "", savedWho = "", photoMark = "";
     private boolean saving;
 
     private final ActivityResultLauncher<String[]> askPermission = registerForActivityResult(
@@ -245,9 +245,10 @@ public class MainActivity extends ComponentActivity {
         super.onPause();
         if (photo == null || savedId != 0) return;
         final String text = caption.getText().toString(), who = requester.getText().toString();
+        final String mark = photoMark;
         final long taken = photoTaken;
         background(() -> {
-            try { if (vault.hasDraft()) vault.saveDraftText(text, who, taken); }
+            try { if (vault.hasDraft()) vault.saveDraftText(text, who, mark, taken); }
             catch (Exception e) { Log.e("ARCamera", "draft text failed", e); }
         });
     }
@@ -344,8 +345,9 @@ public class MainActivity extends ComponentActivity {
 
     // ---- photo review and sharing ----
 
-    private void showReview(byte[] jpeg, Bitmap picture, long taken, String text, String who) {
+    private void showReview(byte[] jpeg, Bitmap picture, long taken, String mark, String text, String who) {
         photo = jpeg;
+        photoMark = mark;
         photoTaken = taken;
         savedId = 0;
         savedText = savedWho = "";
@@ -382,12 +384,13 @@ public class MainActivity extends ComponentActivity {
         saving = true;
         showSaveState();
         final byte[] jpeg = photo;
+        final String mark = photoMark;
         final long taken = photoTaken, old = savedId;
         background(() -> {
             long id = 0;
             try {
                 if (old == 0) {
-                    id = vault.add(jpeg, thumbnail(jpeg), text, who, taken);
+                    id = vault.add(jpeg, thumbnail(jpeg), text, who, mark, taken);
                     vault.clearDraft();
                 } else {
                     vault.updateText(old, text, who);
@@ -436,12 +439,12 @@ public class MainActivity extends ComponentActivity {
             byte[] jpeg = vault.draftPhoto();
             JSONObject info = vault.draftInfo();
             Bitmap b = forScreen(jpeg);
-            String text = info.getString("text"), who = info.optString("who");
+            String text = info.getString("text"), who = info.optString("who"), mark = info.optString("mark");
             long taken = info.getLong("taken");
             runOnUiThread(() -> {
                 if (photo != null || shot != null) return;
                 panel.setVisibility(View.GONE);
-                showReview(jpeg, b, taken, text, who);
+                showReview(jpeg, b, taken, mark, text, who);
                 toast("هذه آخر صورة لم تحفظها");
             });
         } catch (Exception | OutOfMemoryError e) {
@@ -651,7 +654,7 @@ public class MainActivity extends ComponentActivity {
                 full.recycle();
                 jpeg = out.toByteArray();
                 small = forScreen(jpeg);
-                vault.saveDraft(jpeg, s.taken);
+                vault.saveDraft(jpeg, s.mark.text.trim(), s.taken);
             } catch (Exception | OutOfMemoryError e) {
                 Log.e("ARCamera", "finish failed", e);
             }
@@ -665,7 +668,7 @@ public class MainActivity extends ComponentActivity {
                     return;
                 }
                 closeAdjust();
-                showReview(ready, picture, s.taken, "", "");
+                showReview(ready, picture, s.taken, s.mark.text.trim(), "", "");
             });
         });
     }

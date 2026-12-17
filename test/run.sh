@@ -17,7 +17,7 @@ adb shell am start -W -n $P/.MainActivity; sleep 12; shot 1-first-open
 tap start; sleep 2; shot 2-empty-word
 adb shell am force-stop $P
 U=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="text">تصوير أحمد</string><int name="color" value="-5317" /></map>\n' > mark.xml
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="text">تصوير أحمد Nile</string><int name="color" value="-5317" /></map>\n' > mark.xml
 adb shell mkdir -p /data/data/$P/shared_prefs; adb push mark.xml /data/data/$P/shared_prefs/mark.xml
 adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/$P"
 adb shell am start -W -n $P/.MainActivity; sleep 10; shot 3-arabic-word
@@ -38,7 +38,7 @@ adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 10;
 tap save; sleep 5; tap again; sleep 2
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8; tap start; sleep 2
 tap search; sleep 3; shot 10-search-empty
-tap query; adb shell input text "omar"; sleep 3; shot 11-results
+tap query; adb shell input text "nile%scairo"; sleep 3; shot 11-results
 tap row; sleep 4; shot 12-record
 tap detailShare; sleep 4; shot 13-record-share; adb shell input keyevent 4; sleep 2
 tap detailDelete; sleep 2; shot 14-delete-ask; adb shell input keyevent 4; sleep 1
@@ -46,7 +46,7 @@ tap closeDetail; sleep 1; adb shell input text "zzz"; sleep 2; shot 15-no-result
 { echo "gallery:"; adb shell content query --uri content://media/external/images/media --projection _data
   echo "vault:"; adb shell ls -la /data/data/$P/files/vault /data/data/$P/databases
   echo "plain text or jpeg found in storage (want none):"
-  adb shell "grep -rlE 'Cairo|Alex|RequesterOmar|JFIF' /data/data/$P/files /data/data/$P/databases"
+  adb shell "grep -rlE 'Cairo|Alex|RequesterOmar|Nile|JFIF' /data/data/$P/files /data/data/$P/databases"
   echo "end"; } > shots/files.txt 2>&1
 adb logcat -d --pid=$(adb shell pidof $P | tr -d "\r") | tail -600 > shots/log.txt
 adb logcat -d | grep -iE "camera|jpeg" | tail -300 > shots/hal.txt

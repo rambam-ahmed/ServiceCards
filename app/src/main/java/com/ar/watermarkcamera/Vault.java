@@ -37,7 +37,7 @@ import javax.crypto.spec.SecretKeySpec;
 final class Vault {
     static final class Item {
         long id;
-        String text, who, file, plain;
+        String text, who, mark, file, plain;
         long taken;
     }
 
@@ -121,19 +121,19 @@ final class Vault {
 
     // ---- records ----
 
-    private byte[] pack(String text, String who, long taken, String file) throws Exception {
-        return seal(key(), new JSONObject().put("text", text).put("who", who).put("taken", taken).put("file", file)
+    private byte[] pack(String text, String who, String mark, long taken, String file) throws Exception {
+        return seal(key(), new JSONObject().put("text", text).put("who", who).put("mark", mark).put("taken", taken).put("file", file)
                 .toString().getBytes(StandardCharsets.UTF_8));
     }
 
     /** Stores a photo with its text and returns the record id, after proving it can be read back. */
-    long add(byte[] jpeg, byte[] thumb, String text, String who, long taken) throws Exception {
+    long add(byte[] jpeg, byte[] thumb, String text, String who, String mark, long taken) throws Exception {
         String file = UUID.randomUUID() + ".bin";
         try {
             write(file, jpeg);
             if (!Arrays.equals(jpeg, read(file))) throw new IOException("verify failed");
             ContentValues v = new ContentValues();
-            v.put("data", pack(text, who, taken, file));
+            v.put("data", pack(text, who, mark, taken, file));
             v.put("thumb", seal(key(), thumb));
             return db.getWritableDatabase().insertOrThrow("records", null, v);
         } catch (Exception e) {
@@ -147,7 +147,7 @@ final class Vault {
         for (Item i : all()) if (i.id == id) it = i;
         if (it == null) throw new IOException("record missing");
         ContentValues v = new ContentValues();
-        v.put("data", pack(text, who, it.taken, it.file));
+        v.put("data", pack(text, who, it.mark, it.taken, it.file));
         db.getWritableDatabase().update("records", v, "id=?", new String[]{"" + id});
     }
 
@@ -161,9 +161,10 @@ final class Vault {
                 i.id = c.getLong(0);
                 i.text = o.getString("text");
                 i.who = o.optString("who");
+                i.mark = o.optString("mark");
                 i.taken = o.getLong("taken");
                 i.file = o.getString("file");
-                i.plain = Words.plain(i.text + " " + i.who + " " + Watermark.dateTimeText(i.taken));
+                i.plain = Words.plain(i.text + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
                 list.add(i);
             }
         }
@@ -185,14 +186,14 @@ final class Vault {
 
     // ---- the photo being written about, kept safe if the phone closes the app ----
 
-    void saveDraft(byte[] jpeg, long taken) throws Exception {
+    void saveDraft(byte[] jpeg, String mark, long taken) throws Exception {
         clearDraft();
         write("draft.img", jpeg);
-        saveDraftText("", "", taken);
+        saveDraftText("", "", mark, taken);
     }
 
-    void saveDraftText(String text, String who, long taken) throws Exception {
-        write("draft.txt", new JSONObject().put("text", text).put("who", who).put("taken", taken)
+    void saveDraftText(String text, String who, String mark, long taken) throws Exception {
+        write("draft.txt", new JSONObject().put("text", text).put("who", who).put("mark", mark).put("taken", taken)
                 .toString().getBytes(StandardCharsets.UTF_8));
     }
 

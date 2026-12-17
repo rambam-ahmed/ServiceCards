@@ -115,6 +115,8 @@
                     android:textColor="@color/amber" android:textSize="15sp" />
                 <TextView android:id="@+id/detailWho" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
                     android:textColor="@color/amber" android:textIsSelectable="true" android:textSize="16sp" />
+                <TextView android:id="@+id/detailMark" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:textColor="@color/amber" android:textIsSelectable="true" android:textSize="16sp" />
                 <TextView android:id="@+id/detailText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
                     android:lineSpacingMultiplier="1.2" android:textColor="#FFFFFF" android:textIsSelectable="true" android:textSize="18sp" />
             </LinearLayout>

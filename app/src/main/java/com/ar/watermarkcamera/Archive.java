@@ -24,7 +24,7 @@ final class Archive {
     private final Vault vault;
     private final View screen, detail;
     private final EditText query;
-    private final TextView info, text, date, who;
+    private final TextView info, text, date, who, mark;
     private final ImageView image;
     private final LruCache<Long, Bitmap> thumbs = new LruCache<>(60);
     private List<Vault.Item> all = new ArrayList<>(), found = new ArrayList<>();
@@ -60,6 +60,7 @@ final class Archive {
         text = a.findViewById(R.id.detailText);
         date = a.findViewById(R.id.detailDate);
         who = a.findViewById(R.id.detailWho);
+        mark = a.findViewById(R.id.detailMark);
         ListView list = a.findViewById(R.id.results);
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, x, i, id) -> show(found.get(i)));
@@ -103,7 +104,7 @@ final class Archive {
             for (Vault.Item i : all) if (Words.match(i.plain, q)) found.add(i);
         adapter.notifyDataSetChanged();
         if (q.trim().isEmpty()) info.setText(all.isEmpty() ? "الأرشيف فارغ. احفظ أول صورة ثم ابحث عنها هنا"
-                : "اكتب أي كلمة من البيانات أو تاريخ التصوير. عدد المحفوظ: " + all.size());
+                : "اكتب أي كلمة من البيانات أو العلامة المائية أو التاريخ. عدد المحفوظ: " + all.size());
         else info.setText(found.isEmpty() ? "لا توجد نتائج" : "عدد النتائج: " + found.size());
     }
 
@@ -127,6 +128,8 @@ final class Archive {
         text.setText(it.text);
         who.setText("طالب البيان: " + it.who);
         who.setVisibility(it.who.isEmpty() ? View.GONE : View.VISIBLE);
+        mark.setText("العلامة المائية: " + it.mark);
+        mark.setVisibility(it.mark.isEmpty() ? View.GONE : View.VISIBLE);
         date.setText("تاريخ ووقت التصوير: " + Watermark.dateTimeText(it.taken));
         image.setImageBitmap(thumb(it.id));
         detail.setVisibility(View.VISIBLE);
