@@ -14,11 +14,13 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Rational;
@@ -68,6 +70,13 @@ public class PlayerActivity extends Activity {
     private ExoPlayer player;
     private PlayerView view;
     private LinearLayout bar, errorBox;
+    private LevelBar volumeBar, brightBar;
+    private AudioManager audio;
+    /** Brightness chosen for the player only; kept until the app closes. Below zero means follow the phone. */
+    private static float brightness = -1;
+    private final BroadcastReceiver volumeChanged = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { showVolume(); }
+    };
     private TextView title, errorText;
     private JSONArray items;
     private int index, mode, retries;
@@ -95,6 +104,9 @@ public class PlayerActivity extends Activity {
         current = this;
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(toggle, new IntentFilter(TOGGLE), Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(toggle, new IntentFilter(TOGGLE), getPackageName() + ".INTERNAL", null);
+        IntentFilter vf = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(volumeChanged, vf, Context.RECEIVER_EXPORTED);
+        else registerReceiver(volumeChanged, vf);
         receiving = true;
         items = r.optJSONArray("items");
         index = r.optInt("index");
@@ -141,6 +153,8 @@ public class PlayerActivity extends Activity {
         button(R.drawable.ic_ext, "مشغل خارجي", v -> { if (player != null) player.pause(); MainActivity.openExternal(this, url()); });
         root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
+        addLevelBars(root);
+
         errorBox = new LinearLayout(this);
         errorBox.setOrientation(LinearLayout.VERTICAL);
         errorBox.setGravity(Gravity.CENTER);
@@ -168,7 +182,7 @@ public class PlayerActivity extends Activity {
         errorBox.setVisibility(View.GONE);
         root.addView(errorBox, new FrameLayout.LayoutParams(dp(420), -2, Gravity.CENTER));
 
-        view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis -> bar.setVisibility(isPip() ? View.GONE : vis));
+        view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis -> showBars(isPip() ? View.GONE : vis));
         setContentView(root);
         immersive();
     }
@@ -184,6 +198,69 @@ public class PlayerActivity extends Activity {
         b.setBackgroundResource(tv.resourceId);
         b.setOnClickListener(l);
         bar.addView(b, new LinearLayout.LayoutParams(dp(52), dp(52)));
+    }
+
+    /** Brightness on the left, volume on the right; both appear and hide with the other controls. */
+    private void addLevelBars(FrameLayout root) {
+        audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        brightBar = new LevelBar(this, R.drawable.ic_bright, "السطوع", new LevelBar.Listener() {
+            @Override public void onLevel(float v) { brightness = Math.max(0.01f, v); applyBrightness(brightness); }
+            @Override public void onTouching(boolean t) { holdControls(t); }
+        });
+        volumeBar = new LevelBar(this, R.drawable.ic_volume, "الصوت", new LevelBar.Listener() {
+            @Override public void onLevel(float v) {
+                try {
+                    int n = Math.round(v * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                    if (n != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) audio.setStreamVolume(AudioManager.STREAM_MUSIC, n, 0);
+                } catch (SecurityException e) { Log.w("ARPlayer", "volume refused"); }
+            }
+            @Override public void onTouching(boolean t) { holdControls(t); if (!t) showVolume(); }
+        });
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        int h = Math.max(dp(130), Math.min(dp(230), Math.min(m.widthPixels, m.heightPixels) - dp(180)));
+        for (LevelBar b : new LevelBar[]{brightBar, volumeBar}) {
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(52), h,
+                    Gravity.CENTER_VERTICAL | (b == brightBar ? Gravity.LEFT : Gravity.RIGHT));
+            lp.leftMargin = lp.rightMargin = dp(40);
+            root.addView(b, lp);
+            b.setVisibility(View.GONE);
+        }
+        applyBrightness(brightness);
+    }
+
+    private void showBars(int vis) {
+        bar.setVisibility(vis);
+        if (vis == View.VISIBLE) { showVolume(); showBrightness(); }
+        brightBar.setVisibility(vis);
+        volumeBar.setVisibility(vis);
+        if (BuildConfig.DEBUG) volumeBar.post(() -> {
+            int[] a = new int[2], b = new int[2];
+            brightBar.getLocationOnScreen(a); volumeBar.getLocationOnScreen(b);
+            Log.i("ARPlayer", "bars " + (vis == View.VISIBLE) + " " + a[0] + " " + b[0] + " " + b[1] + " " + volumeBar.getWidth() + " " + volumeBar.getHeight());
+        });
+    }
+
+    /** Controls must not fade away under the finger. */
+    private void holdControls(boolean hold) {
+        view.setControllerShowTimeoutMs(hold ? 0 : 4000);
+        view.showController();
+    }
+
+    private void showVolume() {
+        if (volumeBar != null && !volumeBar.touching)
+            volumeBar.setLevel(audio.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+    }
+
+    private void showBrightness() {
+        if (brightBar.touching) return;
+        brightBar.setLevel(brightness >= 0 ? brightness : Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128) / 255f);
+    }
+
+    private void applyBrightness(float v) {
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.screenBrightness = v;
+        getWindow().setAttributes(p);
     }
 
     private void immersive() {
@@ -360,7 +437,8 @@ public class PlayerActivity extends Activity {
         if (on) wasPip = true;
         else handler.postDelayed(() -> { if (resumed) wasPip = false; }, 700);
         view.setUseController(!on);
-        bar.setVisibility(View.GONE);
+        showBars(View.GONE);
+        applyBrightness(on ? -1 : brightness);
     }
 
     @Override protected void onResume() { super.onResume(); resumed = true; if (!isPip()) wasPip = false; }
@@ -369,7 +447,7 @@ public class PlayerActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (receiving) unregisterReceiver(toggle);
+        if (receiving) { unregisterReceiver(toggle); unregisterReceiver(volumeChanged); }
         if (current == this) current = null;
         super.onDestroy();
     }

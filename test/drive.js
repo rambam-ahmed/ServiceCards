@@ -18,6 +18,18 @@ const start=()=>sh('adb shell am start -W -n com.ar.player/.MainActivity');
   await play('5-offline',"document.querySelectorAll('.row .go')[3].click();1",16000);
   console.log('movie list',await ev("document.querySelectorAll('#nav button')[1].click();new Promise(r=>setTimeout(()=>{document.querySelector('.card').click();setTimeout(()=>r(document.querySelector('.acts .btn').textContent),1500)},2500))"));
   await play('6-movie',"document.querySelector('.acts .btn').click();1",14000);
+  const vol=()=>(sh('adb shell cmd media_session volume --stream 3 --get').match(/volume is (\d+)/)||[])[1];
+  const bri=()=>(sh('adb shell dumpsys window windows').match(/(?:sbrt|screenBrightness)=[\d.]+/g)||[]).join(' ')||'not set';
+  const bars=()=>sh('adb logcat -d -s ARPlayer:I').split('\n').filter(x=>/ bars /.test(x)).pop().split(' bars ')[1].trim().split(' ');
+  console.log('level bars',await ev("document.querySelector('.acts .btn').click();1"));await wait(9000);console.log('  hidden while watching:',bars()[0]);
+  sh('adb shell input tap 1170 300');await wait(1200);let g=bars();console.log('  after tap:',g.join(' '),'volume',vol(),'brightness',bri());shot('10-bars');
+  {const [,bx,vx,y,w,h]=g.map(Number),d=h/160,at=f=>Math.round(y+h*f),mx=x=>Math.round(x+w/2);
+  sh(`adb shell input swipe ${mx(vx)} ${at(.6)} ${mx(vx)} ${at(.02)} 900`);await wait(500);console.log('  volume dragged up:',vol());
+  sh(`adb shell input swipe ${mx(bx)} ${at(.4)} ${mx(bx)} ${at(.6)} 900`);await wait(500);console.log('  brightness dragged:',bri());shot('11-bars-moved');
+  sh(`adb shell input swipe ${mx(vx)} ${at(.5)} ${mx(vx)} ${at(.5)} 6000`);console.log('  still shown after a 6 s hold:',bars()[0]);
+  sh(`adb shell input swipe ${mx(vx)} ${at(.3)} ${mx(vx)} ${at(.98)} 900`);await wait(500);console.log('  volume dragged down:',vol());
+  await wait(6000);console.log('  hidden again:',bars()[0],top())}
+  sh('adb shell input keyevent 4');await wait(1500);
   console.log('resume button:',await ev("document.querySelector('.acts .btn').textContent"),await ev('Native.positions()'));
   const pinned=()=>/mode=pinned|windowingMode=pinned|mWindowingMode=pinned/.test(sh('adb shell dumpsys activity activities'));
   console.log('small window: start',await ev("document.querySelector('.acts .btn').click();1"));await wait(8000);sh('adb shell input keyevent 3');await wait(4000);console.log('  after Home, pinned=',pinned());shot('8-pip-home');

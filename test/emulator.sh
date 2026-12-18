@@ -18,7 +18,8 @@ for i in $(seq 1 90); do
 done
 if [ $up = 0 ]; then echo "emulator did not start"; df -h / | tail -1; avdmanager list avd; tail -40 /tmp/emu.log; kill $EMU $MOCK; exit 1; fi
 sleep 15
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-timeout 300 node test/drive.js apk/check
+timeout 400 node test/drive.js apk/check
 echo "--- player log"; adb logcat -d -s ARPlayer:V AndroidRuntime:E | tail -60
 kill $EMU $MOCK
