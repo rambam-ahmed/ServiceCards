@@ -8,25 +8,30 @@ Success
 bad password: اسم المستخدم أو كلمة المرور غير صحيحة.|rows=0
 login: اسم المستخدم أو كلمة المرور غير صحيحة.|rows=4
 3-live-ts 1
-   topResumedActivity=ActivityRecord{e90473d u0 com.ar.player/.PlayerActivity t8}
+   topResumedActivity=ActivityRecord{d297404 u0 com.ar.player/.PlayerActivity t8}
 4-hls-fallback 1
-   topResumedActivity=ActivityRecord{a754ef1 u0 com.ar.player/.PlayerActivity t8}
+   topResumedActivity=ActivityRecord{3db4c43 u0 com.ar.player/.PlayerActivity t8}
 5-offline 1
-   topResumedActivity=ActivityRecord{663029 u0 com.ar.player/.PlayerActivity t8}
+   topResumedActivity=ActivityRecord{66f6db7 u0 com.ar.player/.PlayerActivity t8}
 movie list تشغيل
 6-movie 1
-   topResumedActivity=ActivityRecord{f2bbedf u0 com.ar.player/.PlayerActivity t8}
-resume button: تشغيل {"http:\/\/10.0.2.2:8099|demo|vod|7":[7367,60000]}
+   topResumedActivity=ActivityRecord{2fa4162 u0 com.ar.player/.PlayerActivity t8}
+level bars 1
+  hidden while watching: true
+  after tap: true 110 2087 280 143 519 volume 5 brightness not set
+  volume dragged up: 15
+  brightness dragged: sbrt=0.30506137
+  still shown after a 6 s hold: true
+  volume dragged down: 0
+  hidden again: false topResumedActivity=ActivityRecord{c703a7c u0 com.ar.player/.PlayerActivity t8}
+resume button: متابعة من 00:40 {"http:\/\/10.0.2.2:8099|demo|vod|7":[40258,60000]}
 small window: start 1
   after Home, pinned= true
   in Settings, pinned= true
   second video 1
-   topResumedActivity=ActivityRecord{71ba8ea u0 com.ar.player/.PlayerActivity t8} pinned= false
+   topResumedActivity=ActivityRecord{bf52ae1 u0 com.ar.player/.PlayerActivity t8} pinned= false
    open players: 1
-log /edge/1.ts
-/live/demo/p%40ss%2F1/2.ts
-/live/demo/p%40ss%2F1/2.ts
-/live/demo/p%40ss%2F1/2.ts
+log /live/demo/p%40ss%2F1/2.ts
 /live/demo/p%40ss%2F1/2.ts
 /live/demo/p%40ss%2F1/2.m3u8
 /live/demo/p%40ss%2F1/4.ts
@@ -48,16 +53,68 @@ log /edge/1.ts
 /movie/demo/p%40ss%2F1/7.mp4
 /movie/demo/p%40ss%2F1/7.mp4
 /movie/demo/p%40ss%2F1/7.mp4
+/movie/demo/p%40ss%2F1/7.mp4
+/movie/demo/p%40ss%2F1/7.mp4
+/movie/demo/p%40ss%2F1/7.mp4
 after restart rows= 4
 --- player log
---------- beginning of main
-12-17 21:10:05.117  3730  3730 I ARPlayer: ready القناة الأولى HD
-12-17 21:10:22.875  3730  3730 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
-12-17 21:10:24.979  3730  3730 I ARPlayer: ready HLS فقط
-12-17 21:10:43.811  3730  3730 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
-12-17 21:10:47.371  3730  3730 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
-12-17 21:10:52.519  3730  3730 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
-12-17 21:11:06.160  3730  3730 I ARPlayer: ready فيلم الاختبار
-12-17 21:11:26.718  3730  3730 I ARPlayer: ready فيلم الاختبار
-12-17 21:11:35.730  3730  3730 I ARPlayer: pip true
-12-17 21:11:50.047  3730  3730 I ARPlayer: ready فيلم الاختبار
+12-18 14:33:19.656  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:21.907  3976  3976 I ARPlayer: ready القناة الأولى HD
+12-18 14:33:25.986  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:26.640  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:27.991  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:28.308  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:33:35.317  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:36.014  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:33:36.016  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:36.302  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:33:37.600  3976  3976 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
+12-18 14:33:39.977  3976  3976 I ARPlayer: ready HLS فقط
+12-18 14:33:41.936  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:42.328  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:43.911  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:44.384  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:33:54.608  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:55.636  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:33:55.636  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:33:55.736  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:33:57.484  3976  3976 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
+12-18 14:34:00.789  3976  3976 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
+12-18 14:34:05.962  3976  3976 W ARPlayer: error ERROR_CODE_IO_BAD_HTTP_STATUS
+12-18 14:34:10.955  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:34:15.906  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:15.929  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:17.247  3976  3976 I ARPlayer: ready فيلم الاختبار
+12-18 14:34:21.277  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:21.693  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:23.275  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:23.598  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:34:34.615  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:36.017  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:36.217  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:34:36.231  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:34:37.150  3976  3976 I ARPlayer: ready فيلم الاختبار
+12-18 14:34:41.217  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:41.519  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:42.933  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:34:43.376  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:02.761  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:03.292  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:04.766  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:05.194  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:35:11.043  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:11.046  3976  3976 I ARPlayer: ready فيلم الاختبار
+12-18 14:35:11.228  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:11.454  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:12.384  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:35:12.404  3976  3976 I ARPlayer: bars true 0 0 0 143 519
+12-18 14:35:15.066  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:15.420  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:17.495  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:35:17.783  3976  3976 I ARPlayer: bars false 110 2087 280 143 519
+12-18 14:35:21.849  3976  3976 I ARPlayer: pip true
+12-18 14:35:23.008  3976  3976 I ARPlayer: bars false 551 2528 2175 143 519
+12-18 14:35:33.963  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:34.229  3976  3976 I ARPlayer: bars true 110 2087 280 143 519
+12-18 14:35:36.518  3976  3976 I ARPlayer: ready فيلم الاختبار
+12-18 14:35:41.393  3976  3976 I ARPlayer: bars true 0 0 0 143 519
