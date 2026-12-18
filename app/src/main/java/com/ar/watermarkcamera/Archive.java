@@ -30,6 +30,9 @@ final class Archive {
     private List<Vault.Item> all = new ArrayList<>(), found = new ArrayList<>();
     private Vault.Item shown;
     private byte[] shownJpeg;
+    private final TextView scopeAll, scopeFiles;
+    private final View openFile;
+    private boolean filesOnly;
 
     private final BaseAdapter adapter = new BaseAdapter() {
         @Override public int getCount() { return found.size(); }
@@ -42,7 +45,7 @@ final class Archive {
             }
             Vault.Item it = found.get(i);
             ((TextView) v.findViewById(R.id.rowText)).setText(it.text);
-            ((TextView) v.findViewById(R.id.rowDate)).setText(Watermark.dateTimeText(it.taken)
+            ((TextView) v.findViewById(R.id.rowDate)).setText((it.isFile() ? kind(it) + "\n" : "") + Watermark.dateTimeText(it.taken)
                     + (it.who.isEmpty() ? "" : "  |  طالب البيان: " + it.who));
             ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
             return v;
@@ -69,22 +72,47 @@ final class Archive {
             @Override public void onTextChanged(CharSequence s, int b, int c, int d) { }
             @Override public void afterTextChanged(Editable e) { filter(); }
         });
+        scopeAll = a.findViewById(R.id.scopeAll);
+        scopeFiles = a.findViewById(R.id.scopeFiles);
+        openFile = a.findViewById(R.id.detailOpen);
+        scopeAll.setOnClickListener(x -> scope(false));
+        scopeFiles.setOnClickListener(x -> scope(true));
+        openFile.setOnClickListener(x -> {
+            if (shownJpeg != null && shown.isFile()) act.openFile(shownJpeg, shown.text, shown.format);
+        });
         a.findViewById(R.id.closeArchive).setOnClickListener(x -> back());
         a.findViewById(R.id.backup).setOnClickListener(x -> act.askBackup());
         a.findViewById(R.id.restore).setOnClickListener(x -> act.askRestore());
         a.findViewById(R.id.closeDetail).setOnClickListener(x -> back());
         // The requester is for the archive only and is never shared.
         a.findViewById(R.id.detailShare).setOnClickListener(x -> {
-            if (shownJpeg != null) act.share(shownJpeg, shown.text, shown.taken);
+            if (shownJpeg == null) return;
+            if (shown.isFile()) act.shareFile(shownJpeg, shown.text, shown.format);
+            else act.share(shownJpeg, shown.text, shown.taken);
         });
         a.findViewById(R.id.detailDelete).setOnClickListener(x -> askDelete());
     }
 
     void open() {
         query.setText("");
+        scope(false);
         info.setText("جارٍ فتح الأرشيف…");
         screen.setVisibility(View.VISIBLE);
         load();
+    }
+
+    private static String kind(Vault.Item i) { return (i.format.equals("pdf") ? "ملف PDF" : "ملف Word") + "، عدد الصور: " + i.count; }
+
+    /** Searches everything, or only the PDF and Word files. */
+    private void scope(boolean files) {
+        filesOnly = files;
+        for (TextView t : new TextView[]{scopeAll, scopeFiles}) {
+            boolean on = (t == scopeFiles) == files;
+            t.setSelected(on);
+            t.setBackgroundResource(on ? R.drawable.bg_button : R.drawable.bg_chip);
+            t.setTextColor(on ? 0xFF16202B : 0xFFFFFFFF);
+        }
+        filter();
     }
 
     /** Reloads the list after a restore, if it is on screen. */
@@ -106,10 +134,16 @@ final class Archive {
         String q = query.getText().toString();
         found = new ArrayList<>();
         boolean every = q.trim().isEmpty();
-        for (Vault.Item i : all) if (every || Words.match(i.plain, q)) found.add(i);
+        int total = 0;
+        for (Vault.Item i : all) {
+            if (filesOnly && !i.isFile()) continue;
+            total++;
+            if (every || Words.match(i.plain, q)) found.add(i);
+        }
         adapter.notifyDataSetChanged();
-        if (every) info.setText(all.isEmpty() ? "الأرشيف فارغ. احفظ أول صورة لتظهر هنا"
-                : "اكتب أي كلمة من البيانات أو العلامة المائية أو التاريخ. عدد المحفوظ: " + all.size());
+        if (every) info.setText(total == 0 ? filesOnly ? "لا توجد ملفات PDF أو Word بعد" : "الأرشيف فارغ. احفظ أول صورة لتظهر هنا"
+                : filesOnly ? "اكتب أي كلمة من داخل الملفات أو اسمها أو تاريخها. عدد الملفات: " + total
+                : "اكتب أي كلمة من البيانات أو العلامة المائية أو التاريخ. عدد المحفوظ: " + total);
         else info.setText(found.isEmpty() ? "لا توجد نتائج" : "عدد النتائج: " + found.size());
     }
 
@@ -130,18 +164,21 @@ final class Archive {
         act.hideKeyboard();
         shown = it;
         shownJpeg = null;
-        text.setText(it.text);
+        text.setText(it.isFile() ? it.text + "\n" + kind(it) + "\n\n" + it.body : it.text);
+        ((TextView) act.findViewById(R.id.detailTitle)).setText(it.isFile() ? "بيانات الملف" : "بيانات الصورة");
+        openFile.setVisibility(it.isFile() ? View.VISIBLE : View.GONE);
         who.setText("طالب البيان: " + it.who);
         who.setVisibility(it.who.isEmpty() ? View.GONE : View.VISIBLE);
-        mark.setText("العلامة المائية: " + it.mark);
+        mark.setText("العلامة المائية: " + it.mark.replace("\n", "، "));
         mark.setVisibility(it.mark.isEmpty() ? View.GONE : View.VISIBLE);
-        date.setText("تاريخ ووقت التصوير: " + Watermark.dateTimeText(it.taken));
-        image.setImageBitmap(thumb(it.id));
+        date.setText((it.isFile() ? "تاريخ ووقت الإنشاء: " : "تاريخ ووقت التصوير: ") + Watermark.dateTimeText(it.taken));
+        image.setImageBitmap(it.isFile() ? null : thumb(it.id));
+        image.setVisibility(it.isFile() ? View.GONE : View.VISIBLE);
         detail.setVisibility(View.VISIBLE);
         act.background(() -> {
             try {
                 byte[] j = vault.photo(it);
-                Bitmap b = MainActivity.forScreen(j);
+                Bitmap b = it.isFile() ? null : MainActivity.forScreen(j);
                 act.runOnUiThread(() -> {
                     if (shown != it) return;
                     shownJpeg = j;
@@ -149,7 +186,7 @@ final class Archive {
                 });
             } catch (Exception | OutOfMemoryError e) {
                 Log.e("ARCamera", "photo failed", e);
-                act.runOnUiThread(() -> act.toast("تعذر فتح الصورة المشفرة"));
+                act.runOnUiThread(() -> act.toast(it.isFile() ? "تعذر فتح الملف المشفر" : "تعذر فتح الصورة المشفرة"));
             }
         });
     }
@@ -158,7 +195,7 @@ final class Archive {
         final Vault.Item it = shown;
         if (it == null) return;
         act.show(new AlertDialog.Builder(act).setTitle("حذف السجل؟")
-                .setMessage("ستُحذف الصورة وبياناتها نهائياً ولا يمكن استرجاعها.")
+                .setMessage((it.isFile() ? "سيُحذف الملف وبياناته" : "ستُحذف الصورة وبياناتها") + " نهائياً ولا يمكن الرجوع عن ذلك.")
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("حذف", (d, w) -> act.background(() -> {
                     try {

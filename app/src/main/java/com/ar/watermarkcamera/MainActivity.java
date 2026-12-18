@@ -2,6 +2,7 @@ package com.ar.watermarkcamera;
 
 import android.Manifest;
 import android.content.ClipData;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -15,11 +16,9 @@ import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaActionSound;
 import android.app.AlertDialog;
-import android.app.KeyguardManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.text.Editable;
@@ -122,19 +121,12 @@ public class MainActivity extends ComponentActivity {
                 refreshPermission();
             });
 
-    /** Away longer than this, and the phone's fingerprint or PIN is asked for again. */
-    private static final long LOCK_AFTER = 30_000, SHARED_FOR = 2 * 60_000;
-    private View lock;
+    private static final long SHARED_FOR = 2 * 60_000;
     private AlertDialog dialog;
-    private boolean locked = true, asking;
-    private long leftAt;
+    private Series series;
+    private Button startSeries;
     private char[] password;
 
-    private final ActivityResultLauncher<Intent> unlock = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> {
-                asking = false;
-                if (result.getResultCode() == RESULT_OK) unlocked();
-            });
     private final ActivityResultLauncher<String> pickNew = registerForActivityResult(
             new ActivityResultContracts.CreateDocument("application/octet-stream"), this::backup);
     private final ActivityResultLauncher<String[]> pickOld = registerForActivityResult(
@@ -148,9 +140,6 @@ public class MainActivity extends ComponentActivity {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0)
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         prefs = getSharedPreferences("mark", MODE_PRIVATE);
-        lock = findViewById(R.id.lock);
-        findViewById(R.id.unlock).setOnClickListener(v -> askUnlock());
-        asking = state != null && state.getBoolean("asking");
 
         markView = findViewById(R.id.mark);
         chip = findViewById(R.id.chip);
@@ -226,6 +215,14 @@ public class MainActivity extends ComponentActivity {
         findViewById(R.id.flip).setOnClickListener(v -> flip());
         vault = new Vault(this);
         archive = new Archive(this, vault);
+        series = new Series(this, vault);
+        startSeries = findViewById(R.id.series);
+        // Off until an unfinished series from last time has been looked for.
+        startSeries.setEnabled(false);
+        startSeries.setOnClickListener(v -> {
+            if (!closePanel()) return;
+            series.start();
+        });
         save = findViewById(R.id.save);
         save.setOnClickListener(v -> saveRecord());
         requester = findViewById(R.id.requester);
@@ -249,7 +246,6 @@ public class MainActivity extends ComponentActivity {
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (locked) { moveTaskToBack(true); return; }
                 if (adjust.getVisibility() == View.VISIBLE) {
                     if (!done.isEnabled()) return;
                     long now = System.currentTimeMillis();
@@ -259,6 +255,7 @@ public class MainActivity extends ComponentActivity {
                 else if (review.getVisibility() == View.VISIBLE) leaveReview();
                 else if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
                         && !markView.mark.text.trim().isEmpty()) closePanel();
+                else if (series.back()) return;
                 else finish();
             }
         });
@@ -266,55 +263,19 @@ public class MainActivity extends ComponentActivity {
         // The word is asked for on every launch, with the last one ready to reuse.
         if (state != null && !state.getBoolean("panel", true)) panel.setVisibility(View.GONE);
         background(() -> {
-            restoreDraft();
+            if (!series.restore()) restoreDraft();
+            runOnUiThread(() -> startSeries.setEnabled(true));
         });
+        if (!granted()) ask();
     }
-
-    void background(Runnable r) { if (!worker.isShutdown()) worker.execute(r); }
-
-    // ---- lock ----
 
     @Override protected void onStart() {
         super.onStart();
         background(this::cleanShared);
-        if (!locked && SystemClock.elapsedRealtime() - leftAt > LOCK_AFTER) {
-            locked = true;
-            hideKeyboard();
-            if (dialog != null) dialog.dismiss();
-        }
-        if (!locked) return;
-        lock.setVisibility(View.VISIBLE);
-        lock.bringToFront();
-        if (!asking) askUnlock();
     }
 
-    @Override protected void onStop() {
-        super.onStop();
-        leftAt = SystemClock.elapsedRealtime();
-    }
+    void background(Runnable r) { if (!worker.isShutdown()) worker.execute(r); }
 
-    /** Uses the phone's own lock, which offers the fingerprint where the phone has one. */
-    @SuppressWarnings("deprecation")
-    private void askUnlock() {
-        KeyguardManager guard = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        Intent i = guard.isDeviceSecure() ? guard.createConfirmDeviceCredentialIntent("A-R Camera", "أكّد هويتك لفتح التطبيق") : null;
-        if (i == null) {
-            toast("الأرشيف بلا قفل: فعّل قفل الشاشة في إعدادات الهاتف");
-            unlocked();
-            return;
-        }
-        asking = true;
-        unlock.launch(i);
-    }
-
-    private void unlocked() {
-        locked = false;
-        lock.setVisibility(View.GONE);
-        refreshPermission();
-        if (!granted() && !askedOnce) ask();
-    }
-
-    /** Keeps the open dialog, so it can be closed when the app locks. */
     void show(AlertDialog.Builder b) { dialog = b.show(); }
 
     // ---- backup ----
@@ -424,6 +385,7 @@ public class MainActivity extends ComponentActivity {
 
     @Override protected void onPause() {
         super.onPause();
+        series.pause();
         if (photo == null || savedId != 0) return;
         final String text = caption.getText().toString(), who = requester.getText().toString();
         final String mark = photoMark;
@@ -437,7 +399,6 @@ public class MainActivity extends ComponentActivity {
     @Override protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("panel", panel.getVisibility() == View.VISIBLE);
-        out.putBoolean("asking", asking);
     }
 
     @Override protected void onResume() {
@@ -463,23 +424,26 @@ public class MainActivity extends ComponentActivity {
         boolean ok = granted();
         noPermission.setVisibility(!ok && askedOnce ? View.VISIBLE : View.GONE);
         if (askedOnce && !ok) noPermission.bringToFront();
-        if (locked) lock.bringToFront();
-        else if (ok) startCamera();
+        if (ok) startCamera();
     }
 
     // ---- watermark panel ----
 
-    private void openPanel() {
+    void hidePanel() { panel.setVisibility(View.GONE); }
+
+    void openPanel() {
         word.setText(markView.mark.text);
+        startSeries.setVisibility(series.active() ? View.GONE : View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
     }
 
-    private void closePanel() {
+    /** Returns false when the word is still missing. */
+    private boolean closePanel() {
         String t = word.getText().toString().trim();
         if (t.isEmpty()) {
             word.setError("اكتب الكلمة أولاً");
             word.requestFocus();
-            return;
+            return false;
         }
         markView.mark.text = t;
         markView.invalidate();
@@ -489,6 +453,7 @@ public class MainActivity extends ComponentActivity {
                 .putInt("color", markView.mark.color).apply();
         hideKeyboard();
         panel.setVisibility(View.GONE);
+        return true;
     }
 
     private void buildColors() {
@@ -663,24 +628,46 @@ public class MainActivity extends ComponentActivity {
 
     /** Sends the picture as a picture and the words as real text (the caption in WhatsApp). */
     void share(byte[] jpeg, String words, long taken) {
+        String name = "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(taken)) + ".jpg";
+        hand(jpeg, name, "image/jpeg", words.trim(), false);
+    }
+
+    private static String mime(String format) {
+        return format.equals("pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    }
+
+    private static String fileName(String title, String format) {
+        String s = title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "-").trim();
+        // Phones limit a name by its bytes, and an Arabic letter takes two.
+        if (s.length() > 80) s = s.substring(0, 80);
+        return (s.isEmpty() ? "AR" : s) + "." + format;
+    }
+
+    /** Sends a PDF or Word file. */
+    void shareFile(byte[] file, String title, String format) { hand(file, fileName(title, format), mime(format), "", false); }
+
+    /** Opens a PDF or Word file in whichever app on the phone reads it. */
+    void openFile(byte[] file, String title, String format) { hand(file, fileName(title, format), mime(format), "", true); }
+
+    private void hand(byte[] content, String name, String type, String text, boolean view) {
         hideKeyboard();
-        final String text = words.trim();
         background(() -> {
             try {
                 // Other apps cannot read the archive, so they get a temporary copy that is cleared later.
                 File dir = new File(getCacheDir(), "share");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no folder");
-                File f = new File(dir, "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(taken)) + ".jpg");
-                try (FileOutputStream out = new FileOutputStream(f)) { out.write(jpeg); }
+                File f = new File(dir, name);
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(content); }
                 Uri uri = FileProvider.getUriForFile(this, "com.ar.watermarkcamera.share", f);
-                Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
-                        .putExtra(Intent.EXTRA_STREAM, uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent send = view ? new Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
+                        : new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
                 send.setClipData(ClipData.newRawUri(null, uri));
                 runOnUiThread(() -> {
-                    startActivity(Intent.createChooser(send, "مشاركة الصورة والنص"));
-                    lock.postDelayed(() -> background(this::cleanShared), SHARED_FOR + 1000);
+                    try { startActivity(view ? send : Intent.createChooser(send, type.startsWith("image") ? "مشاركة الصورة والنص" : "مشاركة الملف")); }
+                    catch (ActivityNotFoundException e) { toast("لا يوجد تطبيق يفتح هذا الملف. استخدم المشاركة"); }
+                    panel.postDelayed(() -> background(this::cleanShared), SHARED_FOR + 1000);
                 });
             } catch (Exception e) {
                 Log.e("ARCamera", "share failed", e);
@@ -821,11 +808,13 @@ public class MainActivity extends ComponentActivity {
         final Shot s = shot;
         if (s == null || !done.isEnabled()) return;
         final float[] area = crop.getCrop();
+        final boolean linked = series.active();
         done.setEnabled(false);
         done.setAlpha(0.5f);
         worker.execute(() -> {
             byte[] jpeg = null;
             Bitmap small = null;
+            String file = null;
             try {
                 Bitmap full = null;
                 // If a very large sensor does not fit in memory, retry at half size.
@@ -839,21 +828,24 @@ public class MainActivity extends ComponentActivity {
                 full.recycle();
                 jpeg = out.toByteArray();
                 small = forScreen(jpeg);
-                vault.saveDraft(jpeg, s.mark.text.trim(), s.taken);
+                if (linked) file = vault.addSeriesPhoto(jpeg);
+                else vault.saveDraft(jpeg, s.mark.text.trim(), s.taken);
             } catch (Exception | OutOfMemoryError e) {
                 Log.e("ARCamera", "finish failed", e);
             }
             final byte[] ready = jpeg;
             final Bitmap picture = small;
+            final String stored = file;
             runOnUiThread(() -> {
                 done.setEnabled(true);
                 done.setAlpha(1f);
-                if (ready == null || picture == null) {
+                if (ready == null || picture == null || linked && stored == null) {
                     toast("تعذر تجهيز الصورة، حاول مرة أخرى");
                     return;
                 }
                 closeAdjust();
-                showReview(ready, picture, s.taken, s.mark.text.trim(), "", "");
+                if (linked) series.photoReady(stored, picture, s.taken, s.mark.text.trim());
+                else showReview(ready, picture, s.taken, s.mark.text.trim(), "", "");
             });
         });
     }

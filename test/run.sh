@@ -43,6 +43,37 @@ tap row; sleep 4; shot 12-record
 tap detailShare; sleep 4; shot 13-record-share; adb shell input keyevent 4; sleep 2
 tap detailDelete; sleep 2; shot 14-delete-ask; adb shell input keyevent 4; sleep 1
 tap closeDetail; sleep 1; adb shell input text "zzz"; sleep 2; shot 15-no-results
+# ---- a linked series: two photos, the app killed in the middle, then a PDF; then a Word file ----
+tapn(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml u.xml >/dev/null
+  xy=$(python3 - "$1" "$2" <<'PY'
+import re,sys
+b=[re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n) for n in re.findall(r'<node [^>]*>',open('u.xml').read()) if re.search(sys.argv[1],n)]
+i=int(sys.argv[2]); a=list(map(int,b[i].groups())) if i<len(b) else [0]*4
+print((a[0]+a[2])//2,(a[1]+a[3])//2)
+PY
+); echo "tapn $1 $2 $xy"; adb shell input tap $xy; }
+words(){ tap seriesText; sleep 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 4; sleep 1; tap seriesLink; sleep 1; adb shell input text "$2"; sleep 1; adb shell input keyevent 4; sleep 1; }
+adb shell am force-stop $P; adb shell rm -rf /data/data/$P/cache/share; adb shell am start -W -n $P/.MainActivity; sleep 8; shot 20-panel
+tap series; sleep 3; shot 21-series-camera
+tap shutter; sleep 8; tap done; sleep 6; words "First%sperson" "Father"; shot 22-series-entry
+tap seriesNext; sleep 3; shot 23-series-second
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8; shot 24-series-restored
+tap shutter; sleep 8; tap done; sleep 6; words "Second%sperson%swith%sa%slonger%sline%sof%stext" "Son"
+tap seriesNext; sleep 3; tap flip; sleep 5; tap shutter; sleep 8; tap done; sleep 6; words "Third" "Friend"
+tap seriesNext; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Fourth" ""
+tap seriesFinish; sleep 2; shot 25-choose; tap button1; sleep 10; shot 26-share-pdf
+adb shell input keyevent 4; sleep 2
+tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Only%sone" "Brother"
+tap seriesFinish; sleep 2; tap seriesTitle; adb shell input text "WordTest"; adb shell input keyevent 4; sleep 1; tap button2; sleep 8; shot 27-share-word
+adb shell input keyevent 4; sleep 2; mkdir -p shots/made; rm -f shots/made/*; adb pull /data/data/$P/cache/share shots/made
+tap start; sleep 2; tap search; sleep 3; shot 28-search-all; tap scopeFiles; sleep 1; shot 29-search-files
+tap query; adb shell input text "second%sson"; sleep 2; adb shell input keyevent 4; sleep 1; shot 30-files-result; tap row; sleep 3; shot 31-file-record
+# ---- backup, delete, restore ----
+tap closeDetail; sleep 1; tap backup; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; adb shell input keyevent 61; adb shell input text "testpass1"; sleep 1; shot 32-backup
+tap button1; sleep 5; shot 33-backup-save; tapn 'text="(SAVE|Save)"' 0; sleep 10; shot 34-backup-done
+tap row; sleep 2; tap detailDelete; sleep 2; tap button1; sleep 3; shot 35-file-deleted
+tap restore; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; sleep 1; tap button1; sleep 5; shot 36-restore-pick
+tapn 'text="[^"]*arbackup"' 0; sleep 10; shot 37-restored; tap row; sleep 3; shot 38-restored-record
 { echo "gallery:"; adb shell content query --uri content://media/external/images/media --projection _data
   echo "vault:"; adb shell ls -la /data/data/$P/files/vault /data/data/$P/databases
   echo "plain text or jpeg found in storage (want none):"

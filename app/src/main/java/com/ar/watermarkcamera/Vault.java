@@ -43,6 +43,10 @@ final class Vault {
         long id;
         String text, who, mark, file, plain;
         long taken;
+        /** For a series file: "pdf" or "docx", what is written inside it, and its number of photos. Empty for a photo. */
+        String format = "", body = "";
+        int count;
+        boolean isFile() { return !format.isEmpty(); }
     }
 
     private static final String ALIAS = "ar_camera_vault";
@@ -132,12 +136,24 @@ final class Vault {
 
     /** Stores a photo with its text and returns the record id, after proving it can be read back. */
     long add(byte[] jpeg, byte[] thumb, String text, String who, String mark, long taken) throws Exception {
+        return store(jpeg, thumb, f -> pack(text, who, mark, taken, f));
+    }
+
+    /** Stores a finished PDF or Word file the same way. */
+    long addFile(byte[] made, byte[] thumb, String title, String body, String who, String mark, long taken, String format, int count) throws Exception {
+        return store(made, thumb, f -> seal(key(), new JSONObject().put("text", title).put("who", who).put("mark", mark).put("taken", taken)
+                .put("file", f).put("format", format).put("body", body).put("count", count).toString().getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private interface Packer { byte[] pack(String file) throws Exception; }
+
+    private long store(byte[] jpeg, byte[] thumb, Packer packer) throws Exception {
         String file = UUID.randomUUID() + ".bin";
         try {
             write(file, jpeg);
             if (!Arrays.equals(jpeg, read(file))) throw new IOException("verify failed");
             ContentValues v = new ContentValues();
-            v.put("data", pack(text, who, mark, taken, file));
+            v.put("data", packer.pack(file));
             v.put("thumb", seal(key(), thumb));
             return db.getWritableDatabase().insertOrThrow("records", null, v);
         } catch (Exception e) {
@@ -175,7 +191,10 @@ final class Vault {
         i.mark = o.optString("mark");
         i.taken = o.getLong("taken");
         i.file = o.getString("file");
-        i.plain = Words.plain(i.text + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
+        i.format = o.optString("format");
+        i.body = o.optString("body");
+        i.count = o.optInt("count");
+        i.plain = Words.plain(i.text + " " + i.body + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
         return i;
     }
 
@@ -200,8 +219,9 @@ final class Vault {
         Backup.Writer w = new Backup.Writer(o, password);
         for (int n = list.size() - 1; n >= 0; n--) {
             Item i = list.get(n);
-            byte[] info = new JSONObject().put("text", i.text).put("who", i.who).put("mark", i.mark)
-                    .put("taken", i.taken).toString().getBytes(StandardCharsets.UTF_8);
+            JSONObject about = new JSONObject().put("text", i.text).put("who", i.who).put("mark", i.mark).put("taken", i.taken);
+            if (i.isFile()) about.put("format", i.format).put("body", i.body).put("count", i.count);
+            byte[] info = about.toString().getBytes(StandardCharsets.UTF_8);
             byte[] small = thumb(i.id);
             w.add(info, photo(i), small == null ? new byte[0] : small);
         }
@@ -220,15 +240,18 @@ final class Vault {
     /** Adds the records that are not here yet. Nothing already in the archive is changed. */
     int importFrom(InputStream in, char[] password) throws Exception {
         Set<String> have = new HashSet<>();
-        for (Item i : all()) have.add(same(i.taken, i.text, i.who, i.mark));
+        for (Item i : all()) have.add(same(i.taken, i.text, i.who, i.mark) + i.format);
         Backup.Reader r = new Backup.Reader(in, password);
         int n = 0;
         for (byte[][] e = r.next(); e != null; e = r.next()) {
             JSONObject o = new JSONObject(new String(e[0], StandardCharsets.UTF_8));
             String text = o.getString("text"), who = o.optString("who"), mark = o.optString("mark");
             long taken = o.getLong("taken");
-            if (!have.add(same(taken, text, who, mark))) continue;
-            add(e[1], e[2], text, who, mark, taken);
+            String format = o.optString("format");
+            if (!format.isEmpty() && !format.equals("pdf") && !format.equals("docx")) throw new IOException("unknown file");
+            if (!have.add(same(taken, text, who, mark) + format)) continue;
+            if (format.isEmpty()) add(e[1], e[2], text, who, mark, taken);
+            else addFile(e[1], e[2], text, o.optString("body"), who, mark, taken, format, o.optInt("count"));
             n++;
         }
         return n;
@@ -256,6 +279,31 @@ final class Vault {
     byte[] draftPhoto() throws Exception { return read("draft.img"); }
 
     JSONObject draftInfo() throws Exception { return new JSONObject(new String(read("draft.txt"), StandardCharsets.UTF_8)); }
+
+    // ---- a series that is not finished yet ----
+
+    /** Stores one photo of the series and returns its name. */
+    String addSeriesPhoto(byte[] jpeg) throws Exception {
+        String name = "series-" + UUID.randomUUID() + ".img";
+        write(name, jpeg);
+        return name;
+    }
+
+    byte[] seriesPhoto(String name) throws Exception { return read(name); }
+
+    void dropSeriesPhoto(String name) { new File(dir, name).delete(); }
+
+    void saveSeries(String state) throws Exception { write("series.txt", state.getBytes(StandardCharsets.UTF_8)); }
+
+    JSONObject series() throws Exception {
+        return new File(dir, "series.txt").exists() ? new JSONObject(new String(read("series.txt"), StandardCharsets.UTF_8)) : null;
+    }
+
+    void clearSeries() {
+        new File(dir, "series.txt").delete();
+        File[] files = dir.listFiles((d, n) -> n.startsWith("series-"));
+        if (files != null) for (File f : files) f.delete();
+    }
 
     void clearDraft() {
         new File(dir, "draft.txt").delete();
