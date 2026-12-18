@@ -73,7 +73,7 @@ tap closeDetail; sleep 1; tap backup; sleep 2; tapn 'class="android.widget.EditT
 tap button1; sleep 5; shot 33-backup-save; tapn 'text="(SAVE|Save)"' 0; sleep 10; shot 34-backup-done
 tap row; sleep 2; tap detailDelete; sleep 2; tap button1; sleep 3; shot 35-file-deleted
 tap restore; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; sleep 1; tap button1; sleep 5; shot 36-restore-pick
-tapn 'text="[^"]*arbackup"' 0; sleep 10; shot 37-restored; tap row; sleep 3; shot 38-restored-record
+tapn 'text="AR-Camera[^"]*"' 0; sleep 10; shot 37-restored; tap row; sleep 3; shot 38-restored-record
 { echo "gallery:"; adb shell content query --uri content://media/external/images/media --projection _data
   echo "vault:"; adb shell ls -la /data/data/$P/files/vault /data/data/$P/databases
   echo "plain text or jpeg found in storage (want none):"

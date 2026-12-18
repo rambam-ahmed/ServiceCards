@@ -18,7 +18,7 @@ final class SeriesDocx {
 
     static final String[] HEADS = {"مسلسل", "البيان", "الصورة", "الصلة"};
     /** Column widths in twentieths of a point; together they fill an A4 page with half-inch margins. */
-    private static final int[] WIDTHS = {1050, 3300, 3850, 2266};
+    private static final int[] WIDTHS = {1150, 3250, 3850, 2216};
     private static final int PHOTO = 2_290_000; // EMU, about 6.4 cm
 
     private static final String NS = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
@@ -68,7 +68,7 @@ final class SeriesDocx {
                 .append("<w:bottom w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"100\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>");
         for (int w : WIDTHS) b.append("<w:gridCol w:w=\"").append(w).append("\"/>");
         b.append("</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>");
-        for (int i = 0; i < HEADS.length; i++) cell(b, i, "E3E9EE", para(HEADS[i], "center", true, 24));
+        for (int i = 0; i < HEADS.length; i++) cell(b, i, "E3E9EE", para(HEADS[i], "center", true, 22));
         b.append("</w:tr>");
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
