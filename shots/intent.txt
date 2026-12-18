@@ -1,20 +1,20 @@
-    mResumedActivity: ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
-      Activities=[ActivityRecord{fcb2ce7 u0 com.ar.watermarkcamera/.MainActivity t10}, ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}]
-      * Hist #1: ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
+    mResumedActivity: ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
+      Activities=[ActivityRecord{f6f19be u0 com.ar.watermarkcamera/.MainActivity t10}, ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}]
+      * Hist #1: ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
           Intent { act=android.intent.action.CHOOSER flg=0x800001 cmp=android/com.android.internal.app.ChooserActivity clip={text/uri-list {...}} (has extras) }
           mActivityComponent=android/com.android.internal.app.ChooserActivity
-          windows=[Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}]
-    Resumed: ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
-  ResumedActivity: ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
-  mCurrentFocus=Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-  mFocusedApp=ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
-        * ActivityRecord{986c616 u0 android/com.android.internal.app.ChooserActivity t10}
-    mFocusedWindow=Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    mTopFullscreenOpaqueWindowState=Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    mTopFullscreenOpaqueOrDimmingWindowState=Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    ITYPE_IME -> Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    ITYPE_NAVIGATION_BAR -> Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    ITYPE_STATUS_BAR -> Window{4328e13 u0 android/com.android.internal.app.ChooserActivity}
-    WindowStateAnimator{f5142be android/com.android.internal.app.ChooserActivity}:
-    WindowStateAnimator{f5142be android/com.android.internal.app.ChooserActivity}:
-    WindowStateAnimator{f5142be android/com.android.internal.app.ChooserActivity}:
+          windows=[Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}]
+    Resumed: ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
+  ResumedActivity: ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
+  mCurrentFocus=Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+  mFocusedApp=ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
+        * ActivityRecord{be22a6d u0 android/com.android.internal.app.ChooserActivity t10}
+    mFocusedWindow=Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    mTopFullscreenOpaqueWindowState=Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    mTopFullscreenOpaqueOrDimmingWindowState=Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    ITYPE_IME -> Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    ITYPE_NAVIGATION_BAR -> Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    ITYPE_STATUS_BAR -> Window{9fbb64c u0 android/com.android.internal.app.ChooserActivity}
+    WindowStateAnimator{ea36cc2 android/com.android.internal.app.ChooserActivity}:
+    WindowStateAnimator{ea36cc2 android/com.android.internal.app.ChooserActivity}:
+    WindowStateAnimator{ea36cc2 android/com.android.internal.app.ChooserActivity}:
