@@ -3,17 +3,17 @@ No result found.
 vault:
 /data/data/com.ar.watermarkcamera/databases:
 total 80
-drwxrwx--x 2 u0_a167 u0_a167  4096 2026-12-18 08:47 .
-drwx------ 7 u0_a167 u0_a167  4096 2026-12-18 08:47 ..
--rw-rw---- 1 u0_a167 u0_a167 53248 2026-12-18 08:56 archive.db
--rw-rw---- 1 u0_a167 u0_a167     0 2026-12-18 08:56 archive.db-journal
+drwxrwx--x 2 u0_a167 u0_a167  4096 2026-12-18 09:05 .
+drwx------ 7 u0_a167 u0_a167  4096 2026-12-18 09:05 ..
+-rw-rw---- 1 u0_a167 u0_a167 53248 2026-12-18 09:15 archive.db
+-rw-rw---- 1 u0_a167 u0_a167     0 2026-12-18 09:15 archive.db-journal
 
 /data/data/com.ar.watermarkcamera/files/vault:
-total 412
-drwx------ 2 u0_a167 u0_a167   4096 2026-12-18 08:56 .
-drwxrwx--x 3 u0_a167 u0_a167   4096 2026-12-18 08:46 ..
--rw------- 1 u0_a167 u0_a167 170916 2026-12-18 08:48 2d6878f5-2d93-47f1-a323-c330cbbc8886.bin
--rw------- 1 u0_a167 u0_a167  89093 2026-12-18 08:55 53c3bb92-21a6-4e16-97d7-0bfad1cdfd00.bin
--rw------- 1 u0_a167 u0_a167 130654 2026-12-18 08:47 672cddb9-f011-423f-a3fe-af4b35e51b29.bin
+total 416
+drwx------ 2 u0_a167 u0_a167   4096 2026-12-18 09:15 .
+drwxrwx--x 3 u0_a167 u0_a167   4096 2026-12-18 09:03 ..
+-rw------- 1 u0_a167 u0_a167  88822 2026-12-18 09:13 02599456-3363-42ae-8c51-993cac249f15.bin
+-rw------- 1 u0_a167 u0_a167 169792 2026-12-18 09:06 49efd136-e4e6-4ca5-b01d-e67bb6ab0a10.bin
+-rw------- 1 u0_a167 u0_a167 131280 2026-12-18 09:05 9da021dc-ab9f-4393-9f92-764193b3ec71.bin
 plain text or jpeg found in storage (want none):
 end

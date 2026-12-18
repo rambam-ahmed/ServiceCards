@@ -1,600 +1,600 @@
-12-18 08:51:20.547  8473  8577 D CCodec  : } and output: AMessage(what = 0x00000000) = {
-12-18 08:51:20.547  8473  8577 D CCodec  :   int32_t channel-count = 1
-12-18 08:51:20.547  8473  8577 D CCodec  :   string mime = "audio/raw"
-12-18 08:51:20.547  8473  8577 D CCodec  :   int32_t sample-rate = 48000
-12-18 08:51:20.547  8473  8577 D CCodec  :   int32_t channel-mask = 1
-12-18 08:51:20.547  8473  8577 D CCodec  : }
-12-18 08:51:20.557  8473  8577 W Codec2Client: query -- param skipped: index = 1342179345.
-12-18 08:51:20.557  8473  8577 W Codec2Client: query -- param skipped: index = 2415921170.
-12-18 08:51:20.579  8473  8577 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.579  8473  8577 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.579  8473  8577 D CCodecBufferChannel: [c2.android.vorbis.decoder#280] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
-12-18 08:51:20.581  8473  8577 I CCodecBufferChannel: [c2.android.vorbis.decoder#280] Created output block pool with allocatorID 16 => poolID 30 - OK
-12-18 08:51:20.581  8473  8577 D CCodecBufferChannel: [c2.android.vorbis.decoder#280] Configured output block pool ids 30 => OK
-12-18 08:51:20.581  8473  8577 E ion     : ioctl c0044901 failed with code -1: Inappropriate ioctl for device
-12-18 08:51:20.582  8473  8577 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.596  8473  8581 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.735  8473  8577 D CCodecBufferChannel: [c2.android.vorbis.decoder#280] MediaCodec discarded an unknown buffer
-12-18 08:51:20.735  8473  8577 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
-12-18 08:51:20.735  8473  8577 D CCodecBufferChannel: [c2.android.vorbis.decoder#280] MediaCodec discarded an unknown buffer
-12-18 08:51:20.736  8473  8577 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
-12-18 08:51:20.740  8473  8584 D CCodec  : allocate(c2.android.vorbis.decoder)
-12-18 08:51:20.743  8473  8584 I CCodec  : Created component [c2.android.vorbis.decoder]
-12-18 08:51:20.743  8473  8584 D CCodecConfig: read media type: audio/vorbis
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
-12-18 08:51:20.743  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
-12-18 08:51:20.744  8473  8584 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
-12-18 08:51:20.744  8473  8584 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
-12-18 08:51:20.744  8473  8584 D CCodecConfig: c2 config diff is Dict {
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   c2::u32 input.delay.value = 0
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   string input.media-type.value = "audio/vorbis"
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   string output.media-type.value = "audio/raw"
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
-12-18 08:51:20.744  8473  8584 D CCodecConfig:   c2::u32 raw.sample-rate.value = 48000
-12-18 08:51:20.744  8473  8584 D CCodecConfig: }
-12-18 08:51:20.744  8473  8584 D CCodec  : [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
-12-18 08:51:20.744  8473  8584 D CCodecConfig: no c2 equivalents for durationUs
-12-18 08:51:20.744  8473  8584 D CCodecConfig: no c2 equivalents for track-id
-12-18 08:51:20.744  8473  8584 D CCodecConfig: no c2 equivalents for csd-1
-12-18 08:51:20.744  8473  8584 D CCodecConfig: no c2 equivalents for channel-mask
-12-18 08:51:20.744  8473  8584 D CCodecConfig: no c2 equivalents for flags
-12-18 08:51:20.744  8473  8584 W Codec2Client: query -- param skipped: index = 1107298332.
-12-18 08:51:20.744  8473  8584 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t channel-count = 1
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t max-input-size = 32768
-12-18 08:51:20.744  8473  8584 D CCodec  :   string mime = "audio/vorbis"
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t sample-rate = 48000
-12-18 08:51:20.744  8473  8584 D CCodec  : } and output: AMessage(what = 0x00000000) = {
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t channel-count = 1
-12-18 08:51:20.744  8473  8584 D CCodec  :   string mime = "audio/raw"
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t sample-rate = 48000
-12-18 08:51:20.744  8473  8584 D CCodec  :   int32_t channel-mask = 1
-12-18 08:51:20.744  8473  8584 D CCodec  : }
-12-18 08:51:20.745  8473  8584 W Codec2Client: query -- param skipped: index = 1342179345.
-12-18 08:51:20.745  8473  8584 W Codec2Client: query -- param skipped: index = 2415921170.
-12-18 08:51:20.746  8473  8584 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.746  8473  8584 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.746  8473  8584 D CCodecBufferChannel: [c2.android.vorbis.decoder#515] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
-12-18 08:51:20.747  8473  8584 I CCodecBufferChannel: [c2.android.vorbis.decoder#515] Created output block pool with allocatorID 16 => poolID 31 - OK
-12-18 08:51:20.747  8473  8584 D CCodecBufferChannel: [c2.android.vorbis.decoder#515] Configured output block pool ids 31 => OK
-12-18 08:51:20.748  8473  8584 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.753  8473  8581 E FMQ     : grantorIdx must be less than 3
-12-18 08:51:20.781  8473  8584 D CCodecBufferChannel: [c2.android.vorbis.decoder#515] MediaCodec discarded an unknown buffer
-12-18 08:51:20.782  8473  8584 D CCodecBufferChannel: [c2.android.vorbis.decoder#515] MediaCodec discarded an unknown buffer
-12-18 08:51:20.787  8473  8586 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
-12-18 08:51:20.887  8473  8473 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 20073
-12-18 08:51:21.878  8473  8592 D HostConnection: HostConnection::get() New Host Connection established 0x7fa423419350, tid 8592
-12-18 08:51:21.883  8473  8592 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:51:25.589  8473  8580 D BufferPoolAccessor2.0: bufferpool2 0x7fa473456188 : 0(0 size) total buffers - 0(0 size) used buffers - 2/9 (recycle/alloc) - 7/74 (fetch/transfer)
-12-18 08:51:25.589  8473  8580 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
-12-18 08:51:26.589  8473  8580 D BufferPoolAccessor2.0: bufferpool2 0x7fa473457f98 : 0(0 size) total buffers - 0(0 size) used buffers - 3/9 (recycle/alloc) - 6/74 (fetch/transfer)
-12-18 08:51:26.589  8473  8580 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
-12-18 08:51:40.451  8473  8473 I AssistStructure: Flattened final assist data: 5668 bytes, containing 1 windows, 42 views
-12-18 08:51:40.741  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:51:40.743  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
-12-18 08:51:40.743  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:51:42.596  8473  8674 D HostConnection: HostConnection::get() New Host Connection established 0x7fa42341d910, tid 8674
-12-18 08:51:42.622  8473  8674 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:51:51.753  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:51:51.761  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
-12-18 08:51:51.761  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:51:55.807  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:51:55.824  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
-12-18 08:51:55.824  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:00.597  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:00.608  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
-12-18 08:52:00.608  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:10.433  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:10.434  8473  8473 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@463f758
-12-18 08:52:10.434  8473  8473 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@5ad406c
-12-18 08:52:10.434  8473  8473 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@5ad406c}
-12-18 08:52:10.434  8473  8473 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@463f758
-12-18 08:52:10.434  8473  8473 D ImageCapture: clearPipeline
-12-18 08:52:10.434  8473  8473 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@8099922
-12-18 08:52:10.453  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:10.472  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Use cases [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] now DETACHED for camera
-12-18 08:52:10.472  8473  8506 D UseCaseAttachState: All use case: [] for camera: 0
-12-18 08:52:10.472  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Resetting Capture Session
-12-18 08:52:10.473  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Releasing session in state OPENED
-12-18 08:52:10.473  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 0
-12-18 08:52:10.473  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 0
-12-18 08:52:10.474  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Closing camera.
-12-18 08:52:10.474  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Transitioning camera internal state: OPENED --> CLOSING
-12-18 08:52:10.478  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSING               
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         UNKNOWN               
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.479  8473  8506 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:52:10.479  8473  8506 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
-12-18 08:52:10.479  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
-12-18 08:52:10.479  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Resetting Capture Session
-12-18 08:52:10.480  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Releasing session in state CLOSING
-12-18 08:52:10.480  8473  8506 D CaptureSession: onSessionFinished()
-12-18 08:52:10.482  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.482  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.486  8473  8473 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e to no compatible HDR dynamic ranges.
-12-18 08:52:10.486  8473  8473 D DynamicRangeResolver: DynamicRange@1e26040{encoding=UNSPECIFIED, bitDepth=0}
-12-18 08:52:10.486  8473  8473 D DynamicRangeResolver: ->
-12-18 08:52:10.486  8473  8473 D DynamicRangeResolver: DynamicRange@7625fc3{encoding=SDR, bitDepth=8}
-12-18 08:52:10.509  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.510  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.510  8473  8473 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@3d0d681}
-12-18 08:52:10.510  8473  8473 D DeferrableSurface: Surface created[total_surfaces=4, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@6b359bd}
-12-18 08:52:10.515  8473  8473 D DeferrableSurface: New surface in use[total_surfaces=4, used_surfaces=3](androidx.camera.core.SurfaceRequest$2@6b359bd}
-12-18 08:52:10.515  8473  8473 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@6b359bd
-12-18 08:52:10.516  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.517  8473  8473 D ImageCapture: createPipeline(cameraId: 1, streamSpec: StreamSpec{resolution=1920x1440, dynamicRange=DynamicRange@7625fc3{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@68120fe})
-12-18 08:52:10.518  8473  8473 D DeferrableSurface: Surface created[total_surfaces=5, used_surfaces=3](androidx.camera.core.impl.ImmediateSurface@f7ca05f}
-12-18 08:52:10.519  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390 ACTIVE
-12-18 08:52:10.519  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:52:10.520  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001 ACTIVE
-12-18 08:52:10.520  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:52:10.520  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390 ACTIVE
-12-18 08:52:10.520  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:52:10.521  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:52:10.521  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use cases [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] now ATTACHED
-12-18 08:52:10.521  8473  8507 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.522  8473  8507 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
-12-18 08:52:10.522  8473  8507 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.522  8473  8473 D PreviewView: Surface requested by Preview.
-12-18 08:52:10.523  8473  8473 D StreamStateObserver: Update Preview stream state to IDLE
-12-18 08:52:10.524  8473  8473 D TextureViewImpl: SurfaceTexture available. Size: 1600x1200
-12-18 08:52:10.524  8473  8473 D TextureViewImpl: Surface set on Preview.
-12-18 08:52:10.525  8473  8473 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 1600, 1200), getRotationDegrees=270, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.8333333, 0.0, -0.0][0.0, 0.8333333, -0.0][0.0, 0.0, 1.0]}, getMirroring=true}
-12-18 08:52:10.525  8473  8473 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 1600, 1200), getRotationDegrees=270, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.8333333, 0.0, -0.0][0.0, 0.8333333, -0.0][0.0, 0.0, 1.0]}, getMirroring=true} 1600x1200 true
-12-18 08:52:10.525  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:10.525  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:52:10.525  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state INITIALIZED
-12-18 08:52:10.526  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Attempting to force open the camera.
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: tryOpenCamera(Camera@bb012bd[id=1]) [Available Cameras: 0, Already Open: false (Previous state: null)] --> FAIL
-12-18 08:52:10.526  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} No cameras available. Waiting for available camera before opening camera.
-12-18 08:52:10.526  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: INITIALIZED --> PENDING_OPEN
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: Camera                                       State                 
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSING               
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: Camera@bb012bd[id=1]                         PENDING_OPEN          
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.526  8473  8507 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:52:10.526  8473  8507 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from PENDING_OPEN and null
-12-18 08:52:10.526  8473  8507 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
-12-18 08:52:10.526  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001 ACTIVE
-12-18 08:52:10.527  8473  8507 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.527  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390 ACTIVE
-12-18 08:52:10.528  8473  8507 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.528  8473  8507 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.556  8473  8473 D StreamStateObserver: Update Preview stream state to IDLE
-12-18 08:52:10.634  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 0
-12-18 08:52:10.634  8473  8506 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@463f758
-12-18 08:52:10.634  8473  8506 D DeferrableSurface: Surface no longer in use[total_surfaces=5, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@463f758}
-12-18 08:52:10.634  8473  8506 D DeferrableSurface: Surface terminated[total_surfaces=4, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@463f758}
-12-18 08:52:10.634  8473  8506 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@8099922
-12-18 08:52:10.634  8473  8506 D DeferrableSurface: Surface no longer in use[total_surfaces=4, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@8099922}
-12-18 08:52:10.634  8473  8473 D TextureViewImpl: Safe to release surface.
-12-18 08:52:10.634  8473  8473 D TextureViewImpl: SurfaceTexture about to manually be destroyed
-12-18 08:52:10.635  8473  8506 D DeferrableSurface: Surface terminated[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@8099922}
-12-18 08:52:10.635  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} CameraDevice.onClosed()
-12-18 08:52:10.635  8473  8506 D Camera2CameraImpl: {Camera@a43ff81[id=0]} Transitioning camera internal state: CLOSING --> INITIALIZED
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         PENDING_OPEN          
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.635  8473  8506 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
-12-18 08:52:10.635  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Attempting to open the camera.
-12-18 08:52:10.635  8473  8506 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
-12-18 08:52:10.635  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: tryOpenCamera(Camera@bb012bd[id=1]) [Available Cameras: 1, Already Open: false (Previous state: PENDING_OPEN)] --> SUCCESS
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: Camera                                       State                 
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: Camera@bb012bd[id=1]                         OPENING               
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.636  8473  8507 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:52:10.636  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Opening camera.
-12-18 08:52:10.636  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: PENDING_OPEN --> OPENING
-12-18 08:52:10.636  8473  8507 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
-12-18 08:52:10.636  8473  8507 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.674  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} CameraDevice.onOpened()
-12-18 08:52:10.674  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: OPENING --> OPENED
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: Camera                                       State                 
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: Camera@bb012bd[id=1]                         OPEN                  
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:52:10.674  8473  8507 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:52:10.675  8473  8507 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
-12-18 08:52:10.675  8473  8507 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
-12-18 08:52:10.676  8473  8507 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390, androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:52:10.677  8473  8507 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@ef1bb5b] getSurface...done
-12-18 08:52:10.677  8473  8507 D CaptureSession: Opening capture session.
-12-18 08:52:10.678  8473  8507 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@6b359bd
-12-18 08:52:10.678  8473  8507 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@f7ca05f}
-12-18 08:52:10.678  8473  8507 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@f7ca05f
-12-18 08:52:10.681  8473  8507 D CaptureSession: Attempting to send capture request onConfigured
-12-18 08:52:10.681  8473  8507 D CaptureSession: Issuing request for session.
-12-18 08:52:10.682  8473  8507 D Camera2CaptureRequestBuilder: createCaptureRequest
-12-18 08:52:10.685  8473  8507 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
-12-18 08:52:10.686  8473  8507 D CaptureSession: CameraCaptureSession.onReady() OPENED
-12-18 08:52:10.840  8473  8473 D StreamStateObserver: Update Preview stream state to STREAMING
-12-18 08:52:14.185  8473  8810 D HostConnection: HostConnection::get() New Host Connection established 0x7fa4234206d0, tid 8810
-12-18 08:52:14.190  8473  8810 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:52:18.468  8473  8473 D ImageCapture: takePictureInternal
-12-18 08:52:18.468  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:18.468  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:52:18.469  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Issue capture request
-12-18 08:52:18.469  8473  8507 D CaptureSession: Issuing capture request.
-12-18 08:52:18.470  8473  8507 D Camera2CaptureRequestBuilder: createCaptureRequest
-12-18 08:52:18.751  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:52:18.751  8473  8473 D TakePictureManager: No new request.
-12-18 08:52:18.752  8473  8501 I ARCamera: captured 1920x1440 rotation 270
-12-18 08:52:19.083  8473  8487 I watermarkcamer: NativeAlloc concurrent copying GC freed 148363(5364KB) AllocSpace objects, 14(1896KB) LOS objects, 49% free, 3646KB/7293KB, paused 16us total 301.260ms
-12-18 08:52:39.921  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:39.958  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:39.958  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:39.959  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:39.959  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:39.960  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:39.963  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:52:39.964  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:45.260  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:45.260  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:45.261  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:45.261  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:45.289  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:45.290  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:45.290  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:52:45.290  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:49.986  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:49.987  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:49.987  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:49.987  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:49.992  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:49.993  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:49.996  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:52:49.997  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:54.741  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:54.742  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:54.742  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:54.742  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:54.742  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:52:54.743  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:52:54.807  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:52:54.807  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:04.888  8473  8473 D ImageCapture: takePictureInternal
-12-18 08:53:04.888  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:04.888  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:53:04.891  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Issue capture request
-12-18 08:53:04.891  8473  8507 D CaptureSession: Issuing capture request.
-12-18 08:53:04.891  8473  8507 D Camera2CaptureRequestBuilder: createCaptureRequest
-12-18 08:53:05.156  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:53:05.156  8473  8473 D TakePictureManager: No new request.
-12-18 08:53:05.166  8473  8501 I ARCamera: captured 1920x1440 rotation 270
-12-18 08:53:16.321  8473  8487 I watermarkcamer: NativeAlloc concurrent copying GC freed 59015(2052KB) AllocSpace objects, 2(112KB) LOS objects, 49% free, 3307KB/6614KB, paused 40us total 162.081ms
-12-18 08:53:25.322  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:25.323  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:25.323  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:25.324  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:25.324  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:25.326  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:25.327  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:53:25.327  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:30.142  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:30.143  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:30.144  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:30.144  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:30.144  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:30.144  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:30.149  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:53:30.149  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:35.041  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:35.041  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:35.042  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:35.042  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:35.042  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:35.042  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:35.043  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:53:35.043  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.671  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.671  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:38.672  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.672  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.672  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:38.672  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.686  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.702  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.702  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:38.858  8473  8487 I watermarkcamer: Background young concurrent copying GC freed 37531(1422KB) AllocSpace objects, 11(1692KB) LOS objects, 45% free, 3602KB/6614KB, paused 12us total 215.462ms
-12-18 08:53:50.554  8473  8487 I watermarkcamer: Background concurrent copying GC freed 27644(1108KB) AllocSpace objects, 27(3384KB) LOS objects, 49% free, 5199KB/10MB, paused 15us total 485.909ms
-12-18 08:53:50.668  8473  8489 W System  : A resource failed to call release. 
-12-18 08:53:52.188  8473  8487 I watermarkcamer: Background concurrent copying GC freed 2307(226KB) AllocSpace objects, 29(21MB) LOS objects, 49% free, 6447KB/12MB, paused 30us total 131.953ms
-12-18 08:53:52.258  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:52.259  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:52.260  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:52.260  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:52.260  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:53:52.262  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:53:52.263  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:53:52.263  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:07.742  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:07.743  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:07.746  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:07.746  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:07.747  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:07.747  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:07.747  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:07.748  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:13.935  8473  8473 D ImageCapture: takePictureInternal
-12-18 08:54:13.936  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:13.936  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:54:13.937  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Issue capture request
-12-18 08:54:13.937  8473  8506 D CaptureSession: Issuing capture request.
-12-18 08:54:13.941  8473  8506 D Camera2CaptureRequestBuilder: createCaptureRequest
-12-18 08:54:14.213  8473  8473 D TakePictureManager: Issue the next TakePictureRequest.
-12-18 08:54:14.213  8473  8473 D TakePictureManager: No new request.
-12-18 08:54:14.215  8473  8501 I ARCamera: captured 1920x1440 rotation 270
-12-18 08:54:25.516  8473  8487 I watermarkcamer: NativeAlloc concurrent copying GC freed 56759(2087KB) AllocSpace objects, 12(2476KB) LOS objects, 49% free, 4994KB/9988KB, paused 11us total 330.150ms
-12-18 08:54:34.608  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:34.611  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:34.611  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:34.612  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:34.612  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:34.612  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:34.613  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:34.613  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:39.878  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:39.880  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:39.881  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:39.881  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:39.881  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:39.881  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:39.882  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:39.882  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:43.863  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:43.864  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:43.865  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:43.865  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:43.865  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:43.865  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:43.866  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:43.866  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:48.774  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:48.775  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:48.776  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:48.776  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:48.776  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:48.776  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:48.777  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:48.777  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:58.481  8473  8473 I AssistStructure: Flattened final assist data: 7156 bytes, containing 2 windows, 50 views
-12-18 08:54:58.874  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:58.875  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:58.876  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:58.876  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:58.876  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:54:58.877  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:54:58.878  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:54:58.878  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:04.261  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:04.361  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:04.361  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:04.361  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:04.362  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:04.362  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:04.362  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:55:04.367  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.324  8473  8493 I watermarkcamer: Waiting for a blocking GC ProfileSaver
-12-18 08:55:09.349  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.349  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:09.350  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.350  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.350  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:09.350  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.350  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.354  8473  8487 I watermarkcamer: Background young concurrent copying GC freed 81595(2926KB) AllocSpace objects, 13(2104KB) LOS objects, 26% free, 7350KB/9988KB, paused 13us total 376.899ms
-12-18 08:55:09.355  8473  8493 I watermarkcamer: WaitForGcToComplete blocked ProfileSaver on HeapTrim for 30.835ms
-12-18 08:55:09.365  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:09.365  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:28.931  8473  9737 D HostConnection: HostConnection::get() New Host Connection established 0x7fa423427d50, tid 9737
-12-18 08:55:28.951  8473  9737 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:55:30.299  8473  8487 I watermarkcamer: Background concurrent copying GC freed 63497(2742KB) AllocSpace objects, 28(2396KB) LOS objects, 49% free, 4555KB/9110KB, paused 14us total 121.820ms
-12-18 08:55:30.427  8473  8489 W System  : A resource failed to call release. 
-12-18 08:55:42.714  8473  8473 I AssistStructure: Flattened final assist data: 8164 bytes, containing 1 windows, 57 views
-12-18 08:55:43.024  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:43.024  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:43.025  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:43.025  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:43.025  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:43.025  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:43.026  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:55:43.026  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:48.893  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:48.893  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:48.894  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:48.894  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:48.894  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:55:48.894  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:48.895  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:55:48.895  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:55:52.063  8473  9865 D HostConnection: HostConnection::get() New Host Connection established 0x7fa42341cd10, tid 9865
-12-18 08:55:52.096  8473  9865 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:56:04.485  8473  9933 D HostConnection: HostConnection::get() New Host Connection established 0x7fa42342a2d0, tid 9933
-12-18 08:56:04.538  8473  9933 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:56:10.841  8473  8473 I AssistStructure: Flattened final assist data: 10744 bytes, containing 2 windows, 71 views
-12-18 08:56:11.382  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:11.388  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:56:11.388  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:11.389  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:11.389  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:56:11.389  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:11.390  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:56:11.390  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:21.116  8473 10042 D HostConnection: HostConnection::get() New Host Connection established 0x7fa42342b4d0, tid 10042
-12-18 08:56:21.146  8473 10042 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:56:23.623  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:23.624  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:56:23.624  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:23.624  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:23.625  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:56:23.629  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:23.630  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:56:23.630  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:56:25.299  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use cases [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] now DETACHED for camera
-12-18 08:56:25.299  8473  8507 D UseCaseAttachState: All use case: [] for camera: 1
-12-18 08:56:25.300  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:56:25.313  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state OPENED
-12-18 08:56:25.313  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:56:25.319  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:56:25.320  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Closing camera.
-12-18 08:56:25.320  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: OPENED --> CLOSING
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: Camera                                       State                 
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: Camera@bb012bd[id=1]                         CLOSING               
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:25.320  8473  8507 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:56:25.320  8473  8507 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
-12-18 08:56:25.320  8473  8507 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
-12-18 08:56:25.320  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:56:25.320  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state CLOSING
-12-18 08:56:25.320  8473  8507 D CaptureSession: onSessionFinished()
-12-18 08:56:25.326  8473  8473 D StreamStateObserver: Update Preview stream state to IDLE
-12-18 08:56:25.455  8473  8507 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:56:25.455  8473  8507 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.SurfaceRequest$2@6b359bd
-12-18 08:56:25.455  8473  8507 D DeferrableSurface: use count-1,  useCount=0 closed=false androidx.camera.core.impl.ImmediateSurface@f7ca05f
-12-18 08:56:25.455  8473  8507 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@f7ca05f}
-12-18 08:56:25.455  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} CameraDevice.onClosed()
-12-18 08:56:25.455  8473  8507 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: Camera                                       State                 
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: Camera@bb012bd[id=1]                         CLOSED                
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:25.456  8473  8507 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
-12-18 08:56:25.456  8473  8507 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
-12-18 08:56:25.456  8473  8507 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
-12-18 08:56:30.323  8473  8489 W System  : A resource failed to call release. 
-12-18 08:56:30.921  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:56:30.921  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use cases [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] now ATTACHED
-12-18 08:56:30.922  8473  8506 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] for camera: 1
-12-18 08:56:30.922  8473  8506 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
-12-18 08:56:30.922  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:56:30.922  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:56:30.922  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state INITIALIZED
-12-18 08:56:30.923  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Attempting to force open the camera.
-12-18 08:56:30.929  8473  8506 D CameraStateRegistry: tryOpenCamera(Camera@bb012bd[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         OPENING               
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:30.932  8473  8506 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:56:30.933  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Opening camera.
-12-18 08:56:30.933  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
-12-18 08:56:30.933  8473  8506 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
-12-18 08:56:30.933  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
-12-18 08:56:30.961  8473  8506 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] for camera: 1
-12-18 08:56:31.262  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001 ACTIVE
-12-18 08:56:31.263  8473  8506 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001] for camera: 1
-12-18 08:56:31.267  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use case androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390 ACTIVE
-12-18 08:56:31.268  8473  8506 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] for camera: 1
-12-18 08:56:31.269  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} CameraDevice.onOpened()
-12-18 08:56:31.269  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: OPENING --> OPENED
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         OPEN                  
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:56:31.269  8473  8506 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:56:31.269  8473  8506 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
-12-18 08:56:31.269  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
-12-18 08:56:31.270  8473  8506 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] for camera: 1
-12-18 08:56:31.271  8473  8506 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] for camera: 1
-12-18 08:56:31.272  8473  8506 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@41055b0] getSurface...done
-12-18 08:56:31.272  8473  8506 D CaptureSession: Opening capture session.
-12-18 08:56:31.290  8473  8506 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@6b359bd
-12-18 08:56:31.290  8473  8506 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@f7ca05f}
-12-18 08:56:31.290  8473  8506 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@f7ca05f
-12-18 08:56:31.292  8473  8506 D CaptureSession: Attempting to send capture request onConfigured
-12-18 08:56:31.292  8473  8506 D CaptureSession: Issuing request for session.
-12-18 08:56:31.292  8473  8506 D Camera2CaptureRequestBuilder: createCaptureRequest
-12-18 08:56:31.298  8473  8506 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
-12-18 08:56:31.298  8473  8506 D CaptureSession: CameraCaptureSession.onReady() OPENED
-12-18 08:56:31.643  8473  8473 D StreamStateObserver: Update Preview stream state to STREAMING
-12-18 08:56:32.348  8473  8487 I watermarkcamer: Background concurrent copying GC freed 104829(4956KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4899KB/9798KB, paused 10us total 119.410ms
-12-18 08:56:33.368  8473  8487 I watermarkcamer: Background young concurrent copying GC freed 102988(4909KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 5206KB/9798KB, paused 13us total 245.106ms
-12-18 08:56:35.611  8473  8487 I watermarkcamer: Background young concurrent copying GC freed 96689(4605KB) AllocSpace objects, 0(0B) LOS objects, 48% free, 4682KB/9065KB, paused 35us total 156.026ms
-12-18 08:56:36.598  8473  8487 I watermarkcamer: Background concurrent copying GC freed 96844(4614KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 17MB/34MB, paused 13us total 202.066ms
-12-18 08:57:06.352  8473  8487 I watermarkcamer: Background young concurrent copying GC freed 287898(12MB) AllocSpace objects, 29(11MB) LOS objects, 83% free, 4836KB/28MB, paused 15us total 110.975ms
-12-18 08:57:06.953  8473  8473 I AssistStructure: Flattened final assist data: 10100 bytes, containing 2 windows, 67 views
-12-18 08:57:07.573  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:07.574  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:57:07.574  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:07.575  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:07.575  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:57:07.575  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:07.575  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:57:07.575  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.567  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.568  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:57:14.568  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.568  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.568  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
-12-18 08:57:14.569  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.571  8473  8473 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
-12-18 08:57:14.571  8473  8473 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
-12-18 08:57:14.970  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Use cases [androidx.camera.core.Preview-97b729ec-5f0e-466c-8593-b92d05ec433e222664001, androidx.camera.core.ImageCapture-c6db756f-4102-480e-a494-be64259ca1e2190876390] now DETACHED for camera
-12-18 08:57:14.970  8473  8506 D UseCaseAttachState: All use case: [] for camera: 1
-12-18 08:57:14.970  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:57:15.018  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state OPENED
-12-18 08:57:15.018  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:57:15.018  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:57:15.019  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Closing camera.
-12-18 08:57:15.019  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: OPENED --> CLOSING
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         CLOSING               
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:57:15.019  8473  8506 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
-12-18 08:57:15.019  8473  8506 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
-12-18 08:57:15.019  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
-12-18 08:57:15.019  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Resetting Capture Session
-12-18 08:57:15.019  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Releasing session in state CLOSING
-12-18 08:57:15.020  8473  8506 D CaptureSession: onSessionFinished()
-12-18 08:57:15.250  8473  8506 D HostConnection: HostConnection::get() New Host Connection established 0x7fa423420fd0, tid 8506
-12-18 08:57:15.270  8473  8506 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-18 08:57:15.285  8473  8473 D StreamStateObserver: Update Preview stream state to IDLE
-12-18 08:57:15.287  8473  8506 D UseCaseAttachState: Active and attached use case: [] for camera: 1
-12-18 08:57:15.287  8473  8506 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.SurfaceRequest$2@6b359bd
-12-18 08:57:15.287  8473  8506 D DeferrableSurface: use count-1,  useCount=0 closed=false androidx.camera.core.impl.ImmediateSurface@f7ca05f
-12-18 08:57:15.287  8473  8506 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@f7ca05f}
-12-18 08:57:15.287  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} CameraDevice.onClosed()
-12-18 08:57:15.287  8473  8506 D Camera2CameraImpl: {Camera@bb012bd[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: Recalculating open cameras:
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: Camera                                       State                 
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: Camera@a43ff81[id=0]                         CLOSED                
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: Camera@bb012bd[id=1]                         CLOSED                
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: -------------------------------------------------------------------
-12-18 08:57:15.288  8473  8506 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
-12-18 08:57:15.288  8473  8506 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
-12-18 08:57:15.288  8473  8506 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
-12-18 08:57:20.042  8473  8489 W System  : A resource failed to call release. 
+12-18 09:09:15.021  8571  8799 D CCodecConfig: no c2 equivalents for csd-1
+12-18 09:09:15.021  8571  8799 D CCodecConfig: no c2 equivalents for channel-mask
+12-18 09:09:15.021  8571  8799 D CCodecConfig: no c2 equivalents for flags
+12-18 09:09:15.021  8571  8799 W Codec2Client: query -- param skipped: index = 1107298332.
+12-18 09:09:15.022  8571  8799 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t channel-count = 1
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t max-input-size = 32768
+12-18 09:09:15.022  8571  8799 D CCodec  :   string mime = "audio/vorbis"
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t sample-rate = 48000
+12-18 09:09:15.022  8571  8799 D CCodec  : } and output: AMessage(what = 0x00000000) = {
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t channel-count = 1
+12-18 09:09:15.022  8571  8799 D CCodec  :   string mime = "audio/raw"
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t sample-rate = 48000
+12-18 09:09:15.022  8571  8799 D CCodec  :   int32_t channel-mask = 1
+12-18 09:09:15.022  8571  8799 D CCodec  : }
+12-18 09:09:15.022  8571  8799 W Codec2Client: query -- param skipped: index = 1342179345.
+12-18 09:09:15.022  8571  8799 W Codec2Client: query -- param skipped: index = 2415921170.
+12-18 09:09:15.022  8571  8799 E FMQ     : grantorIdx must be less than 3
+12-18 09:09:15.022  8571  8799 E FMQ     : grantorIdx must be less than 3
+12-18 09:09:15.022  8571  8799 D CCodecBufferChannel: [c2.android.vorbis.decoder#898] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-18 09:09:15.022  8571  8799 I CCodecBufferChannel: [c2.android.vorbis.decoder#898] Created output block pool with allocatorID 16 => poolID 31 - OK
+12-18 09:09:15.022  8571  8799 D CCodecBufferChannel: [c2.android.vorbis.decoder#898] Configured output block pool ids 31 => OK
+12-18 09:09:15.024  8571  8799 E FMQ     : grantorIdx must be less than 3
+12-18 09:09:15.063  8571  8795 E FMQ     : grantorIdx must be less than 3
+12-18 09:09:15.341  8571  8798 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9e1510, tid 8798
+12-18 09:09:15.410  8571  8798 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:09:15.701  8571  8801 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9e2f50, tid 8801
+12-18 09:09:15.731  8571  8801 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:09:15.896  8571  8799 D CCodecBufferChannel: [c2.android.vorbis.decoder#898] MediaCodec discarded an unknown buffer
+12-18 09:09:15.896  8571  8799 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:09:15.896  8571  8799 D CCodecBufferChannel: [c2.android.vorbis.decoder#898] MediaCodec discarded an unknown buffer
+12-18 09:09:15.910  8571  8802 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-18 09:09:15.933  8571  8571 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 20073
+12-18 09:09:17.116  8571  8596 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9ea450, tid 8596
+12-18 09:09:17.140  8571  8596 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:09:19.052  8571  8794 D BufferPoolAccessor2.0: bufferpool2 0x7bcc2aa1f748 : 0(0 size) total buffers - 0(0 size) used buffers - 3/9 (recycle/alloc) - 6/74 (fetch/transfer)
+12-18 09:09:19.052  8571  8794 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-18 09:09:20.064  8571  8794 D BufferPoolAccessor2.0: bufferpool2 0x7bcc2aa21558 : 0(0 size) total buffers - 0(0 size) used buffers - 2/9 (recycle/alloc) - 7/74 (fetch/transfer)
+12-18 09:09:20.064  8571  8794 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-18 09:09:34.591  8571  8571 I AssistStructure: Flattened final assist data: 5668 bytes, containing 1 windows, 42 views
+12-18 09:09:35.003  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:35.010  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-18 09:09:35.023  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:47.400  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:47.403  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-18 09:09:47.404  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:52.632  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:52.634  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 2 lines
+12-18 09:09:52.635  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:52.635  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:52.636  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:09:52.636  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:58.195  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:09:58.205  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 5 lines
+12-18 09:09:58.205  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:10.118  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:10.119  8571  8571 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@87acadb
+12-18 09:10:10.119  8571  8571 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@580d1bf
+12-18 09:10:10.119  8571  8571 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@580d1bf}
+12-18 09:10:10.119  8571  8571 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@87acadb
+12-18 09:10:10.119  8571  8571 D ImageCapture: clearPipeline
+12-18 09:10:10.119  8571  8571 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@1b2d88d
+12-18 09:10:10.120  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:10.120  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:10.122  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Use cases [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] now DETACHED for camera
+12-18 09:10:10.122  8571  8622 D UseCaseAttachState: All use case: [] for camera: 0
+12-18 09:10:10.122  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Resetting Capture Session
+12-18 09:10:10.158  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.158  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.160  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Releasing session in state OPENED
+12-18 09:10:10.160  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-18 09:10:10.161  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-18 09:10:10.162  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Closing camera.
+12-18 09:10:10.162  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Transitioning camera internal state: OPENED --> CLOSING
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: Camera                                       State                 
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSING               
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: Camera@4357cc[id=1]                          UNKNOWN               
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.163  8571  8622 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:10:10.163  8571  8622 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-18 09:10:10.163  8571  8622 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-18 09:10:10.163  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Resetting Capture Session
+12-18 09:10:10.163  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Releasing session in state CLOSING
+12-18 09:10:10.163  8571  8622 D CaptureSession: onSessionFinished()
+12-18 09:10:10.166  8571  8571 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f to no compatible HDR dynamic ranges.
+12-18 09:10:10.166  8571  8571 D DynamicRangeResolver: DynamicRange@3d37263{encoding=UNSPECIFIED, bitDepth=0}
+12-18 09:10:10.166  8571  8571 D DynamicRangeResolver: ->
+12-18 09:10:10.166  8571  8571 D DynamicRangeResolver: DynamicRange@c6fa892{encoding=SDR, bitDepth=8}
+12-18 09:10:10.169  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.171  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.172  8571  8571 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@ae1d640}
+12-18 09:10:10.173  8571  8571 D DeferrableSurface: Surface created[total_surfaces=4, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@e2e166c}
+12-18 09:10:10.173  8571  8571 D DeferrableSurface: New surface in use[total_surfaces=4, used_surfaces=3](androidx.camera.core.SurfaceRequest$2@e2e166c}
+12-18 09:10:10.173  8571  8571 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@e2e166c
+12-18 09:10:10.174  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.176  8571  8571 D ImageCapture: createPipeline(cameraId: 1, streamSpec: StreamSpec{resolution=1920x1440, dynamicRange=DynamicRange@c6fa892{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@2e04eb1})
+12-18 09:10:10.177  8571  8571 D DeferrableSurface: Surface created[total_surfaces=5, used_surfaces=3](androidx.camera.core.impl.ImmediateSurface@f619f96}
+12-18 09:10:10.181  8571  8571 D PreviewView: Surface requested by Preview.
+12-18 09:10:10.182  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817 ACTIVE
+12-18 09:10:10.183  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:10:10.186  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456 ACTIVE
+12-18 09:10:10.186  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:10:10.187  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817 ACTIVE
+12-18 09:10:10.187  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:10:10.188  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:10:10.189  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use cases [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] now ATTACHED
+12-18 09:10:10.190  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.190  8571  8616 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-18 09:10:10.191  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.194  8571  8571 D TextureViewImpl: SurfaceTexture available. Size: 1600x1200
+12-18 09:10:10.194  8571  8571 D TextureViewImpl: Surface set on Preview.
+12-18 09:10:10.195  8571  8571 D StreamStateObserver: Update Preview stream state to IDLE
+12-18 09:10:10.195  8571  8571 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 1600, 1200), getRotationDegrees=270, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.8333333, 0.0, -0.0][0.0, 0.8333333, -0.0][0.0, 0.0, 1.0]}, getMirroring=true}
+12-18 09:10:10.195  8571  8571 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 1600, 1200), getRotationDegrees=270, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[0.8333333, 0.0, -0.0][0.0, 0.8333333, -0.0][0.0, 0.0, 1.0]}, getMirroring=true} 1600x1200 true
+12-18 09:10:10.196  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:10.207  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:10:10.208  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state INITIALIZED
+12-18 09:10:10.208  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Attempting to force open the camera.
+12-18 09:10:10.208  8571  8616 D CameraStateRegistry: tryOpenCamera(Camera@4357cc[id=1]) [Available Cameras: 0, Already Open: false (Previous state: null)] --> FAIL
+12-18 09:10:10.208  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} No cameras available. Waiting for available camera before opening camera.
+12-18 09:10:10.208  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: INITIALIZED --> PENDING_OPEN
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSING               
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          PENDING_OPEN          
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.209  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:10:10.209  8571  8616 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from PENDING_OPEN and null
+12-18 09:10:10.209  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-18 09:10:10.209  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456 ACTIVE
+12-18 09:10:10.210  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.229  8571  8571 D StreamStateObserver: Update Preview stream state to IDLE
+12-18 09:10:10.239  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817 ACTIVE
+12-18 09:10:10.239  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.242  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.296  8571  8798 W watermarkcamer: Long monitor contention with owner CameraX-core_camera_1 (8622) at void android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating()(CameraDeviceImpl.java:1262) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 152ms
+12-18 09:10:10.296  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 0
+12-18 09:10:10.296  8571  8622 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@87acadb
+12-18 09:10:10.296  8571  8622 D DeferrableSurface: Surface no longer in use[total_surfaces=5, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@87acadb}
+12-18 09:10:10.296  8571  8622 D DeferrableSurface: Surface terminated[total_surfaces=4, used_surfaces=2](androidx.camera.core.SurfaceRequest$2@87acadb}
+12-18 09:10:10.297  8571  8571 D TextureViewImpl: Safe to release surface.
+12-18 09:10:10.298  8571  8571 D TextureViewImpl: SurfaceTexture about to manually be destroyed
+12-18 09:10:10.298  8571  8622 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@1b2d88d
+12-18 09:10:10.298  8571  8622 D DeferrableSurface: Surface no longer in use[total_surfaces=4, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@1b2d88d}
+12-18 09:10:10.298  8571  8622 D DeferrableSurface: Surface terminated[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@1b2d88d}
+12-18 09:10:10.298  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} CameraDevice.onClosed()
+12-18 09:10:10.298  8571  8622 D Camera2CameraImpl: {Camera@5d3c1a0[id=0]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: Camera                                       State                 
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: Camera@4357cc[id=1]                          PENDING_OPEN          
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.299  8571  8622 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-18 09:10:10.299  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Attempting to open the camera.
+12-18 09:10:10.299  8571  8622 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: tryOpenCamera(Camera@4357cc[id=1]) [Available Cameras: 1, Already Open: false (Previous state: PENDING_OPEN)] --> SUCCESS
+12-18 09:10:10.299  8571  8622 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          OPENING               
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.299  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:10:10.299  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Opening camera.
+12-18 09:10:10.300  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: PENDING_OPEN --> OPENING
+12-18 09:10:10.300  8571  8616 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-18 09:10:10.300  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.329  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} CameraDevice.onOpened()
+12-18 09:10:10.329  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          OPEN                  
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:10:10.330  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:10:10.331  8571  8616 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-18 09:10:10.331  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-18 09:10:10.332  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817, androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:10:10.335  8571  8616 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@855d682] getSurface...done
+12-18 09:10:10.335  8571  8616 D CaptureSession: Opening capture session.
+12-18 09:10:10.336  8571  8616 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@e2e166c
+12-18 09:10:10.336  8571  8616 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@f619f96}
+12-18 09:10:10.336  8571  8616 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@f619f96
+12-18 09:10:10.337  8571  8616 D CaptureSession: Attempting to send capture request onConfigured
+12-18 09:10:10.337  8571  8616 D CaptureSession: Issuing request for session.
+12-18 09:10:10.338  8571  8616 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-18 09:10:10.341  8571  8616 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-18 09:10:10.342  8571  8616 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-18 09:10:10.628  8571  8571 D StreamStateObserver: Update Preview stream state to STREAMING
+12-18 09:10:10.881  8571  9045 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9e8290, tid 9045
+12-18 09:10:10.993  8571  9045 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:10:18.982  8571  8571 D ImageCapture: takePictureInternal
+12-18 09:10:18.983  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:18.983  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:10:19.017  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Issue capture request
+12-18 09:10:19.017  8571  8616 D CaptureSession: Issuing capture request.
+12-18 09:10:19.019  8571  8616 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-18 09:10:19.332  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:10:19.332  8571  8571 D TakePictureManager: No new request.
+12-18 09:10:19.334  8571  8613 I ARCamera: captured 1920x1440 rotation 270
+12-18 09:10:39.863  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:39.868  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:10:39.868  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:39.869  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:39.869  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:39.873  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:39.873  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:39.874  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:39.874  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.459  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.460  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:10:44.460  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.460  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:44.464  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.464  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.464  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:44.465  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:44.465  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.406  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.407  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:10:49.407  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.408  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:49.408  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.409  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.409  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:49.410  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:49.410  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.947  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.963  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:10:54.963  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.963  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:54.964  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.964  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.970  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:10:54.981  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:10:54.981  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:05.921  8571  8571 D ImageCapture: takePictureInternal
+12-18 09:11:05.921  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:05.921  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:11:05.924  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Issue capture request
+12-18 09:11:05.943  8571  8622 D CaptureSession: Issuing capture request.
+12-18 09:11:05.974  8571  8622 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-18 09:11:06.264  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:11:06.264  8571  8571 D TakePictureManager: No new request.
+12-18 09:11:06.267  8571  8613 I ARCamera: captured 1920x1440 rotation 270
+12-18 09:11:17.382  8571  8590 I watermarkcamer: NativeAlloc concurrent copying GC freed 45350(1586KB) AllocSpace objects, 2(112KB) LOS objects, 49% free, 3439KB/6879KB, paused 33us total 287.745ms
+12-18 09:11:27.204  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:27.205  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:11:27.206  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:27.206  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:27.207  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:27.207  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:27.210  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:27.211  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:27.211  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.094  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.100  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:11:33.100  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.101  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:33.104  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.104  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.104  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:33.106  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:33.106  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.979  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.980  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:11:37.980  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.980  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:37.981  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.981  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.981  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:37.982  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:37.982  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.801  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.802  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:11:41.802  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.822  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:41.824  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.825  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.825  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:41.827  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:41.827  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:56.511  8571  8590 I watermarkcamer: Background concurrent copying GC freed 29378(1133KB) AllocSpace objects, 25(2852KB) LOS objects, 49% free, 3869KB/7739KB, paused 26us total 299.450ms
+12-18 09:11:56.579  8571  8592 W System  : A resource failed to call release. 
+12-18 09:11:58.006  8571  8590 I watermarkcamer: Background concurrent copying GC freed 1409(142KB) AllocSpace objects, 3(6764KB) LOS objects, 50% free, 18MB/37MB, paused 250us total 497.441ms
+12-18 09:11:58.490  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:58.492  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:11:58.492  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:58.493  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:58.501  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:58.501  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:58.502  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:11:58.503  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:11:58.503  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.366  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.370  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:12:13.371  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.371  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:13.376  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.376  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.377  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:13.378  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:13.378  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:19.422  8571  8571 D ImageCapture: takePictureInternal
+12-18 09:12:19.422  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:19.422  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:12:19.425  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Issue capture request
+12-18 09:12:19.425  8571  8616 D CaptureSession: Issuing capture request.
+12-18 09:12:19.441  8571  8616 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-18 09:12:19.706  8571  8571 D TakePictureManager: Issue the next TakePictureRequest.
+12-18 09:12:19.706  8571  8571 D TakePictureManager: No new request.
+12-18 09:12:19.707  8571  8613 I ARCamera: captured 1920x1440 rotation 270
+12-18 09:12:40.560  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.569  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:12:40.569  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.569  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:40.570  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.570  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.570  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:40.571  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.571  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:40.704  8571  9663 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9eab10, tid 9663
+12-18 09:12:40.765  8571  9663 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:12:46.749  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:46.786  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:12:46.786  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:46.786  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:46.787  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:46.787  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:46.826  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:46.834  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:46.835  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.622  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.659  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:12:51.660  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.660  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:51.661  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.661  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.661  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:51.662  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:51.662  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:56.958  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.046  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.047  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.047  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:57.048  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.048  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.048  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:12:57.049  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:12:57.049  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:07.240  8571  8571 I AssistStructure: Flattened final assist data: 7156 bytes, containing 2 windows, 50 views
+12-18 09:13:08.114  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:08.123  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:13:08.124  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:08.124  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:08.125  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:08.125  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:08.125  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:08.128  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:08.128  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.515  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.522  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:13:13.523  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.523  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:13.523  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.524  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.524  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:13.532  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:13.532  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.642  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.643  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:13:19.643  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.645  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:19.646  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.647  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.647  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:19.685  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:19.685  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:47.895  8571  9971 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9f8fd0, tid 9971
+12-18 09:13:47.937  8571  9971 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:13:49.077  8571  8592 W System  : A resource failed to call release. 
+12-18 09:13:54.966  8571  8571 I AssistStructure: Flattened final assist data: 8164 bytes, containing 1 windows, 57 views
+12-18 09:13:55.279  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:55.280  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:13:55.282  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:55.282  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:55.282  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:55.282  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:55.283  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:13:55.283  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:13:55.286  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.660  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.661  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:14:01.661  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.681  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:01.682  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.682  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.682  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:01.687  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:01.687  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.265  8571  8571 I AssistStructure: Flattened final assist data: 10744 bytes, containing 2 windows, 71 views
+12-18 09:14:25.677  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.678  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:14:25.679  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.679  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:25.679  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.679  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.689  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:25.690  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:25.690  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.201  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.202  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:14:41.202  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.203  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:41.310  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.314  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.314  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:41.316  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.318  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.744  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.745  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:14:41.745  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.746  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:41.746  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.746  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.746  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:41.747  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:41.747  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.634  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.635  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:14:43.635  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.647  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:43.666  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.818  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.822  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:14:43.822  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:43.822  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:14:44.028  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use cases [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] now DETACHED for camera
+12-18 09:14:44.028  8571  8616 D UseCaseAttachState: All use case: [] for camera: 1
+12-18 09:14:44.028  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:14:44.029  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state OPENED
+12-18 09:14:44.029  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:14:44.030  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:14:44.030  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Closing camera.
+12-18 09:14:44.031  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          CLOSING               
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:44.039  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:14:44.039  8571  8616 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-18 09:14:44.039  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-18 09:14:44.039  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:14:44.039  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state CLOSING
+12-18 09:14:44.040  8571  8616 D CaptureSession: onSessionFinished()
+12-18 09:14:44.079  8571  8571 D StreamStateObserver: Update Preview stream state to IDLE
+12-18 09:14:44.179  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:14:44.179  8571  8616 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.SurfaceRequest$2@e2e166c
+12-18 09:14:44.179  8571  8616 D DeferrableSurface: use count-1,  useCount=0 closed=false androidx.camera.core.impl.ImmediateSurface@f619f96
+12-18 09:14:44.179  8571  8616 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@f619f96}
+12-18 09:14:44.179  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} CameraDevice.onClosed()
+12-18 09:14:44.180  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          CLOSED                
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:44.180  8571  8616 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-18 09:14:44.180  8571  8616 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-18 09:14:44.180  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-18 09:14:44.180  8571  8618 W watermarkcamer: Long monitor contention with owner CameraX-core_camera_0 (8616) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onResultReceived(android.hardware.camera2.impl.CameraMetadataNative, android.hardware.camera2.impl.CaptureResultExtras, android.hardware.camera2.impl.PhysicalCaptureResultInfo[]) for 138ms
+12-18 09:14:48.456  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:14:48.457  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use cases [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] now ATTACHED
+12-18 09:14:48.458  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] for camera: 1
+12-18 09:14:48.458  8571  8616 D Camera2CameraImpl: mMeteringRepeating is ATTACHED, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-18 09:14:48.458  8571  8616 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:14:48.552  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:14:48.594  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state INITIALIZED
+12-18 09:14:48.610  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Attempting to force open the camera.
+12-18 09:14:48.611  8571  8616 D CameraStateRegistry: tryOpenCamera(Camera@4357cc[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          OPENING               
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:48.627  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:14:48.627  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Opening camera.
+12-18 09:14:48.627  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-18 09:14:48.628  8571  8616 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-18 09:14:48.628  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-18 09:14:48.628  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] for camera: 1
+12-18 09:14:48.688  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456 ACTIVE
+12-18 09:14:48.689  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456] for camera: 1
+12-18 09:14:48.697  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use case androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817 ACTIVE
+12-18 09:14:48.698  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] for camera: 1
+12-18 09:14:48.699  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} CameraDevice.onOpened()
+12-18 09:14:48.709  8571  8616 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: Camera                                       State                 
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: Camera@4357cc[id=1]                          OPEN                  
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:14:48.710  8571  8616 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:14:48.710  8571  8616 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-18 09:14:48.710  8571  8616 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-18 09:14:48.711  8571  8616 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] for camera: 1
+12-18 09:14:48.737  8571  8616 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] for camera: 1
+12-18 09:14:48.739  8571  8616 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@fad267a] getSurface...done
+12-18 09:14:48.739  8571  8616 D CaptureSession: Opening capture session.
+12-18 09:14:48.759  8571  8616 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@e2e166c
+12-18 09:14:48.759  8571  8616 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@f619f96}
+12-18 09:14:48.759  8571  8616 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@f619f96
+12-18 09:14:48.831  8571  8616 D CaptureSession: Attempting to send capture request onConfigured
+12-18 09:14:48.831  8571  8616 D CaptureSession: Issuing request for session.
+12-18 09:14:48.832  8571  8616 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-18 09:14:48.833  8571  8616 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-18 09:14:48.834  8571  8616 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-18 09:14:49.108  8571  8590 I watermarkcamer: Background concurrent copying GC freed 107943(4011KB) AllocSpace objects, 2(1288KB) LOS objects, 49% free, 4820KB/9641KB, paused 6.144ms total 219.402ms
+12-18 09:14:49.155  8571  8571 D StreamStateObserver: Update Preview stream state to STREAMING
+12-18 09:14:49.157  8571  8592 W System  : A resource failed to call release. 
+12-18 09:14:51.562  8571  8590 I watermarkcamer: Background young concurrent copying GC freed 99493(4698KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 4811KB/9641KB, paused 22us total 118.082ms
+12-18 09:14:53.139  8571  8590 I watermarkcamer: Background concurrent copying GC freed 118044(5492KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4696KB/9392KB, paused 22us total 297.047ms
+12-18 09:14:54.737  8571  8590 I watermarkcamer: Background young concurrent copying GC freed 94258(4475KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 4670KB/9392KB, paused 50us total 272.186ms
+12-18 09:14:56.781  8571  8590 I watermarkcamer: Background concurrent copying GC freed 122242(5762KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4909KB/9819KB, paused 39us total 325.527ms
+12-18 09:15:01.386  8571  8590 I watermarkcamer: Background concurrent copying GC freed 78893(3734KB) AllocSpace objects, 7(1092KB) LOS objects, 49% free, 15MB/31MB, paused 23us total 206.247ms
+12-18 09:15:08.661  8571  8590 I watermarkcamer: Background young concurrent copying GC freed 336932(15MB) AllocSpace objects, 31(10MB) LOS objects, 82% free, 5392KB/29MB, paused 27us total 290.768ms
+12-18 09:15:15.763  8571 10512 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9f5b50, tid 10512
+12-18 09:15:15.831  8571 10512 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:15:17.040  8571  8590 I watermarkcamer: Background concurrent copying GC freed 291674(13MB) AllocSpace objects, 32(11MB) LOS objects, 49% free, 4510KB/9020KB, paused 33us total 258.280ms
+12-18 09:15:22.442  8571 10551 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9f1650, tid 10551
+12-18 09:15:22.473  8571 10551 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:15:28.989  8571  8571 I AssistStructure: Flattened final assist data: 10100 bytes, containing 2 windows, 67 views
+12-18 09:15:29.694  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:29.701  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:15:29.701  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:29.702  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:15:29.702  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:29.702  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:29.703  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:15:29.703  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:29.703  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.467  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.468  8571  8571 I chatty  : uid=10167(com.ar.watermarkcamera) identical 1 line
+12-18 09:15:37.468  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.469  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:15:37.472  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.473  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.473  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-18 09:15:37.474  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:37.474  8571  8571 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=270, isOppositeFacing=false, result=270
+12-18 09:15:38.165  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Use cases [androidx.camera.core.Preview-59cba266-90d0-4dba-b319-5f7b545b1c0f146128456, androidx.camera.core.ImageCapture-f00b693b-ceef-4e99-a82b-a531d4728fe8151790817] now DETACHED for camera
+12-18 09:15:38.166  8571  8622 D UseCaseAttachState: All use case: [] for camera: 1
+12-18 09:15:38.166  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:15:38.166  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state OPENED
+12-18 09:15:38.166  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:15:38.167  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:15:38.174  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Closing camera.
+12-18 09:15:38.174  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: Camera                                       State                 
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: Camera@4357cc[id=1]                          CLOSING               
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:15:38.174  8571  8622 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-18 09:15:38.174  8571  8622 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-18 09:15:38.175  8571  8622 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-18 09:15:38.175  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Resetting Capture Session
+12-18 09:15:38.175  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Releasing session in state CLOSING
+12-18 09:15:38.175  8571  8622 D CaptureSession: onSessionFinished()
+12-18 09:15:38.372  8571  8571 D StreamStateObserver: Update Preview stream state to IDLE
+12-18 09:15:38.443  8571  8622 D HostConnection: HostConnection::get() New Host Connection established 0x7bcbda9ebb90, tid 8622
+12-18 09:15:38.450  8571  8622 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 09:15:38.463  8571  8622 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-18 09:15:38.464  8571  8622 D DeferrableSurface: use count-1,  useCount=1 closed=false androidx.camera.core.SurfaceRequest$2@e2e166c
+12-18 09:15:38.464  8571  8622 D DeferrableSurface: use count-1,  useCount=0 closed=false androidx.camera.core.impl.ImmediateSurface@f619f96
+12-18 09:15:38.464  8571  8622 D DeferrableSurface: Surface no longer in use[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@f619f96}
+12-18 09:15:38.464  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} CameraDevice.onClosed()
+12-18 09:15:38.464  8571  8622 D Camera2CameraImpl: {Camera@4357cc[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: Recalculating open cameras:
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: Camera                                       State                 
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: Camera@5d3c1a0[id=0]                         CLOSED                
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: Camera@4357cc[id=1]                          CLOSED                
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: -------------------------------------------------------------------
+12-18 09:15:38.465  8571  8622 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-18 09:15:38.466  8571  8622 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-18 09:15:38.466  8571  8622 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-18 09:15:43.025  8571  8592 W System  : A resource failed to call release. 
