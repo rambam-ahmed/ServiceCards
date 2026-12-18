@@ -15,6 +15,8 @@ final class Watermark {
     int size = 25;   // 0..100
     int alpha = 35;  // 0..100
     int color = 0xFFFFFFFF;
+    /** Whether the date is printed on the photo. */
+    boolean date = true;
 
     /** Side of the saved square, as a share of the picture's short side. */
     static final float SQUARE = 0.9f;
@@ -29,7 +31,8 @@ final class Watermark {
     }
 
     /** Prints the date once, small and black, at the bottom right; a hairline light edge keeps it readable on dark photos. */
-    static void drawDate(Canvas c, float w, float h, String date) {
+    void drawDate(Canvas c, float w, float h, String day) {
+        if (!date) return;
         float ts = Math.min(w, h) * 0.026f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTextSize(ts);
@@ -40,17 +43,17 @@ final class Watermark {
         p.setStrokeJoin(Paint.Join.ROUND);
         p.setStrokeWidth(ts * 0.14f);
         p.setColor(0xB3FFFFFF);
-        c.drawText(date, x, y, p);
+        c.drawText(day, x, y, p);
         p.setStyle(Paint.Style.FILL);
         p.setColor(0xFF000000);
-        c.drawText(date, x, y, p);
+        c.drawText(day, x, y, p);
     }
 
     private static final float ANGLE = -30f;
 
     Watermark copy() {
         Watermark m = new Watermark();
-        m.text = text; m.size = size; m.alpha = alpha; m.color = color;
+        m.text = text; m.size = size; m.alpha = alpha; m.color = color; m.date = date;
         return m;
     }
 

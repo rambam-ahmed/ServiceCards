@@ -24,7 +24,7 @@ public class WatermarkView extends View {
         c.save();
         c.translate(l, t);
         mark.draw(c, side, side);
-        Watermark.drawDate(c, side, side, Watermark.dateText(System.currentTimeMillis()));
+        mark.drawDate(c, side, side, Watermark.dateText(System.currentTimeMillis()));
         c.restore();
         float line = 2 * getResources().getDisplayMetrics().density;
         paint.setStyle(Paint.Style.STROKE);

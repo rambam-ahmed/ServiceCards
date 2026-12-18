@@ -101,7 +101,7 @@ public class CropView extends View {
         place(matrix, photo, 0, getCrop(), s);
         c.drawBitmap(photo, matrix, paint);
         mark.draw(c, s, s);
-        Watermark.drawDate(c, s, s, date);
+        mark.drawDate(c, s, s, date);
     }
 
     /** Maps a photo that still needs turning by "degrees" so the chosen square fills out x out. */

@@ -29,6 +29,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -174,6 +175,14 @@ public class MainActivity extends ComponentActivity {
         markView.mark.size = prefs.getInt("size", 25);
         markView.mark.alpha = prefs.getInt("alpha", 35);
         markView.mark.color = prefs.getInt("color", 0xFFFFFFFF);
+        markView.mark.date = prefs.getBoolean("date", true);
+        CheckBox showDate = findViewById(R.id.showDate);
+        showDate.setChecked(markView.mark.date);
+        showDate.setOnCheckedChangeListener((v, on) -> {
+            markView.mark.date = on;
+            markView.invalidate();
+            prefs.edit().putBoolean("date", on).apply();
+        });
         showWord(markView.mark.text);
         buildColors();
 
@@ -895,7 +904,7 @@ public class MainActivity extends ComponentActivity {
         c.drawBitmap(b, m, new Paint(Paint.FILTER_BITMAP_FLAG));
         b.recycle();
         s.mark.draw(c, side, side);
-        Watermark.drawDate(c, side, side, Watermark.dateText(s.taken));
+        s.mark.drawDate(c, side, side, Watermark.dateText(s.taken));
         return square;
     }
 

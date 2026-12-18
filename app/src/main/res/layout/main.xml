@@ -237,6 +237,8 @@
                         <SeekBar android:id="@+id/alpha" android:layout_width="match_parent" android:layout_height="40dp" android:max="100" />
                     </LinearLayout>
                 </LinearLayout>
+                <CheckBox android:id="@+id/showDate" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp"
+                    android:buttonTint="@color/amber" android:checked="true" android:text="إظهار التاريخ على الصورة" android:textColor="#FFFFFF" android:textSize="16sp" />
                 <Button android:id="@+id/start" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp"
                     android:background="@drawable/bg_button" android:text="ابدأ التصوير" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
                 <Button android:id="@+id/series" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="10dp"
