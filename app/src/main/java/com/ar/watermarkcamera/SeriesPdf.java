@@ -135,12 +135,14 @@ final class SeriesPdf {
                 c.translate(left(0), y + (h - serial.getHeight()) / 2f);
                 serial.draw(c);
                 c.restore();
-                Bitmap b = BitmapFactory.decodeByteArray(r.jpeg, 0, r.jpeg.length);
-                if (b == null) throw new java.io.IOException("decode failed");
-                // Not recycled here: the page is only written out at the end.
-                Bitmap small = Bitmap.createScaledBitmap(b, side, side, true);
-                float x = left(2) + PAD, top = y + (h - PHOTO) / 2f;
-                c.drawBitmap(small, null, new RectF(x, top, x + PHOTO, top + PHOTO), picture);
+                if (r.hasPhoto()) {
+                    Bitmap b = BitmapFactory.decodeByteArray(r.jpeg, 0, r.jpeg.length);
+                    if (b == null) throw new java.io.IOException("decode failed");
+                    // Not recycled here: the page is only written out at the end.
+                    Bitmap small = Bitmap.createScaledBitmap(b, side, side, true);
+                    float x = left(2) + PAD, top = y + (h - PHOTO) / 2f;
+                    c.drawBitmap(small, null, new RectF(x, top, x + PHOTO, top + PHOTO), picture);
+                }
             }
             part(text, textLine, textEnd, left(1) + PAD, y + (h - textH) / 2f);
             part(link, linkLine, linkEnd, left(3) + PAD, y + (h - linkH) / 2f);

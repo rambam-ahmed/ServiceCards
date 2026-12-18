@@ -103,7 +103,7 @@ final class Archive {
         load();
     }
 
-    private static String kind(Vault.Item i) { return (i.format.equals("pdf") ? "ملف PDF" : "ملف Word") + "، عدد الصور: " + i.count; }
+    private static String kind(Vault.Item i) { return (i.format.equals("pdf") ? "ملف PDF" : "ملف Word") + "، عدد البيانات: " + i.count; }
 
     /** Searches everything, or only the PDF and Word files. */
     private void scope(boolean files) {

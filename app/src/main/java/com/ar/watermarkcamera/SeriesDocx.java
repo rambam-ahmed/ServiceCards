@@ -9,11 +9,12 @@ import java.util.zip.ZipOutputStream;
 
 /** Writes a series as a Word file: one right-to-left table, with a heading row repeated on every page. */
 final class SeriesDocx {
-    /** One line of the table. The photo is a square JPEG, already sized for the page. */
+    /** One line of the table. The photo is a square JPEG, already sized for the page, or empty when there is none. */
     static final class Row {
         final String text, link;
         final byte[] jpeg;
         Row(String text, String link, byte[] jpeg) { this.text = text; this.link = link; this.jpeg = jpeg; }
+        boolean hasPhoto() { return jpeg.length > 0; }
     }
 
     static final String[] HEADS = {"م", "البيان", "الصورة", "الصلة"};
@@ -40,7 +41,7 @@ final class SeriesDocx {
                     + rel("rId1", "officeDocument", "word/document.xml") + "</Relationships>");
             StringBuilder rels = new StringBuilder(HEAD + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                     + rel("rIdS", "styles", "styles.xml") + rel("rIdF", "footer", "footer1.xml"));
-            for (int i = 1; i <= rows.size(); i++) rels.append(rel("rIdP" + i, "image", "media/photo" + i + ".jpg"));
+            for (int i = 1; i <= rows.size(); i++) if (rows.get(i - 1).hasPhoto()) rels.append(rel("rIdP" + i, "image", "media/photo" + i + ".jpg"));
             put(z, "word/_rels/document.xml.rels", rels.append("</Relationships>").toString());
             put(z, "word/styles.xml", HEAD + "<w:styles " + NS + "><w:docDefaults><w:rPrDefault><w:rPr>"
                     + "<w:rFonts w:ascii=\"Arial\" w:hAnsi=\"Arial\" w:eastAsia=\"Arial\" w:cs=\"Arial\"/><w:sz w:val=\"24\"/><w:szCs w:val=\"24\"/>"
@@ -51,6 +52,7 @@ final class SeriesDocx {
                     + "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:ftr>");
             put(z, "word/document.xml", document(title, date, rows));
             for (int i = 0; i < rows.size(); i++) {
+                if (!rows.get(i).hasPhoto()) continue;
                 z.putNextEntry(new ZipEntry("word/media/photo" + (i + 1) + ".jpg"));
                 z.write(rows.get(i).jpeg);
                 z.closeEntry();
@@ -77,7 +79,7 @@ final class SeriesDocx {
             b.append("<w:tr><w:trPr><w:trHeight w:val=\"").append(ROW * 20).append("\" w:hRule=\"atLeast\"/></w:trPr>");
             cell(b, 0, null, para("" + (i + 1), "center", true, 26));
             cell(b, 1, null, para(r.text, "center", true, size(r.text, WIDTHS[1])));
-            cell(b, 2, null, photo(i + 1));
+            cell(b, 2, null, r.hasPhoto() ? photo(i + 1) : "<w:p/>");
             cell(b, 3, null, para(r.link, "center", true, size(r.link, WIDTHS[3])));
             b.append("</w:tr>");
         }

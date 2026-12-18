@@ -505,6 +505,9 @@ public class MainActivity extends ComponentActivity {
         review.setVisibility(View.VISIBLE);
     }
 
+    /** True from pressing the shutter until the photo is ready to adjust. */
+    boolean capturing() { return busy || shot != null; }
+
     boolean seriesOpen() { return series.active(); }
 
     /** Opens a saved record again, to be corrected and shared once more. */
