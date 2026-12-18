@@ -29,22 +29,28 @@ printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string n
 adb shell mkdir -p /data/data/$P/shared_prefs; adb push mark.xml /data/data/$P/shared_prefs/mark.xml
 adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/$P"
 adb shell am start -W -n $P/.MainActivity; sleep 10
-tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Second%s0%s1%s2%s3%sab%s4%s5" "Son%s7%s8%s9"; shot 40-digits
+tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Second%sab%s4%s5" "Son%s7%s8%s9"; tap seriesDigits; adb shell input text "0%s1%s2%s3%s4%s5"; sleep 1; adb shell input keyevent 4; sleep 1; shot 40-digits
 tap seriesNext; sleep 3; tap shutter; sleep 8; tap done; sleep 6; shot 41-empty-entry
 tap seriesFinish; sleep 2; tap button2; sleep 8; shot 42-word; adb shell input keyevent 4; sleep 2
 tap series; sleep 3
-for n in 1 2 3 4 5; do tap shutter; sleep 8; tap done; sleep 6; words "Second%sperson%s1%s2%s3%s4%s5%s6%s7%s8%s9" "Son%s$n"; [ $n = 5 ] || tap seriesNext; sleep 3; done
+for n in 1 2 3 4 5; do tap shutter; sleep 8; tap done; sleep 6; words "Second%sperson" "Son%s$n"; tap seriesDigits; adb shell input text "1%s2%s3%s4%s5%s6%s7%s8%s9"; sleep 1; adb shell input keyevent 4; sleep 1; [ $n = 5 ] || tap seriesNext; sleep 3; done
 tap seriesFinish; sleep 2; tap button1; sleep 8; adb shell input keyevent 4; sleep 2
 mkdir -p shots/made; rm -rf shots/made/*; adb pull /data/data/$P/cache/share shots/made
 tap word; adb shell input keyevent 123; for n in $(seq 30); do adb shell input keyevent 67; done; tap start; sleep 2; shot 43-no-word
 tap shutter; sleep 8; tap done; sleep 6; tap save; sleep 4; shot 44-saved-empty; tap again; sleep 2
+tap shutter; sleep 8; tap done; sleep 6; tap caption; adb shell input text "Normal"; adb shell input keyevent 4; sleep 1; tap number; adb shell input text "9%s8%s7%s6"; sleep 1; adb shell input keyevent 4; sleep 1; shot 47-normal
+tap share; sleep 4; shot 48-normal-share; adb shell input keyevent 4; sleep 2; tap save; sleep 4; tap again; sleep 2
 tap search; sleep 3; shot 45-list; tap query; adb shell input text "1%s2%s3%s4%s5"; sleep 2; adb shell input keyevent 4; sleep 1; shot 46-digit-search; tap row; sleep 2
 # ---- backup, delete, restore ----
 tap closeDetail; sleep 1; tap backup; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; adb shell input keyevent 61; adb shell input text "testpass1"; sleep 1; shot 32-backup
 tap button1; sleep 5; shot 33-backup-save; tapn 'text="(SAVE|Save)"' 0; sleep 10; shot 34-backup-done
 tap row; sleep 2; tap detailDelete; sleep 2; tap button1; sleep 3; shot 35-file-deleted
 tap restore; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; sleep 1; tap button1; sleep 5; shot 36-restore-pick
-adb shell input tap 296 930; sleep 10; shot 37-restored; tap row; sleep 3; shot 38-restored-record
+pick(){ adb shell dumpsys window | grep mCurrentFocus | grep -q documentsui; }
+adb shell input touchscreen swipe 296 930 296 930 80; sleep 3
+pick && { echo "emu touch"; adb emu event mouse 296 930 0 1; sleep 0.1; adb emu event mouse 296 930 0 0; sleep 3; }
+pick && { echo "keys"; for n in 1 2 3 4 5 6 7 8 9 10 11 12; do pick && { adb shell input keyevent 61; adb shell input keyevent 66; sleep 1; }; done; }
+sleep 2; shot 37a-toast; sleep 8; shot 37-restored; tap row; sleep 3; shot 38-restored-record
 adb logcat -d | grep -E 'ARCamera|AndroidRuntime' | tail -50 > shots/restore-log.txt
 exit 0
 fi
@@ -99,7 +105,11 @@ tap closeDetail; sleep 1; tap backup; sleep 2; tapn 'class="android.widget.EditT
 tap button1; sleep 5; shot 33-backup-save; tapn 'text="(SAVE|Save)"' 0; sleep 10; shot 34-backup-done
 tap row; sleep 2; tap detailDelete; sleep 2; tap button1; sleep 3; shot 35-file-deleted
 tap restore; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; sleep 1; tap button1; sleep 5; shot 36-restore-pick
-adb shell input tap 296 930; sleep 10; shot 37-restored; tap row; sleep 3; shot 38-restored-record
+pick(){ adb shell dumpsys window | grep mCurrentFocus | grep -q documentsui; }
+adb shell input touchscreen swipe 296 930 296 930 80; sleep 3
+pick && { echo "emu touch"; adb emu event mouse 296 930 0 1; sleep 0.1; adb emu event mouse 296 930 0 0; sleep 3; }
+pick && { echo "keys"; for n in 1 2 3 4 5 6 7 8 9 10 11 12; do pick && { adb shell input keyevent 61; adb shell input keyevent 66; sleep 1; }; done; }
+sleep 2; shot 37a-toast; sleep 8; shot 37-restored; tap row; sleep 3; shot 38-restored-record
 { echo "gallery:"; adb shell content query --uri content://media/external/images/media --projection _data
   echo "vault:"; adb shell ls -la /data/data/$P/files/vault /data/data/$P/databases
   echo "plain text or jpeg found in storage (want none):"
