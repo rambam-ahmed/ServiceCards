@@ -22,6 +22,18 @@ print((a[0]+a[2])//2,(a[1]+a[3])//2)
 PY
 ); echo "tapn $1 $2 $xy"; adb shell input tap $xy; }
 words(){ tap seriesText; sleep 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 4; sleep 1; tap seriesLink; sleep 1; adb shell input text "$2"; sleep 1; adb shell input keyevent 4; sleep 1; }
+if [ "$ONLY" = quick ]; then
+rm -rf shots/quick; mkdir -p shots/quick
+adb shell am start -W -n $P/.MainActivity; sleep 8
+tap series; sleep 3
+for n in 1 2 3; do tap seriesNoPhoto; sleep 2; words "Person%s$n" "Relation%s$n"; tap seriesDigits; adb shell input text "0%s1%s2%s$n"; sleep 1; adb shell input keyevent 4; sleep 1; [ $n = 3 ] || tap seriesNext; sleep 2; done
+tap seriesFinish; sleep 2; tap button1; sleep 6; adb pull /data/data/$P/cache/share shots/quick/pdf; adb shell input keyevent 4; sleep 2
+tap start; sleep 2; tap search; sleep 3; tap row; sleep 3; tap detailEdit; sleep 4
+tap seriesFinish; sleep 2; tap button2; sleep 6; adb pull /data/data/$P/cache/share shots/quick/word; adb shell input keyevent 4; sleep 2
+tap start; sleep 2; tap search; sleep 3; tap row; sleep 3; tap detailEdit; sleep 4; tap seriesRedo; sleep 3; tap shutter; sleep 8; tap done; sleep 6
+tap seriesFinish; sleep 2; tap button1; sleep 8; adb pull /data/data/$P/cache/share shots/quick/photo
+exit 0
+fi
 if [ "$ONLY" = restore ]; then
 adb shell am start -W -n $P/.MainActivity; sleep 8; adb shell am force-stop $P
 U=$(adb shell stat -c %u /data/data/$P | tr -d '\r')

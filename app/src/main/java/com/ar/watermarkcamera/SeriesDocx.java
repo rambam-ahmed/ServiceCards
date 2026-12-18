@@ -19,10 +19,17 @@ final class SeriesDocx {
 
     static final String[] HEADS = {"م", "البيان", "الصورة", "الصلة"};
     /** Column widths in twentieths of a point; together they fill an A4 page with half-inch margins. */
-    private static final int[] WIDTHS = {620, 3846, 3300, 2700};
+    private static final int[] WIDTHS = {620, 3846, 3300, 2700}, NO_PHOTOS = {620, 5646, 0, 4200};
     private static final int PHOTO = 1_930_400; // EMU, 152 points
     /** Row height in points. Four rows and the headings fill a page, and a fifth does not fit. */
     static final int ROW = 168;
+    /** Least row height in a file without any photo. Such a file has no photo column and fits more rows on a page. */
+    static final int LOW_ROW = 44;
+
+    static boolean anyPhoto(List<Row> rows) {
+        for (Row r : rows) if (r.hasPhoto()) return true;
+        return false;
+    }
 
     private static final String NS = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
             + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
@@ -62,6 +69,8 @@ final class SeriesDocx {
     }
 
     private static String document(String title, String date, List<Row> rows) {
+        boolean photos = anyPhoto(rows);
+        int[] widths = photos ? WIDTHS : NO_PHOTOS;
         StringBuilder b = new StringBuilder(HEAD).append("<w:document ").append(NS)
                 .append(" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:body>")
                 .append(para(title, "center", true, 34)).append(para(date, "center", false, 22))
@@ -70,17 +79,17 @@ final class SeriesDocx {
             b.append("<w:").append(side).append(" w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"7A8793\"/>");
         b.append("</w:tblBorders><w:tblLayout w:type=\"fixed\"/><w:tblCellMar><w:top w:w=\"80\" w:type=\"dxa\"/><w:left w:w=\"100\" w:type=\"dxa\"/>")
                 .append("<w:bottom w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"100\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>");
-        for (int w : WIDTHS) b.append("<w:gridCol w:w=\"").append(w).append("\"/>");
+        for (int w : widths) if (w > 0) b.append("<w:gridCol w:w=\"").append(w).append("\"/>");
         b.append("</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>");
-        for (int i = 0; i < HEADS.length; i++) cell(b, i, "E3E9EE", para(HEADS[i], "center", true, 24));
+        for (int i = 0; i < HEADS.length; i++) if (widths[i] > 0) cell(b, widths[i], "E3E9EE", para(HEADS[i], "center", true, 24));
         b.append("</w:tr>");
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
-            b.append("<w:tr><w:trPr><w:trHeight w:val=\"").append(ROW * 20).append("\" w:hRule=\"atLeast\"/></w:trPr>");
-            cell(b, 0, null, para("" + (i + 1), "center", true, 26));
-            cell(b, 1, null, para(r.text, "center", true, size(r.text, WIDTHS[1])));
-            cell(b, 2, null, r.hasPhoto() ? photo(i + 1) : "<w:p/>");
-            cell(b, 3, null, para(r.link, "center", true, size(r.link, WIDTHS[3])));
+            b.append("<w:tr><w:trPr>").append(photos ? "" : "<w:cantSplit/>").append("<w:trHeight w:val=\"").append((photos ? ROW : LOW_ROW) * 20).append("\" w:hRule=\"atLeast\"/></w:trPr>");
+            cell(b, widths[0], null, para("" + (i + 1), "center", true, 26));
+            cell(b, widths[1], null, para(r.text, "center", true, size(r.text, widths[1])));
+            if (photos) cell(b, widths[2], null, r.hasPhoto() ? photo(i + 1) : "<w:p/>");
+            cell(b, widths[3], null, para(r.link, "center", true, size(r.link, widths[3])));
             b.append("</w:tr>");
         }
         return b.append("</w:tbl><w:p/><w:sectPr><w:footerReference w:type=\"default\" r:id=\"rIdF\"/><w:pgSz w:w=\"11906\" w:h=\"16838\"/>")
@@ -99,8 +108,8 @@ final class SeriesDocx {
         return 18;
     }
 
-    private static void cell(StringBuilder b, int column, String shade, String body) {
-        b.append("<w:tc><w:tcPr><w:tcW w:w=\"").append(WIDTHS[column]).append("\" w:type=\"dxa\"/>");
+    private static void cell(StringBuilder b, int width, String shade, String body) {
+        b.append("<w:tc><w:tcPr><w:tcW w:w=\"").append(width).append("\" w:type=\"dxa\"/>");
         if (shade != null) b.append("<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"").append(shade).append("\"/>");
         b.append("<w:vAlign w:val=\"center\"/></w:tcPr>").append(body).append("</w:tc>");
     }

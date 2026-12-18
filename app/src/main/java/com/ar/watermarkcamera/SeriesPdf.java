@@ -20,7 +20,10 @@ import java.util.List;
 final class SeriesPdf {
     private static final int W = 595, H = 842, M = 28, PAD = 6, PHOTO = 152, ROW = SeriesDocx.ROW, BOTTOM = H - 40;
     /** Serial, text, photo, relation; they add up to the page width without its margins. */
-    private static final int[] WIDTHS = {30, 203, PHOTO + 2 * PAD, 142};
+    private static final int[] WIDTHS = {30, 203, PHOTO + 2 * PAD, 142}, NO_PHOTOS = {30, 299, 0, 210};
+
+    private final int[] widths;
+    private final int least;
 
     private final PdfDocument doc = new PdfDocument();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(), picture = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -29,7 +32,9 @@ final class SeriesPdf {
     private int pages;
     private float y;
 
-    private SeriesPdf() {
+    private SeriesPdf(boolean photos) {
+        widths = photos ? WIDTHS : NO_PHOTOS;
+        least = photos ? ROW : SeriesDocx.LOW_ROW;
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(0.8f);
         line.setColor(0xFF7A8793);
@@ -37,7 +42,7 @@ final class SeriesPdf {
     }
 
     static byte[] build(String title, String date, List<SeriesDocx.Row> rows) throws Exception {
-        SeriesPdf p = new SeriesPdf();
+        SeriesPdf p = new SeriesPdf(SeriesDocx.anyPhoto(rows));
         byte[] plain;
         try {
             plain = p.draw(title, date, rows);
@@ -106,8 +111,9 @@ final class SeriesPdf {
 
     private void heads() {
         c.drawRect(M, y, W - M, y + 24, shade);
-        for (int i = 0; i < WIDTHS.length; i++) {
-            StaticLayout l = text(SeriesDocx.HEADS[i], WIDTHS[i], 12, true, Layout.Alignment.ALIGN_CENTER);
+        for (int i = 0; i < widths.length; i++) {
+            if (widths[i] == 0) continue;
+            StaticLayout l = text(SeriesDocx.HEADS[i], widths[i], 12, true, Layout.Alignment.ALIGN_CENTER);
             c.save();
             c.translate(left(i), y + (24 - l.getHeight()) / 2f);
             l.draw(c);
@@ -118,10 +124,11 @@ final class SeriesPdf {
 
     /** Text taller than the space left carries on in the same row on the next page. */
     private void row(int n, SeriesDocx.Row r, int side) throws Exception {
-        StaticLayout text = fitted(r.text, WIDTHS[1] - 2 * PAD);
-        StaticLayout link = fitted(r.link, WIDTHS[3] - 2 * PAD);
-        StaticLayout serial = text("" + n, WIDTHS[0], 13, true, Layout.Alignment.ALIGN_CENTER);
-        if (y + ROW > BOTTOM) nextPage();
+        StaticLayout text = fitted(r.text, widths[1] - 2 * PAD);
+        StaticLayout link = fitted(r.link, widths[3] - 2 * PAD);
+        StaticLayout serial = text("" + n, widths[0], 13, true, Layout.Alignment.ALIGN_CENTER);
+        int tall = Math.max(least, Math.max(text.getHeight(), link.getHeight()) + 2 * PAD);
+        if (y + Math.min(tall, ROW) > BOTTOM) nextPage();
         int textLine = 0, linkLine = 0;
         boolean first = true;
         while (first || textLine < text.getLineCount() || linkLine < link.getLineCount()) {
@@ -129,7 +136,7 @@ final class SeriesPdf {
             float room = BOTTOM - y - 2 * PAD;
             int textEnd = fit(text, textLine, room), linkEnd = fit(link, linkLine, room);
             float textH = height(text, textLine, textEnd), linkH = height(link, linkLine, linkEnd);
-            float h = Math.max(Math.max(textH, linkH) + 2 * PAD, first ? ROW : 0);
+            float h = Math.max(Math.max(textH, linkH) + 2 * PAD, first ? least : 0);
             if (first) {
                 c.save();
                 c.translate(left(0), y + (h - serial.getHeight()) / 2f);
@@ -182,14 +189,14 @@ final class SeriesPdf {
 
     private void box(float h) {
         c.drawRect(M, y, W - M, y + h, line);
-        for (int i = 0; i < WIDTHS.length - 1; i++) c.drawLine(left(i), y, left(i), y + h, line);
+        for (int i = 0; i < widths.length - 1; i++) if (widths[i] > 0) c.drawLine(left(i), y, left(i), y + h, line);
         y += h;
     }
 
     /** Left edge of a column, counted from the right-hand side of the page. */
-    private static float left(int column) {
+    private float left(int column) {
         float x = W - M;
-        for (int i = 0; i <= column; i++) x -= WIDTHS[i];
+        for (int i = 0; i <= column; i++) x -= widths[i];
         return x;
     }
 
