@@ -27,7 +27,7 @@ import java.util.List;
  */
 final class Series {
     private static final class Entry {
-        String text = "", link = "", mark = "", file;
+        String text = "", number = "", link = "", mark = "", file;
         long taken;
     }
 
@@ -36,7 +36,7 @@ final class Series {
     private final View screen, bar;
     private final TextView number, barText;
     private final ImageView image;
-    private final EditText text, link;
+    private final EditText text, digits, link;
     private final Button next, finish, redo, barFinish;
     private final List<Entry> entries = new ArrayList<>();
     private boolean active, writing, busy;
@@ -50,12 +50,13 @@ final class Series {
         barText = a.findViewById(R.id.seriesBarText);
         image = a.findViewById(R.id.seriesImage);
         text = a.findViewById(R.id.seriesText);
+        digits = a.findViewById(R.id.seriesDigits);
         link = a.findViewById(R.id.seriesLink);
         next = a.findViewById(R.id.seriesNext);
         finish = a.findViewById(R.id.seriesFinish);
         redo = a.findViewById(R.id.seriesRedo);
         barFinish = a.findViewById(R.id.seriesBarFinish);
-        Digits.join(text, link);
+        Digits.join(text, digits, link);
         next.setOnClickListener(x -> next());
         finish.setOnClickListener(x -> askFinish());
         barFinish.setOnClickListener(x -> askFinish());
@@ -88,6 +89,7 @@ final class Series {
         Entry e = entries.get(entries.size() - 1);
         image.setImageBitmap(picture);
         text.setText(e.text);
+        digits.setText(e.number);
         link.setText(e.link);
         refresh();
     }
@@ -104,6 +106,7 @@ final class Series {
             b.setAlpha(busy ? 0.5f : 1f);
         }
         text.setEnabled(!busy);
+        digits.setEnabled(!busy);
         link.setEnabled(!busy);
     }
 
@@ -111,6 +114,7 @@ final class Series {
         if (!writing || entries.isEmpty()) return;
         Entry e = entries.get(entries.size() - 1);
         e.text = Words.joinDigits(text.getText().toString().trim());
+        e.number = Words.joinDigits(digits.getText().toString().trim());
         e.link = Words.joinDigits(link.getText().toString().trim());
     }
 
@@ -121,6 +125,7 @@ final class Series {
         writing = false;
         image.setImageBitmap(null);
         text.setText("");
+        digits.setText("");
         link.setText("");
         save();
         refresh();
@@ -138,7 +143,7 @@ final class Series {
         final String state;
         try {
             JSONArray list = new JSONArray();
-            for (Entry e : entries) list.put(new JSONObject().put("text", e.text).put("link", e.link)
+            for (Entry e : entries) list.put(new JSONObject().put("text", e.text).put("number", e.number).put("link", e.link)
                     .put("mark", e.mark).put("taken", e.taken).put("file", e.file));
             state = new JSONObject().put("entries", list).put("writing", writing).toString();
         } catch (JSONException e) {
@@ -165,6 +170,7 @@ final class Series {
                 JSONObject j = list.getJSONObject(i);
                 Entry e = new Entry();
                 e.text = j.getString("text");
+                e.number = j.optString("number");
                 e.link = j.getString("link");
                 e.mark = j.getString("mark");
                 e.taken = j.getLong("taken");
@@ -233,6 +239,7 @@ final class Series {
         entries.clear();
         image.setImageBitmap(null);
         text.setText("");
+        digits.setText("");
         link.setText("");
         refresh();
         act.openPanel();
@@ -287,10 +294,10 @@ final class Series {
                     Entry e = all.get(i);
                     Bitmap b = MainActivity.forScreen(vault.seriesPhoto(e.file));
                     if (thumb == null) thumb = jpeg(b, 240);
-                    rows.add(new SeriesDocx.Row(e.text, e.link, jpeg(b, Math.min(1200, b.getWidth()))));
+                    rows.add(new SeriesDocx.Row(Words.withNumber(e.text, e.number), e.link, jpeg(b, Math.min(1200, b.getWidth()))));
                     b.recycle();
                     if (i > 0) body.append("\n\n");
-                    body.append(i + 1).append(") ").append(e.text);
+                    body.append(i + 1).append(") ").append(Words.withNumber(e.text, e.number));
                     if (!e.link.isEmpty()) body.append("\nالصلة: ").append(e.link);
                     if (("\n" + marks + "\n").contains("\n" + e.mark + "\n")) continue;
                     if (marks.length() > 0) marks.append('\n');

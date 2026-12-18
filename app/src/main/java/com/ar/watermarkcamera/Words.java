@@ -44,6 +44,11 @@ final class Words {
         return b.toString();
     }
 
+    /** The words with the number on its own line under them, as shared and as printed in the files. */
+    static String withNumber(String text, String number) {
+        return text.isEmpty() ? number : number.isEmpty() ? text : text + "\n" + number;
+    }
+
     /** True when every word of the query appears somewhere in the text, in any order. */
     static boolean match(String plainText, String query) {
         boolean any = false;

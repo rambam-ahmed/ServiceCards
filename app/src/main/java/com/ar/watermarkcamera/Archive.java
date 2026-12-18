@@ -44,7 +44,7 @@ final class Archive {
                 v.findViewById(R.id.rowImage).setClipToOutline(true);
             }
             Vault.Item it = found.get(i);
-            ((TextView) v.findViewById(R.id.rowText)).setText(it.text.isEmpty() ? "بدون بيانات" : it.text);
+            ((TextView) v.findViewById(R.id.rowText)).setText(it.text.isEmpty() && it.number.isEmpty() ? "بدون بيانات" : Words.withNumber(it.text, it.number));
             ((TextView) v.findViewById(R.id.rowDate)).setText((it.isFile() ? kind(it) + "\n" : "") + Watermark.dateTimeText(it.taken)
                     + (it.who.isEmpty() ? "" : "  |  طالب البيان: " + it.who));
             ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
@@ -89,7 +89,7 @@ final class Archive {
         a.findViewById(R.id.detailShare).setOnClickListener(x -> {
             if (shownJpeg == null) return;
             if (shown.isFile()) act.shareFile(shownJpeg, shown.text, shown.format);
-            else act.share(shownJpeg, shown.text, shown.taken);
+            else act.share(shownJpeg, Words.withNumber(shown.text, shown.number), shown.taken);
         });
         a.findViewById(R.id.detailDelete).setOnClickListener(x -> askDelete());
     }
@@ -165,7 +165,7 @@ final class Archive {
         act.hideKeyboard();
         shown = it;
         shownJpeg = null;
-        text.setText(it.isFile() ? it.text + "\n" + kind(it) + "\n\n" + it.body : it.text);
+        text.setText(it.isFile() ? it.text + "\n" + kind(it) + "\n\n" + it.body : Words.withNumber(it.text, it.number));
         ((TextView) act.findViewById(R.id.detailTitle)).setText(it.isFile() ? "بيانات الملف" : "بيانات الصورة");
         openFile.setVisibility(it.isFile() ? View.VISIBLE : View.GONE);
         who.setText("طالب البيان: " + it.who);
