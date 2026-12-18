@@ -31,12 +31,12 @@ adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/
 adb shell am start -W -n $P/.MainActivity; sleep 10
 tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Second%sab%s4%s5" "Son%s7%s8%s9"; tap seriesDigits; adb shell input text "0%s1%s2%s3%s4%s5"; sleep 1; adb shell input keyevent 4; sleep 1; shot 40-digits
 tap seriesNext; sleep 3; tap shutter; sleep 8; tap done; sleep 6; shot 41-empty-entry
-tap seriesFinish; sleep 2; tap button2; sleep 8; shot 42-word; adb shell input keyevent 4; sleep 2
+tap seriesFinish; sleep 2; tap button2; sleep 8; shot 42-word; adb pull /data/data/$P/cache/share shots/word; adb shell input keyevent 4; sleep 2
 tap series; sleep 3
 for n in 1 2 3 4 5; do tap shutter; sleep 8; tap done; sleep 6; words "Second%sperson" "Son%s$n"; tap seriesDigits; adb shell input text "1%s2%s3%s4%s5%s6%s7%s8%s9"; sleep 1; adb shell input keyevent 4; sleep 1; [ $n = 5 ] || tap seriesNext; sleep 3; done
 tap seriesFinish; sleep 2; tap button1; sleep 8; adb shell input keyevent 4; sleep 2
-mkdir -p shots/made; rm -rf shots/made/*; adb pull /data/data/$P/cache/share shots/made
-tap word; adb shell input keyevent 123; for n in $(seq 30); do adb shell input keyevent 67; done; tap start; sleep 2; shot 43-no-word
+mkdir -p shots/made; rm -rf shots/made/*; mv shots/word shots/made/; adb pull /data/data/$P/cache/share shots/made
+tap word; sleep 1; adb shell input keyevent 67; sleep 1; tap start; sleep 2; shot 43-no-word
 tap shutter; sleep 8; tap done; sleep 6; tap save; sleep 4; shot 44-saved-empty; tap again; sleep 2
 tap shutter; sleep 8; tap done; sleep 6; tap caption; adb shell input text "Normal"; adb shell input keyevent 4; sleep 1; tap number; adb shell input text "9%s8%s7%s6"; sleep 1; adb shell input keyevent 4; sleep 1; shot 47-normal
 tap share; sleep 4; shot 48-normal-share; adb shell input keyevent 4; sleep 2; tap save; sleep 4; tap again; sleep 2
