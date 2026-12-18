@@ -15,13 +15,17 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.crypto.Cipher;
@@ -143,9 +147,11 @@ final class Vault {
     }
 
     void updateText(long id, String text, String who) throws Exception {
-        Item it = null;
-        for (Item i : all()) if (i.id == id) it = i;
-        if (it == null) throw new IOException("record missing");
+        Item it;
+        try (Cursor c = db.getReadableDatabase().rawQuery("SELECT id, data FROM records WHERE id=?", new String[]{"" + id})) {
+            if (!c.moveToFirst()) throw new IOException("record missing");
+            it = item(c);
+        }
         ContentValues v = new ContentValues();
         v.put("data", pack(text, who, it.mark, it.taken, it.file));
         db.getWritableDatabase().update("records", v, "id=?", new String[]{"" + id});
@@ -155,20 +161,22 @@ final class Vault {
     List<Item> all() throws Exception {
         List<Item> list = new ArrayList<>();
         try (Cursor c = db.getReadableDatabase().rawQuery("SELECT id, data FROM records ORDER BY id DESC", null)) {
-            while (c.moveToNext()) {
-                JSONObject o = new JSONObject(new String(open(key(), c.getBlob(1)), StandardCharsets.UTF_8));
-                Item i = new Item();
-                i.id = c.getLong(0);
-                i.text = o.getString("text");
-                i.who = o.optString("who");
-                i.mark = o.optString("mark");
-                i.taken = o.getLong("taken");
-                i.file = o.getString("file");
-                i.plain = Words.plain(i.text + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
-                list.add(i);
-            }
+            while (c.moveToNext()) list.add(item(c));
         }
         return list;
+    }
+
+    private Item item(Cursor c) throws Exception {
+        JSONObject o = new JSONObject(new String(open(key(), c.getBlob(1)), StandardCharsets.UTF_8));
+        Item i = new Item();
+        i.id = c.getLong(0);
+        i.text = o.getString("text");
+        i.who = o.optString("who");
+        i.mark = o.optString("mark");
+        i.taken = o.getLong("taken");
+        i.file = o.getString("file");
+        i.plain = Words.plain(i.text + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
+        return i;
     }
 
     byte[] thumb(long id) throws Exception {
@@ -182,6 +190,52 @@ final class Vault {
     void delete(Item i) {
         db.getWritableDatabase().delete("records", "id=?", new String[]{"" + i.id});
         new File(dir, i.file).delete();
+    }
+
+    // ---- backup, locked with a password instead of this phone's key ----
+
+    /** Writes every record, oldest first, and returns how many there were. */
+    int exportTo(OutputStream o, char[] password) throws Exception {
+        List<Item> list = all();
+        Backup.Writer w = new Backup.Writer(o, password);
+        for (int n = list.size() - 1; n >= 0; n--) {
+            Item i = list.get(n);
+            byte[] info = new JSONObject().put("text", i.text).put("who", i.who).put("mark", i.mark)
+                    .put("taken", i.taken).toString().getBytes(StandardCharsets.UTF_8);
+            byte[] small = thumb(i.id);
+            w.add(info, photo(i), small == null ? new byte[0] : small);
+        }
+        w.finish();
+        return list.size();
+    }
+
+    /** Reads a whole backup without storing anything, and returns its number of records. */
+    static int check(InputStream in, char[] password) throws Exception {
+        Backup.Reader r = new Backup.Reader(in, password);
+        int n = 0;
+        while (r.next() != null) n++;
+        return n;
+    }
+
+    /** Adds the records that are not here yet. Nothing already in the archive is changed. */
+    int importFrom(InputStream in, char[] password) throws Exception {
+        Set<String> have = new HashSet<>();
+        for (Item i : all()) have.add(same(i.taken, i.text, i.who, i.mark));
+        Backup.Reader r = new Backup.Reader(in, password);
+        int n = 0;
+        for (byte[][] e = r.next(); e != null; e = r.next()) {
+            JSONObject o = new JSONObject(new String(e[0], StandardCharsets.UTF_8));
+            String text = o.getString("text"), who = o.optString("who"), mark = o.optString("mark");
+            long taken = o.getLong("taken");
+            if (!have.add(same(taken, text, who, mark))) continue;
+            add(e[1], e[2], text, who, mark, taken);
+            n++;
+        }
+        return n;
+    }
+
+    private static String same(long taken, String text, String who, String mark) {
+        return taken + "\n" + text.length() + "\n" + text + who.length() + "\n" + who + mark;
     }
 
     // ---- the photo being written about, kept safe if the phone closes the app ----

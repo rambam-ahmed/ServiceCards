@@ -2,7 +2,7 @@
 # Drives the built app on an emulator: seed a word, start, take a photo, pull the result.
 P=com.ar.watermarkcamera
 mkdir -p shots; adb root; sleep 4; adb wait-for-device
-adb install -g apk/AR-Camera.apk
+adb install -g "${TEST_APK:-apk/AR-Camera.apk}"
 adb logcat -G 16M; adb logcat -c
 tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml u.xml >/dev/null
   xy=$(python3 - "$1" <<'PY'

@@ -18,7 +18,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The search screen and the full record screen. Nothing is listed until something is typed. */
+/** The search screen and the full record screen. Everything is listed, newest first, until something is typed. */
 final class Archive {
     private final MainActivity act;
     private final Vault vault;
@@ -70,6 +70,8 @@ final class Archive {
             @Override public void afterTextChanged(Editable e) { filter(); }
         });
         a.findViewById(R.id.closeArchive).setOnClickListener(x -> back());
+        a.findViewById(R.id.backup).setOnClickListener(x -> act.askBackup());
+        a.findViewById(R.id.restore).setOnClickListener(x -> act.askRestore());
         a.findViewById(R.id.closeDetail).setOnClickListener(x -> back());
         // The requester is for the archive only and is never shared.
         a.findViewById(R.id.detailShare).setOnClickListener(x -> {
@@ -84,6 +86,9 @@ final class Archive {
         screen.setVisibility(View.VISIBLE);
         load();
     }
+
+    /** Reloads the list after a restore, if it is on screen. */
+    void refresh() { if (screen.getVisibility() == View.VISIBLE) load(); }
 
     private void load() {
         act.background(() -> {
@@ -100,10 +105,10 @@ final class Archive {
     private void filter() {
         String q = query.getText().toString();
         found = new ArrayList<>();
-        if (!q.trim().isEmpty())
-            for (Vault.Item i : all) if (Words.match(i.plain, q)) found.add(i);
+        boolean every = q.trim().isEmpty();
+        for (Vault.Item i : all) if (every || Words.match(i.plain, q)) found.add(i);
         adapter.notifyDataSetChanged();
-        if (q.trim().isEmpty()) info.setText(all.isEmpty() ? "الأرشيف فارغ. احفظ أول صورة ثم ابحث عنها هنا"
+        if (every) info.setText(all.isEmpty() ? "الأرشيف فارغ. احفظ أول صورة لتظهر هنا"
                 : "اكتب أي كلمة من البيانات أو العلامة المائية أو التاريخ. عدد المحفوظ: " + all.size());
         else info.setText(found.isEmpty() ? "لا توجد نتائج" : "عدد النتائج: " + found.size());
     }
@@ -152,7 +157,7 @@ final class Archive {
     private void askDelete() {
         final Vault.Item it = shown;
         if (it == null) return;
-        new AlertDialog.Builder(act).setTitle("حذف السجل؟")
+        act.show(new AlertDialog.Builder(act).setTitle("حذف السجل؟")
                 .setMessage("ستُحذف الصورة وبياناتها نهائياً ولا يمكن استرجاعها.")
                 .setNegativeButton("إلغاء", null)
                 .setPositiveButton("حذف", (d, w) -> act.background(() -> {
@@ -163,7 +168,7 @@ final class Archive {
                         act.runOnUiThread(() -> act.toast("تعذر الحذف"));
                     }
                     load();
-                })).show();
+                })));
     }
 
     /** Returns false when neither screen is open. */

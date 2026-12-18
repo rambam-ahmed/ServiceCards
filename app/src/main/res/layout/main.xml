@@ -97,6 +97,12 @@
             android:textColor="#CCFFFFFF" android:textSize="14sp" />
         <ListView android:id="@+id/results" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp"
             android:layout_weight="1" android:divider="#33FFFFFF" android:dividerHeight="1dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <Button android:id="@+id/backup" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_chip" android:text="نسخة احتياطية" android:textColor="#FFFFFF" android:textSize="15sp" />
+            <Button android:id="@+id/restore" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="12dp"
+                android:background="@drawable/bg_chip" android:text="استعادة نسخة" android:textColor="#FFFFFF" android:textSize="15sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -171,4 +177,12 @@
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
+
+    <LinearLayout android:id="@+id/lock" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#16202B" android:clickable="true" android:gravity="center" android:orientation="vertical" android:padding="32dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center"
+            android:text="التطبيق مقفل" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+        <Button android:id="@+id/unlock" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp"
+            android:background="@drawable/bg_button" android:text="فتح القفل" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
+    </LinearLayout>
 </FrameLayout>

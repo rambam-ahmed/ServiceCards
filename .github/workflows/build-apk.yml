@@ -35,7 +35,7 @@ jobs:
           mkdir -p apk
           ok=0
           for t in 1 2 3; do
-            if ./gradlew assembleRelease --no-daemon --stacktrace > build.log 2>&1; then ok=1; break; fi
+            if ./gradlew assembleRelease assembleDebug --no-daemon --stacktrace > build.log 2>&1; then ok=1; break; fi
             echo "attempt $t failed"; tail -40 build.log; sleep 20
           done
           if [ $ok = 1 ]; then
@@ -58,7 +58,7 @@ jobs:
           target: google_apis
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: timeout 420 bash test/run.sh
+          script: TEST_APK=app/build/outputs/apk/debug/app-debug.apk timeout 420 bash test/run.sh
       - name: Commit APK back to branch
         run: |
           git config user.name "github-actions"

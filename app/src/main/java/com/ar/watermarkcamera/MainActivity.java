@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -14,11 +15,15 @@ import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaActionSound;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
@@ -52,10 +57,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -114,11 +122,35 @@ public class MainActivity extends ComponentActivity {
                 refreshPermission();
             });
 
+    /** Away longer than this, and the phone's fingerprint or PIN is asked for again. */
+    private static final long LOCK_AFTER = 30_000, SHARED_FOR = 2 * 60_000;
+    private View lock;
+    private AlertDialog dialog;
+    private boolean locked = true, asking;
+    private long leftAt;
+    private char[] password;
+
+    private final ActivityResultLauncher<Intent> unlock = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                asking = false;
+                if (result.getResultCode() == RESULT_OK) unlocked();
+            });
+    private final ActivityResultLauncher<String> pickNew = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"), this::backup);
+    private final ActivityResultLauncher<String[]> pickOld = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), this::restore);
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.main);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Debug builds stay visible so the automatic test can take screenshots.
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0)
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         prefs = getSharedPreferences("mark", MODE_PRIVATE);
+        lock = findViewById(R.id.lock);
+        findViewById(R.id.unlock).setOnClickListener(v -> askUnlock());
+        asking = state != null && state.getBoolean("asking");
 
         markView = findViewById(R.id.mark);
         chip = findViewById(R.id.chip);
@@ -217,6 +249,7 @@ public class MainActivity extends ComponentActivity {
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
+                if (locked) { moveTaskToBack(true); return; }
                 if (adjust.getVisibility() == View.VISIBLE) {
                     if (!done.isEnabled()) return;
                     long now = System.currentTimeMillis();
@@ -232,14 +265,162 @@ public class MainActivity extends ComponentActivity {
 
         // The word is asked for on every launch, with the last one ready to reuse.
         if (state != null && !state.getBoolean("panel", true)) panel.setVisibility(View.GONE);
-        if (!granted()) ask();
         background(() -> {
-            cleanShared();
             restoreDraft();
         });
     }
 
     void background(Runnable r) { if (!worker.isShutdown()) worker.execute(r); }
+
+    // ---- lock ----
+
+    @Override protected void onStart() {
+        super.onStart();
+        background(this::cleanShared);
+        if (!locked && SystemClock.elapsedRealtime() - leftAt > LOCK_AFTER) {
+            locked = true;
+            hideKeyboard();
+            if (dialog != null) dialog.dismiss();
+        }
+        if (!locked) return;
+        lock.setVisibility(View.VISIBLE);
+        lock.bringToFront();
+        if (!asking) askUnlock();
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        leftAt = SystemClock.elapsedRealtime();
+    }
+
+    /** Uses the phone's own lock, which offers the fingerprint where the phone has one. */
+    @SuppressWarnings("deprecation")
+    private void askUnlock() {
+        KeyguardManager guard = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        Intent i = guard.isDeviceSecure() ? guard.createConfirmDeviceCredentialIntent("A-R Camera", "أكّد هويتك لفتح التطبيق") : null;
+        if (i == null) {
+            toast("الأرشيف بلا قفل: فعّل قفل الشاشة في إعدادات الهاتف");
+            unlocked();
+            return;
+        }
+        asking = true;
+        unlock.launch(i);
+    }
+
+    private void unlocked() {
+        locked = false;
+        lock.setVisibility(View.GONE);
+        refreshPermission();
+        if (!granted() && !askedOnce) ask();
+    }
+
+    /** Keeps the open dialog, so it can be closed when the app locks. */
+    void show(AlertDialog.Builder b) { dialog = b.show(); }
+
+    // ---- backup ----
+
+    void askBackup() {
+        askPassword("نسخة احتياطية", "اختر كلمة مرور من 8 أحرف على الأقل واحفظها جيداً. بدونها لا يمكن فتح النسخة أبداً.", true,
+                () -> pickNew.launch("AR-Camera-" + new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date()) + ".arbackup"));
+    }
+
+    void askRestore() {
+        askPassword("استعادة نسخة", "اكتب كلمة مرور النسخة ثم اختر ملفها. لن يُحذف شيء من الأرشيف الحالي.", false,
+                () -> pickOld.launch(new String[]{"*/*"}));
+    }
+
+    private void askPassword(String title, String message, boolean twice, Runnable next) {
+        hideKeyboard();
+        EditText first = passwordField("كلمة المرور"), second = passwordField("أعد كتابة كلمة المرور");
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, 0, pad, 0);
+        box.addView(first);
+        if (twice) box.addView(second);
+        show(new AlertDialog.Builder(this).setTitle(title).setMessage(message).setView(box)
+                .setNegativeButton("إلغاء", null).setPositiveButton("متابعة", null));
+        // Set here, not in the builder, so a mistake does not close the dialog.
+        final AlertDialog d = dialog;
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (first.length() < 8) { first.setError("8 أحرف على الأقل"); return; }
+            if (twice && !first.getText().toString().equals(second.getText().toString())) {
+                second.setError("الكلمتان غير متطابقتين");
+                return;
+            }
+            password = first.getText().toString().toCharArray();
+            d.dismiss();
+            next.run();
+        });
+    }
+
+    private EditText passwordField(String hint) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        e.setSaveEnabled(false);
+        return e;
+    }
+
+    private char[] takePassword() {
+        char[] p = password;
+        password = null;
+        return p;
+    }
+
+    private void backup(Uri to) {
+        final char[] pass = takePassword();
+        if (to == null) return;
+        if (pass == null) { toast("أُغلق التطبيق أثناء الاختيار، أعد المحاولة"); return; }
+        toast("جارٍ إنشاء النسخة الاحتياطية…");
+        background(() -> {
+            String say;
+            try {
+                int n;
+                try (OutputStream out = getContentResolver().openOutputStream(to)) {
+                    if (out == null) throw new IOException("no file");
+                    n = vault.exportTo(out, pass);
+                }
+                // A backup only counts once it has been read back in full.
+                try (InputStream in = getContentResolver().openInputStream(to)) {
+                    if (in == null || Vault.check(in, pass) != n) throw new IOException("verify failed");
+                }
+                say = "اكتملت النسخة الاحتياطية. عدد السجلات: " + n;
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "backup failed", e);
+                try { DocumentsContract.deleteDocument(getContentResolver(), to); } catch (Exception ignored) { }
+                say = "تعذر إنشاء النسخة الاحتياطية";
+            } finally {
+                Arrays.fill(pass, '\0');
+            }
+            final String result = say;
+            runOnUiThread(() -> toast(result));
+        });
+    }
+
+    private void restore(Uri from) {
+        final char[] pass = takePassword();
+        if (from == null) return;
+        if (pass == null) { toast("أُغلق التطبيق أثناء الاختيار، أعد المحاولة"); return; }
+        toast("جارٍ فحص النسخة واستعادتها…");
+        background(() -> {
+            String say = "كلمة المرور خطأ أو الملف تالف. لم يتغير شيء";
+            try {
+                // The whole file is checked before the first record is added.
+                try (InputStream in = getContentResolver().openInputStream(from)) { Vault.check(in, pass); }
+                say = "توقفت الاستعادة قبل اكتمالها. أعدها ولن تتكرر السجلات";
+                try (InputStream in = getContentResolver().openInputStream(from)) {
+                    say = "تمت الاستعادة. سجلات جديدة: " + vault.importFrom(in, pass);
+                }
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "restore failed", e);
+            } finally {
+                Arrays.fill(pass, '\0');
+            }
+            final String result = say;
+            runOnUiThread(() -> { toast(result); archive.refresh(); });
+        });
+    }
 
     @Override protected void onPause() {
         super.onPause();
@@ -256,6 +437,7 @@ public class MainActivity extends ComponentActivity {
     @Override protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("panel", panel.getVisibility() == View.VISIBLE);
+        out.putBoolean("asking", asking);
     }
 
     @Override protected void onResume() {
@@ -281,7 +463,8 @@ public class MainActivity extends ComponentActivity {
         boolean ok = granted();
         noPermission.setVisibility(!ok && askedOnce ? View.VISIBLE : View.GONE);
         if (askedOnce && !ok) noPermission.bringToFront();
-        if (ok) startCamera();
+        if (locked) lock.bringToFront();
+        else if (ok) startCamera();
     }
 
     // ---- watermark panel ----
@@ -457,12 +640,11 @@ public class MainActivity extends ComponentActivity {
         boolean same = isSaved();
         if (same) { closeReview(); return; }
         hideKeyboard();
-        new AlertDialog.Builder(this)
+        show(new AlertDialog.Builder(this)
                 .setTitle(savedId == 0 ? "الصورة لم تُحفظ" : "التعديل لم يُحفظ")
                 .setMessage(savedId == 0 ? "لو خرجت الآن ستُحذف الصورة وبياناتها." : "لو خرجت الآن سيبقى النص القديم في الأرشيف.")
                 .setPositiveButton("البقاء", null)
-                .setNegativeButton("خروج بدون حفظ", (d, w) -> closeReview())
-                .show();
+                .setNegativeButton("خروج بدون حفظ", (d, w) -> closeReview()));
     }
 
     private void closeReview() {
@@ -496,7 +678,10 @@ public class MainActivity extends ComponentActivity {
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
                 send.setClipData(ClipData.newRawUri(null, uri));
-                runOnUiThread(() -> startActivity(Intent.createChooser(send, "مشاركة الصورة والنص")));
+                runOnUiThread(() -> {
+                    startActivity(Intent.createChooser(send, "مشاركة الصورة والنص"));
+                    lock.postDelayed(() -> background(this::cleanShared), SHARED_FOR + 1000);
+                });
             } catch (Exception e) {
                 Log.e("ARCamera", "share failed", e);
                 runOnUiThread(() -> toast("تعذر فتح قائمة المشاركة"));
@@ -508,7 +693,7 @@ public class MainActivity extends ComponentActivity {
         File[] files = new File(getCacheDir(), "share").listFiles();
         if (files == null) return;
         for (File f : files)
-            if (System.currentTimeMillis() - f.lastModified() > 10 * 60 * 1000L) f.delete();
+            if (System.currentTimeMillis() - f.lastModified() > SHARED_FOR) f.delete();
     }
 
     void hideKeyboard() {
