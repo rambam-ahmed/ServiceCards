@@ -505,6 +505,30 @@ public class MainActivity extends ComponentActivity {
         review.setVisibility(View.VISIBLE);
     }
 
+    boolean seriesOpen() { return series.active(); }
+
+    /** Opens a saved record again, to be corrected and shared once more. */
+    void edit(Vault.Item it, byte[] jpeg) {
+        if (it.isFile()) { series.edit(it); return; }
+        background(() -> {
+            try {
+                final Bitmap b = forScreen(jpeg);
+                runOnUiThread(() -> {
+                    if (photo != null || shot != null || series.active()) return;
+                    showReview(jpeg, b, it.taken, it.mark, it.text, it.number, it.who);
+                    savedId = it.id;
+                    savedText = it.text;
+                    savedNumber = it.number;
+                    savedWho = it.who;
+                    showSaveState();
+                });
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "edit failed", e);
+                runOnUiThread(() -> toast("تعذر فتح الصورة المشفرة"));
+            }
+        });
+    }
+
     private boolean isSaved() {
         return savedId != 0 && caption.getText().toString().trim().equals(savedText)
                 && number.getText().toString().trim().equals(savedNumber)
@@ -722,7 +746,7 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void shoot() {
-        if (camera == null || busy) return;
+        if (camera == null || busy || series.busy()) return;
         setBusy(true);
         final Watermark mark = markView.mark.copy();
         final long taken = System.currentTimeMillis();

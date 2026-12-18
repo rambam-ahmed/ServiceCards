@@ -91,6 +91,7 @@ final class Archive {
             if (shown.isFile()) act.shareFile(shownJpeg, shown.text, shown.format);
             else act.share(shownJpeg, Words.withNumber(shown.text, shown.number), shown.taken);
         });
+        a.findViewById(R.id.detailEdit).setOnClickListener(x -> edit());
         a.findViewById(R.id.detailDelete).setOnClickListener(x -> askDelete());
     }
 
@@ -190,6 +191,18 @@ final class Archive {
                 act.runOnUiThread(() -> act.toast(it.isFile() ? "تعذر فتح الملف المشفر" : "تعذر فتح الصورة المشفرة"));
             }
         });
+    }
+
+    private void edit() {
+        final Vault.Item it = shown;
+        final byte[] jpeg = shownJpeg;
+        if (it == null || jpeg == null) return;
+        if (act.seriesOpen()) { act.toast("أنهِ السلسلة المفتوحة أولاً ثم عدّل"); return; }
+        if (it.isFile() && it.entries.isEmpty()) { act.toast("هذا الملف من إصدار أقدم ولا يمكن تعديله"); return; }
+        // Closes the record, then the list, to reach the writing screen underneath.
+        back();
+        back();
+        act.edit(it, jpeg);
     }
 
     private void askDelete() {

@@ -51,6 +51,17 @@ adb shell input touchscreen swipe 296 930 296 930 80; sleep 3
 pick && { echo "emu touch"; adb emu event mouse 296 930 0 1; sleep 0.1; adb emu event mouse 296 930 0 0; sleep 3; }
 pick && { echo "keys"; for n in 1 2 3 4 5 6 7 8 9 10 11 12; do pick && { adb shell input keyevent 61; adb shell input keyevent 66; sleep 1; }; done; }
 sleep 2; shot 37a-toast; sleep 8; shot 37-restored; tap row; sleep 3; shot 38-restored-record
+# ---- change the file: new number on photo 1, photo 2 removed, photo 3 taken again, one more added; then change a single photo ----
+tap detailEdit; sleep 5; shot 50-edit-series
+tap seriesDigits; adb shell input keyevent 123; adb shell input text "%s0%s0"; sleep 1; adb shell input keyevent 4; sleep 1
+tap seriesNext; sleep 2; shot 51-edit-second; tap seriesDelete; sleep 2; tap button2; sleep 2; shot 52-after-delete
+tap seriesRedo; sleep 3; shot 53-retake; tap shutter; sleep 8; tap done; sleep 6; shot 54-retaken
+tap seriesNext; sleep 2; tap seriesNext; sleep 2; shot 55-last; tap seriesNext; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Added%slater" "New"
+tap seriesFinish; sleep 2; shot 56-finish-edit; adb shell rm -rf /data/data/$P/cache/share; tap button1; sleep 8; adb shell input keyevent 4; sleep 2
+mkdir -p shots/made/edited; adb pull /data/data/$P/cache/share shots/made/edited
+tap start; sleep 2; tap search; sleep 3; shot 57-list-after-edit
+tap query; adb shell input text "normal"; sleep 2; adb shell input keyevent 4; sleep 1; tap row; sleep 3; shot 58-normal-record; tap detailEdit; sleep 4
+tap caption; adb shell input keyevent 123; adb shell input text "%schanged"; sleep 1; adb shell input keyevent 4; sleep 1; shot 59-normal-edit; tap save; sleep 4; shot 60-normal-saved
 adb logcat -d | grep -E 'ARCamera|AndroidRuntime' | tail -50 > shots/restore-log.txt
 exit 0
 fi

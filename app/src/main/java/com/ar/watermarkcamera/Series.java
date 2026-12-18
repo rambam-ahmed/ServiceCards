@@ -24,6 +24,7 @@ import java.util.List;
 /**
  * Linked photos: shoot, write, next, as many times as needed, then one PDF or Word file in the order they were taken.
  * Every step is kept encrypted, so a series survives the phone closing the app.
+ * A finished file opens here again to be corrected or added to, and is then written anew.
  */
 final class Series {
     private static final class Entry {
@@ -37,9 +38,14 @@ final class Series {
     private final TextView number, barText;
     private final ImageView image;
     private final EditText text, digits, link;
-    private final Button next, finish, redo, barFinish;
+    private final Button previous, next, finish, redo, delete, barFinish;
     private final List<Entry> entries = new ArrayList<>();
     private boolean active, writing, busy;
+    /** The photo on the writing screen, and the one being taken again, or -1. */
+    private int index, retake = -1;
+    /** The archive record being changed, or 0 for a new series. */
+    private long editing;
+    private String oldTitle = "", oldWho = "";
 
     Series(MainActivity a, Vault v) {
         act = a;
@@ -52,6 +58,8 @@ final class Series {
         text = a.findViewById(R.id.seriesText);
         digits = a.findViewById(R.id.seriesDigits);
         link = a.findViewById(R.id.seriesLink);
+        previous = a.findViewById(R.id.seriesPrevious);
+        delete = a.findViewById(R.id.seriesDelete);
         next = a.findViewById(R.id.seriesNext);
         finish = a.findViewById(R.id.seriesFinish);
         redo = a.findViewById(R.id.seriesRedo);
@@ -60,33 +68,69 @@ final class Series {
         next.setOnClickListener(x -> next());
         finish.setOnClickListener(x -> askFinish());
         barFinish.setOnClickListener(x -> askFinish());
-        redo.setOnClickListener(x -> askRedo());
+        previous.setOnClickListener(x -> { if (!busy && index > 0) go(index - 1); });
+        delete.setOnClickListener(x -> askDelete());
+        redo.setOnClickListener(x -> redo());
         a.findViewById(R.id.seriesCancel).setOnClickListener(x -> askCancel());
     }
 
     boolean active() { return active; }
 
+    /** True while a file is being made or opened, when no photo can be taken. */
+    boolean busy() { return busy; }
+
     void start() {
+        reset();
         active = true;
-        writing = false;
-        entries.clear();
         refresh();
+    }
+
+    private void reset() {
+        active = writing = busy = false;
+        index = 0;
+        retake = -1;
+        editing = 0;
+        oldTitle = oldWho = "";
+        entries.clear();
+        clearScreen();
+    }
+
+    private void clearScreen() {
+        image.setImageBitmap(null);
+        text.setText("");
+        digits.setText("");
+        link.setText("");
     }
 
     /** The finished photo is already stored as "file"; now its words are asked for. */
     void photoReady(String file, Bitmap picture, long taken, String mark) {
-        Entry e = new Entry();
+        String old = null;
+        Entry e;
+        if (retake >= 0 && retake < entries.size()) {
+            // Taken again: the words stay, only the photo changes.
+            index = retake;
+            e = entries.get(index);
+            old = e.file;
+        } else {
+            e = new Entry();
+            entries.add(e);
+            index = entries.size() - 1;
+        }
         e.file = file;
         e.taken = taken;
         e.mark = mark;
-        entries.add(e);
+        retake = -1;
         writing = true;
         save();
+        if (old != null) {
+            final String gone = old;
+            act.background(() -> vault.dropSeriesPhoto(gone));
+        }
         showEntry(picture);
     }
 
     private void showEntry(Bitmap picture) {
-        Entry e = entries.get(entries.size() - 1);
+        Entry e = entries.get(index);
         image.setImageBitmap(picture);
         text.setText(e.text);
         digits.setText(e.number);
@@ -94,14 +138,39 @@ final class Series {
         refresh();
     }
 
+    /** Opens the writing screen of one photo, keeping what was typed for the one on screen now. */
+    private void go(int to) {
+        act.hideKeyboard();
+        take();
+        index = to;
+        writing = true;
+        retake = -1;
+        save();
+        final Entry e = entries.get(to);
+        showEntry(null);
+        act.background(() -> {
+            try {
+                final Bitmap b = MainActivity.forScreen(vault.seriesPhoto(e.file));
+                act.runOnUiThread(() -> { if (writing && index < entries.size() && entries.get(index) == e) image.setImageBitmap(b); });
+            } catch (Exception | OutOfMemoryError x) {
+                Log.e("ARCamera", "series photo failed", x);
+                act.runOnUiThread(() -> act.toast("تعذر فتح الصورة المشفرة"));
+            }
+        });
+    }
+
     private void refresh() {
+        boolean last = index >= entries.size() - 1;
+        String kind = editing != 0 ? "تعديل السلسلة: " : "سلسلة مرتبطة: ";
         screen.setVisibility(active && writing ? View.VISIBLE : View.GONE);
         bar.setVisibility(active ? View.VISIBLE : View.GONE);
-        number.setText("سلسلة مرتبطة: الصورة رقم " + entries.size());
-        barText.setText("سلسلة مرتبطة: الصورة رقم " + (entries.size() + (writing ? 0 : 1)));
-        barFinish.setVisibility(entries.isEmpty() ? View.GONE : View.VISIBLE);
+        number.setText(kind + "الصورة رقم " + (index + 1) + (entries.size() > 1 ? " من " + entries.size() : ""));
+        barText.setText(retake >= 0 ? "إعادة تصوير رقم " + (retake + 1) : kind + "الصورة رقم " + (entries.size() + 1));
+        barFinish.setVisibility(entries.isEmpty() || retake >= 0 ? View.GONE : View.VISIBLE);
         finish.setText(busy ? "جارٍ الإنشاء…" : "الانتهاء والمشاركة");
-        for (Button b : new Button[]{next, finish, redo, barFinish}) {
+        next.setText(editing != 0 && last ? "إضافة صورة" : "التالي");
+        previous.setVisibility(index > 0 ? View.VISIBLE : View.GONE);
+        for (Button b : new Button[]{previous, next, finish, redo, delete, barFinish}) {
             b.setEnabled(!busy);
             b.setAlpha(busy ? 0.5f : 1f);
         }
@@ -111,8 +180,8 @@ final class Series {
     }
 
     private void take() {
-        if (!writing || entries.isEmpty()) return;
-        Entry e = entries.get(entries.size() - 1);
+        if (!writing || index >= entries.size()) return;
+        Entry e = entries.get(index);
         e.text = Words.joinDigits(text.getText().toString().trim());
         e.number = Words.joinDigits(digits.getText().toString().trim());
         e.link = Words.joinDigits(link.getText().toString().trim());
@@ -120,15 +189,25 @@ final class Series {
 
     private void next() {
         if (busy) return;
+        if (index < entries.size() - 1) { go(index + 1); return; }
         take();
+        toCamera();
+    }
+
+    private void toCamera() {
         act.hideKeyboard();
         writing = false;
-        image.setImageBitmap(null);
-        text.setText("");
-        digits.setText("");
-        link.setText("");
+        clearScreen();
         save();
         refresh();
+    }
+
+    /** Takes the photo on screen again and keeps its words. */
+    private void redo() {
+        if (busy || !writing) return;
+        take();
+        retake = index;
+        toCamera();
     }
 
     // ---- keeping it safe ----
@@ -145,7 +224,8 @@ final class Series {
             JSONArray list = new JSONArray();
             for (Entry e : entries) list.put(new JSONObject().put("text", e.text).put("number", e.number).put("link", e.link)
                     .put("mark", e.mark).put("taken", e.taken).put("file", e.file));
-            state = new JSONObject().put("entries", list).put("writing", writing).toString();
+            state = new JSONObject().put("entries", list).put("writing", writing || retake >= 0)
+                    .put("index", retake >= 0 ? retake : index).put("editing", editing).put("title", oldTitle).put("oldWho", oldWho).toString();
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -167,22 +247,21 @@ final class Series {
             if (list.length() == 0) return false;
             List<Entry> old = new ArrayList<>();
             for (int i = 0; i < list.length(); i++) {
-                JSONObject j = list.getJSONObject(i);
-                Entry e = new Entry();
-                e.text = j.getString("text");
-                e.number = j.optString("number");
-                e.link = j.getString("link");
-                e.mark = j.getString("mark");
-                e.taken = j.getLong("taken");
-                e.file = j.getString("file");
-                old.add(e);
+                old.add(entry(list.getJSONObject(i)));
             }
             final boolean w = o.getBoolean("writing");
-            final Bitmap b = w ? MainActivity.forScreen(vault.seriesPhoto(old.get(old.size() - 1).file)) : null;
+            final int at = Math.max(0, Math.min(o.optInt("index", old.size() - 1), old.size() - 1));
+            final long record = o.optLong("editing");
+            final String title = o.optString("title"), who = o.optString("oldWho");
+            final Bitmap b = w ? MainActivity.forScreen(vault.seriesPhoto(old.get(at).file)) : null;
             act.runOnUiThread(() -> {
+                reset();
                 active = true;
                 writing = w;
-                entries.clear();
+                index = at;
+                editing = record;
+                oldTitle = title;
+                oldWho = who;
                 entries.addAll(old);
                 act.hidePanel();
                 if (w) showEntry(b); else refresh();
@@ -195,52 +274,97 @@ final class Series {
         }
     }
 
+    /** Opens a finished file again. Its record stays as it is until the new file has been written. */
+    void edit(Vault.Item it) {
+        if (active) return;
+        active = busy = true;
+        act.toast("جارٍ فتح الملف للتعديل…");
+        act.background(() -> {
+            try {
+                vault.clearSeries();
+                List<byte[]> photos = vault.sources(it);
+                JSONArray list = new JSONArray(it.entries);
+                if (photos.isEmpty() || photos.size() != list.length()) throw new IOException("photos missing");
+                List<Entry> all = new ArrayList<>();
+                for (int i = 0; i < photos.size(); i++) {
+                    Entry e = entry(list.getJSONObject(i));
+                    e.file = vault.addSeriesPhoto(photos.get(i));
+                    all.add(e);
+                }
+                act.runOnUiThread(() -> {
+                    reset();
+                    active = true;
+                    editing = it.id;
+                    oldTitle = it.text;
+                    oldWho = it.who;
+                    entries.addAll(all);
+                    go(0);
+                });
+            } catch (Exception | OutOfMemoryError e) {
+                Log.e("ARCamera", "series edit failed", e);
+                vault.clearSeries();
+                act.runOnUiThread(() -> { reset(); refresh(); act.toast("تعذر فتح الملف للتعديل"); });
+            }
+        });
+    }
+
+    private static Entry entry(JSONObject j) throws JSONException {
+        Entry e = new Entry();
+        e.text = j.getString("text");
+        e.number = j.optString("number");
+        e.link = j.getString("link");
+        e.mark = j.getString("mark");
+        e.taken = j.getLong("taken");
+        e.file = j.optString("file");
+        return e;
+    }
+
     // ---- leaving ----
 
     /** Returns false when no series is open. */
     boolean back() {
         if (!active) return false;
         if (busy) return true;
-        if (writing) askRedo(); else askCancel();
+        if (writing) askCancel();
+        else if (retake >= 0) go(retake);
+        else if (!entries.isEmpty()) go(entries.size() - 1);
+        else askCancel();
         return true;
     }
 
-    private void askRedo() {
+    private void askDelete() {
         if (busy || !writing) return;
         act.hideKeyboard();
-        act.show(new AlertDialog.Builder(act).setTitle("إعادة التصوير؟")
-                .setMessage("ستُحذف هذه الصورة وما كتبته لها فقط. باقي السلسلة كما هو.")
+        act.show(new AlertDialog.Builder(act).setTitle("حذف هذه الصورة؟")
+                .setMessage("ستُحذف الصورة رقم " + (index + 1) + " وما كتبته لها من السلسلة. الباقي كما هو.")
                 .setPositiveButton("البقاء", null)
-                .setNegativeButton("إعادة التصوير", (d, w) -> {
-                    if (busy || !writing) return;
-                    final String file = entries.remove(entries.size() - 1).file;
+                .setNegativeButton("حذف", (d, w) -> {
+                    if (busy || !writing || index >= entries.size()) return;
+                    take();
+                    final String file = entries.remove(index).file;
+                    // What is on screen belongs to the deleted photo and must not reach the next one.
                     writing = false;
-                    image.setImageBitmap(null);
-                    if (entries.isEmpty()) act.background(vault::clearSeries);
-                    else {
-                        save();
-                        act.background(() -> vault.dropSeriesPhoto(file));
-                    }
-                    refresh();
+                    if (entries.isEmpty()) {
+                        index = 0;
+                        toCamera();
+                    } else go(Math.min(index, entries.size() - 1));
+                    act.background(() -> vault.dropSeriesPhoto(file));
                 }));
     }
 
     private void askCancel() {
         if (busy) return;
-        if (entries.isEmpty()) { close(); return; }
-        act.show(new AlertDialog.Builder(act).setTitle("إلغاء السلسلة؟")
-                .setMessage("ستُحذف كل صور هذه السلسلة وبياناتها. عددها: " + entries.size())
+        if (entries.isEmpty() && editing == 0) { act.background(vault::clearSeries); close(); return; }
+        act.hideKeyboard();
+        act.show(new AlertDialog.Builder(act).setTitle(editing != 0 ? "إلغاء التعديل؟" : "إلغاء السلسلة؟")
+                .setMessage(editing != 0 ? "لن تُحفظ تعديلاتك، ويبقى الملف الأصلي في الأرشيف كما هو."
+                        : "ستُحذف كل صور هذه السلسلة وبياناتها. عددها: " + entries.size())
                 .setPositiveButton("البقاء", null)
-                .setNegativeButton("حذف السلسلة", (d, w) -> { act.background(vault::clearSeries); close(); }));
+                .setNegativeButton(editing != 0 ? "إلغاء التعديل" : "حذف السلسلة", (d, w) -> { act.background(vault::clearSeries); close(); }));
     }
 
     private void close() {
-        active = writing = busy = false;
-        entries.clear();
-        image.setImageBitmap(null);
-        text.setText("");
-        digits.setText("");
-        link.setText("");
+        reset();
         refresh();
         act.openPanel();
     }
@@ -254,6 +378,8 @@ final class Series {
         save();
         EditText title = field("اسم الملف (اختياري)"), who = field("طالب البيان (لا يُشارك)");
         title.setId(R.id.seriesTitle);
+        title.setText(oldTitle);
+        who.setText(oldWho);
         Digits.join(title, who);
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -282,7 +408,7 @@ final class Series {
         refresh();
         act.toast("جارٍ إنشاء الملف…");
         final List<Entry> all = new ArrayList<>(entries);
-        final long now = System.currentTimeMillis();
+        final long now = System.currentTimeMillis(), record = editing;
         final String title = name.trim().isEmpty() ? "سلسلة " + Watermark.dateText(now) : Words.joinDigits(name.trim()), who = Words.joinDigits(requester.trim());
         act.background(() -> {
             byte[] made = null;
@@ -290,11 +416,18 @@ final class Series {
                 List<SeriesDocx.Row> rows = new ArrayList<>();
                 StringBuilder body = new StringBuilder(), marks = new StringBuilder();
                 byte[] thumb = null;
+                List<byte[]> photos = new ArrayList<>();
+                JSONArray list = new JSONArray();
                 for (int i = 0; i < all.size(); i++) {
                     Entry e = all.get(i);
-                    Bitmap b = MainActivity.forScreen(vault.seriesPhoto(e.file));
+                    byte[] full = vault.seriesPhoto(e.file);
+                    Bitmap b = MainActivity.forScreen(full);
                     if (thumb == null) thumb = jpeg(b, 240);
-                    rows.add(new SeriesDocx.Row(Words.withNumber(e.text, e.number), e.link, jpeg(b, Math.min(1200, b.getWidth()))));
+                    // A photo that is small enough is kept as it is, so editing a file again and again does not wear it out.
+                    byte[] page = b.getWidth() <= 1200 ? full : jpeg(b, 1200);
+                    rows.add(new SeriesDocx.Row(Words.withNumber(e.text, e.number), e.link, page));
+                    photos.add(page);
+                    list.put(new JSONObject().put("text", e.text).put("number", e.number).put("link", e.link).put("mark", e.mark).put("taken", e.taken));
                     b.recycle();
                     if (i > 0) body.append("\n\n");
                     body.append(i + 1).append(") ").append(Words.withNumber(e.text, e.number));
@@ -305,7 +438,7 @@ final class Series {
                 }
                 String date = Watermark.dateText(now);
                 byte[] file = format.equals("pdf") ? SeriesPdf.build(title, date, rows) : SeriesDocx.build(title, date, rows);
-                vault.addFile(file, thumb, title, body.toString(), who, marks.toString(), now, format, all.size());
+                vault.saveFile(record, Vault.bundle(file, photos), thumb, title, body.toString(), who, marks.toString(), now, format, all.size(), list.toString());
                 vault.clearSeries();
                 made = file;
             } catch (Exception | OutOfMemoryError e) {

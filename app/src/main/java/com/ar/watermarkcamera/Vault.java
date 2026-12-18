@@ -17,6 +17,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.KeyStore;
@@ -46,6 +47,8 @@ final class Vault {
         /** For a series file: "pdf" or "docx", what is written inside it, and its number of photos. Empty for a photo. */
         String format = "", body = "";
         int count;
+        /** The words of each photo in the file, as JSON. Empty in files made before they could be edited. */
+        String entries = "";
         boolean isFile() { return !format.isEmpty(); }
     }
 
@@ -136,18 +139,41 @@ final class Vault {
 
     /** Stores a photo with its text and returns the record id, after proving it can be read back. */
     long add(byte[] jpeg, byte[] thumb, String text, String number, String who, String mark, long taken) throws Exception {
-        return store(jpeg, thumb, f -> pack(text, number, who, mark, taken, f));
+        return store(0, jpeg, thumb, f -> pack(text, number, who, mark, taken, f));
     }
 
-    /** Stores a finished PDF or Word file the same way. */
-    long addFile(byte[] made, byte[] thumb, String title, String body, String who, String mark, long taken, String format, int count) throws Exception {
-        return store(made, thumb, f -> seal(key(), new JSONObject().put("text", title).put("who", who).put("mark", mark).put("taken", taken)
-                .put("file", f).put("format", format).put("body", body).put("count", count).toString().getBytes(StandardCharsets.UTF_8)));
+    /** Stores a finished PDF or Word file the same way. With a record id it takes the place of that record. */
+    long saveFile(long old, byte[] made, byte[] thumb, String title, String body, String who, String mark, long taken, String format, int count, String entries) throws Exception {
+        return store(old, made, thumb, f -> seal(key(), new JSONObject().put("text", title).put("who", who).put("mark", mark).put("taken", taken)
+                .put("file", f).put("format", format).put("body", body).put("count", count).put("entries", entries).toString().getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** The finished file followed by the photos it was made from, so that it can be changed later. */
+    static byte[] bundle(byte[] made, List<byte[]> photos) {
+        int size = 8 + made.length;
+        for (byte[] p : photos) size += 4 + p.length;
+        ByteBuffer b = ByteBuffer.allocate(size).putInt(made.length).put(made).putInt(photos.size());
+        for (byte[] p : photos) b.putInt(p.length).put(p);
+        return b.array();
+    }
+
+    private static byte[] part(ByteBuffer b) {
+        byte[] p = new byte[b.getInt()];
+        b.get(p);
+        return p;
+    }
+
+    List<byte[]> sources(Item i) throws Exception {
+        ByteBuffer b = ByteBuffer.wrap(read(i.file));
+        part(b);
+        List<byte[]> list = new ArrayList<>();
+        for (int n = b.getInt(); n > 0; n--) list.add(part(b));
+        return list;
     }
 
     private interface Packer { byte[] pack(String file) throws Exception; }
 
-    private long store(byte[] jpeg, byte[] thumb, Packer packer) throws Exception {
+    private long store(long old, byte[] jpeg, byte[] thumb, Packer packer) throws Exception {
         String file = UUID.randomUUID() + ".bin";
         try {
             write(file, jpeg);
@@ -155,6 +181,16 @@ final class Vault {
             ContentValues v = new ContentValues();
             v.put("data", packer.pack(file));
             v.put("thumb", seal(key(), thumb));
+            if (old != 0) {
+                String before = null;
+                try (Cursor c = db.getReadableDatabase().rawQuery("SELECT id, data FROM records WHERE id=?", new String[]{"" + old})) {
+                    if (c.moveToFirst()) before = item(c).file;
+                }
+                if (before != null && db.getWritableDatabase().update("records", v, "id=?", new String[]{"" + old}) == 1) {
+                    new File(dir, before).delete();
+                    return old;
+                }
+            }
             return db.getWritableDatabase().insertOrThrow("records", null, v);
         } catch (Exception e) {
             new File(dir, file).delete();
@@ -195,6 +231,7 @@ final class Vault {
         i.format = o.optString("format");
         i.body = o.optString("body");
         i.count = o.optInt("count");
+        i.entries = o.optString("entries");
         // Numbers saved with spaces by older versions are found both ways.
         String said = i.text + "\n" + i.number + "\n" + i.body + "\n" + i.who, joined = Words.joinDigits(said);
         i.plain = Words.plain(said + (joined.equals(said) ? "" : "\n" + joined) + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
@@ -207,7 +244,8 @@ final class Vault {
         }
     }
 
-    byte[] photo(Item i) throws Exception { return read(i.file); }
+    /** The photo, or the finished PDF or Word file. */
+    byte[] photo(Item i) throws Exception { return i.entries.isEmpty() ? read(i.file) : part(ByteBuffer.wrap(read(i.file))); }
 
     void delete(Item i) {
         db.getWritableDatabase().delete("records", "id=?", new String[]{"" + i.id});
@@ -223,10 +261,10 @@ final class Vault {
         for (int n = list.size() - 1; n >= 0; n--) {
             Item i = list.get(n);
             JSONObject about = new JSONObject().put("text", i.text).put("number", i.number).put("who", i.who).put("mark", i.mark).put("taken", i.taken);
-            if (i.isFile()) about.put("format", i.format).put("body", i.body).put("count", i.count);
+            if (i.isFile()) about.put("format", i.format).put("body", i.body).put("count", i.count).put("entries", i.entries);
             byte[] info = about.toString().getBytes(StandardCharsets.UTF_8);
             byte[] small = thumb(i.id);
-            w.add(info, photo(i), small == null ? new byte[0] : small);
+            w.add(info, read(i.file), small == null ? new byte[0] : small);
         }
         w.finish();
         return list.size();
@@ -254,7 +292,7 @@ final class Vault {
             if (!format.isEmpty() && !format.equals("pdf") && !format.equals("docx")) throw new IOException("unknown file");
             if (!have.add(same(taken, text, who, mark) + format + number)) continue;
             if (format.isEmpty()) add(e[1], e[2], text, number, who, mark, taken);
-            else addFile(e[1], e[2], text, o.optString("body"), who, mark, taken, format, o.optInt("count"));
+            else saveFile(0, e[1], e[2], text, o.optString("body"), who, mark, taken, format, o.optInt("count"), o.optString("entries"));
             n++;
         }
         return n;

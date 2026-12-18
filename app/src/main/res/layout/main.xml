@@ -105,20 +105,30 @@
             android:background="@drawable/bg_input" android:gravity="top|start" android:hint="اكتب بيانات الصورة هنا (اختياري)"
             android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:maxLines="4" android:padding="14dp"
             android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" />
-        <EditText android:id="@+id/seriesDigits" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp"
-            android:background="@drawable/bg_input" android:hint="الرقم (اختياري)" android:imeOptions="actionDone" android:inputType="text|textNoSuggestions"
-            android:paddingHorizontal="14dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="19sp" android:textStyle="bold" />
-        <EditText android:id="@+id/seriesLink" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp"
-            android:background="@drawable/bg_input" android:hint="الصلة (اختياري)" android:imeOptions="actionDone" android:inputType="text"
-            android:paddingHorizontal="14dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:orientation="horizontal">
-            <Button android:id="@+id/seriesNext" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
-                android:background="@drawable/bg_button" android:text="التالي" android:textColor="#16202B" android:textSize="17sp" android:textStyle="bold" />
-            <Button android:id="@+id/seriesFinish" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:layout_marginStart="12dp"
-                android:background="@drawable/bg_button" android:text="الانتهاء والمشاركة" android:textColor="#16202B" android:textSize="16sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <EditText android:id="@+id/seriesDigits" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_input" android:hint="الرقم (اختياري)" android:imeOptions="actionDone" android:inputType="text|textNoSuggestions"
+                android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+            <EditText android:id="@+id/seriesLink" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="10dp"
+                android:background="@drawable/bg_input" android:hint="الصلة (اختياري)" android:imeOptions="actionDone" android:inputType="text"
+                android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textColorHint="#99FFFFFF" android:textSize="17sp" android:textStyle="bold" />
         </LinearLayout>
-        <Button android:id="@+id/seriesRedo" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="10dp"
-            android:background="@drawable/bg_chip" android:text="إعادة التصوير" android:textColor="#FFFFFF" android:textSize="15sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <Button android:id="@+id/seriesPrevious" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_chip" android:padding="0dp" android:text="السابق" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+            <Button android:id="@+id/seriesNext" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_button" android:padding="0dp" android:text="التالي" android:textColor="#16202B" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <Button android:id="@+id/seriesFinish" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_button" android:padding="0dp" android:text="الانتهاء والمشاركة" android:textColor="#16202B" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <Button android:id="@+id/seriesRedo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_chip" android:padding="0dp" android:text="إعادة التصوير" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
+            <Button android:id="@+id/seriesDelete" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="10dp"
+                android:background="@drawable/bg_chip" android:padding="0dp" android:text="حذف الصورة" android:textColor="#FF8A80" android:textSize="14sp" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/archive" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -177,6 +187,10 @@
                 android:background="@drawable/bg_button" android:text="مشاركة" android:textColor="#16202B" android:textSize="16sp" android:textStyle="bold" />
             <Button android:id="@+id/detailOpen" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="12dp"
                 android:background="@drawable/bg_chip" android:text="فتح" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <Button android:id="@+id/detailEdit" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/bg_chip" android:text="تعديل" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
             <Button android:id="@+id/detailDelete" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="12dp"
                 android:background="@drawable/bg_chip" android:text="حذف" android:textColor="#FF8A80" android:textSize="16sp" android:textStyle="bold" />
         </LinearLayout>
