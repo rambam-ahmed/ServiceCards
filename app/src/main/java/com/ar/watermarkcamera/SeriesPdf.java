@@ -18,9 +18,9 @@ import java.util.List;
 
 /** Draws a series as an A4 PDF: the same right-to-left table as the Word file. Sizes are in points. */
 final class SeriesPdf {
-    private static final int W = 595, H = 842, M = 28, PAD = 6, PHOTO = 150, BOTTOM = H - 40;
+    private static final int W = 595, H = 842, M = 28, PAD = 6, PHOTO = 152, ROW = SeriesDocx.ROW, BOTTOM = H - 40;
     /** Serial, text, photo, relation; they add up to the page width without its margins. */
-    private static final int[] WIDTHS = {30, 205, PHOTO + 2 * PAD, 142};
+    private static final int[] WIDTHS = {30, 203, PHOTO + 2 * PAD, 142};
 
     private final PdfDocument doc = new PdfDocument();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(), picture = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -118,11 +118,10 @@ final class SeriesPdf {
 
     /** Text taller than the space left carries on in the same row on the next page. */
     private void row(int n, SeriesDocx.Row r, int side) throws Exception {
-        StaticLayout text = text(r.text, WIDTHS[1] - 2 * PAD, 16, true, Layout.Alignment.ALIGN_CENTER);
-        StaticLayout link = text(r.link, WIDTHS[3] - 2 * PAD, 16, true, Layout.Alignment.ALIGN_CENTER);
+        StaticLayout text = fitted(r.text, WIDTHS[1] - 2 * PAD);
+        StaticLayout link = fitted(r.link, WIDTHS[3] - 2 * PAD);
         StaticLayout serial = text("" + n, WIDTHS[0], 13, true, Layout.Alignment.ALIGN_CENTER);
-        int photo = PHOTO + 2 * PAD;
-        if (y + photo > BOTTOM) nextPage();
+        if (y + ROW > BOTTOM) nextPage();
         int textLine = 0, linkLine = 0;
         boolean first = true;
         while (first || textLine < text.getLineCount() || linkLine < link.getLineCount()) {
@@ -130,7 +129,7 @@ final class SeriesPdf {
             float room = BOTTOM - y - 2 * PAD;
             int textEnd = fit(text, textLine, room), linkEnd = fit(link, linkLine, room);
             float textH = height(text, textLine, textEnd), linkH = height(link, linkLine, linkEnd);
-            float h = Math.max(Math.max(textH, linkH) + 2 * PAD, first ? photo : 0);
+            float h = Math.max(Math.max(textH, linkH) + 2 * PAD, first ? ROW : 0);
             if (first) {
                 c.save();
                 c.translate(left(0), y + (h - serial.getHeight()) / 2f);
@@ -150,6 +149,16 @@ final class SeriesPdf {
             linkLine = linkEnd;
             first = false;
         }
+    }
+
+    /** 16 point text, made smaller only when long words would push the fourth photo off the page. */
+    private static StaticLayout fitted(String s, int width) {
+        StaticLayout l = null;
+        for (int size = 16; size >= 9; size--) {
+            l = text(s, width, size, true, Layout.Alignment.ALIGN_CENTER);
+            if (l.getHeight() <= ROW - 2 * PAD) break;
+        }
+        return l;
     }
 
     private static int fit(StaticLayout l, int from, float room) {

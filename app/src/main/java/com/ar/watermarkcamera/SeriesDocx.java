@@ -19,7 +19,9 @@ final class SeriesDocx {
     static final String[] HEADS = {"م", "البيان", "الصورة", "الصلة"};
     /** Column widths in twentieths of a point; together they fill an A4 page with half-inch margins. */
     private static final int[] WIDTHS = {620, 3846, 3300, 2700};
-    private static final int PHOTO = 1_905_000; // EMU, about 5.3 cm
+    private static final int PHOTO = 1_930_400; // EMU, 152 points
+    /** Row height in points. Four rows and the headings fill a page, and a fifth does not fit. */
+    static final int ROW = 168;
 
     private static final String NS = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
             + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
@@ -72,16 +74,27 @@ final class SeriesDocx {
         b.append("</w:tr>");
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
-            b.append("<w:tr>");
+            b.append("<w:tr><w:trPr><w:trHeight w:val=\"").append(ROW * 20).append("\" w:hRule=\"atLeast\"/></w:trPr>");
             cell(b, 0, null, para("" + (i + 1), "center", true, 26));
-            cell(b, 1, null, para(r.text, "center", true, 32));
+            cell(b, 1, null, para(r.text, "center", true, size(r.text, WIDTHS[1])));
             cell(b, 2, null, photo(i + 1));
-            cell(b, 3, null, para(r.link, "center", true, 32));
+            cell(b, 3, null, para(r.link, "center", true, size(r.link, WIDTHS[3])));
             b.append("</w:tr>");
         }
         return b.append("</w:tbl><w:p/><w:sectPr><w:footerReference w:type=\"default\" r:id=\"rIdF\"/><w:pgSz w:w=\"11906\" w:h=\"16838\"/>")
                 .append("<w:pgMar w:top=\"720\" w:right=\"720\" w:bottom=\"720\" w:left=\"720\" w:header=\"400\" w:footer=\"400\" w:gutter=\"0\"/><w:bidi/></w:sectPr>")
                 .append("</w:body></w:document>").toString();
+    }
+
+    /** Half-points: 16 point text, made smaller only when long words would push the fourth photo off the page. */
+    private static int size(String s, int column) {
+        float room = column / 20f - 12;
+        for (int pt = 16; pt > 9; pt--) {
+            int lines = 0;
+            for (String l : s.split("\n", -1)) lines += Math.max(1, (int) Math.ceil(l.length() * pt * 0.56f / room));
+            if (lines * pt * 1.3f <= ROW - 12) return pt * 2;
+        }
+        return 18;
     }
 
     private static void cell(StringBuilder b, int column, String shade, String body) {
