@@ -16,10 +16,10 @@ final class SeriesDocx {
         Row(String text, String link, byte[] jpeg) { this.text = text; this.link = link; this.jpeg = jpeg; }
     }
 
-    static final String[] HEADS = {"مسلسل", "البيان", "الصورة", "الصلة"};
+    static final String[] HEADS = {"م", "البيان", "الصورة", "الصلة"};
     /** Column widths in twentieths of a point; together they fill an A4 page with half-inch margins. */
-    private static final int[] WIDTHS = {1150, 3250, 3850, 2216};
-    private static final int PHOTO = 2_290_000; // EMU, about 6.4 cm
+    private static final int[] WIDTHS = {620, 3846, 3300, 2700};
+    private static final int PHOTO = 1_905_000; // EMU, about 5.3 cm
 
     private static final String NS = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
             + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
@@ -68,15 +68,15 @@ final class SeriesDocx {
                 .append("<w:bottom w:w=\"80\" w:type=\"dxa\"/><w:right w:w=\"100\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>");
         for (int w : WIDTHS) b.append("<w:gridCol w:w=\"").append(w).append("\"/>");
         b.append("</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>");
-        for (int i = 0; i < HEADS.length; i++) cell(b, i, "E3E9EE", para(HEADS[i], "center", true, 22));
+        for (int i = 0; i < HEADS.length; i++) cell(b, i, "E3E9EE", para(HEADS[i], "center", true, 24));
         b.append("</w:tr>");
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             b.append("<w:tr>");
             cell(b, 0, null, para("" + (i + 1), "center", true, 26));
-            cell(b, 1, null, para(r.text, "start", false, 24));
+            cell(b, 1, null, para(r.text, "center", true, 32));
             cell(b, 2, null, photo(i + 1));
-            cell(b, 3, null, para(r.link, "start", false, 24));
+            cell(b, 3, null, para(r.link, "center", true, 32));
             b.append("</w:tr>");
         }
         return b.append("</w:tbl><w:p/><w:sectPr><w:footerReference w:type=\"default\" r:id=\"rIdF\"/><w:pgSz w:w=\"11906\" w:h=\"16838\"/>")
@@ -90,10 +90,9 @@ final class SeriesDocx {
         b.append("<w:vAlign w:val=\"center\"/></w:tcPr>").append(body).append("</w:tc>");
     }
 
-    /** "start" is the right-hand side, because the paragraph itself is right to left. */
     private static String para(String s, String align, boolean bold, int size) {
         String look = "<w:rPr>" + (bold ? "<w:b/><w:bCs/>" : "") + "<w:sz w:val=\"" + size + "\"/><w:szCs w:val=\"" + size + "\"/>";
-        StringBuilder b = new StringBuilder("<w:p><w:pPr><w:bidi/>" + (align.equals("start") ? "" : "<w:jc w:val=\"" + align + "\"/>") + "</w:pPr>");
+        StringBuilder b = new StringBuilder("<w:p><w:pPr><w:bidi/><w:jc w:val=\"" + align + "\"/></w:pPr>");
         String[] lines = s.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) b.append("<w:r><w:br/></w:r>");

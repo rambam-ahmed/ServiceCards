@@ -174,7 +174,7 @@ public class MainActivity extends ComponentActivity {
         markView.mark.size = prefs.getInt("size", 25);
         markView.mark.alpha = prefs.getInt("alpha", 35);
         markView.mark.color = prefs.getInt("color", 0xFFFFFFFF);
-        chip.setText(markView.mark.text);
+        showWord(markView.mark.text);
         buildColors();
 
         word.setText(markView.mark.text);
@@ -220,7 +220,7 @@ public class MainActivity extends ComponentActivity {
         // Off until an unfinished series from last time has been looked for.
         startSeries.setEnabled(false);
         startSeries.setOnClickListener(v -> {
-            if (!closePanel()) return;
+            closePanel();
             series.start();
         });
         save = findViewById(R.id.save);
@@ -231,11 +231,12 @@ public class MainActivity extends ComponentActivity {
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(Editable e) { showSaveState(); }
         };
+        Digits.join(word, caption, requester);
         caption.addTextChangedListener(changes);
         requester.addTextChangedListener(changes);
         findViewById(R.id.search).setOnClickListener(v -> archive.open());
         findViewById(R.id.share).setOnClickListener(v -> {
-            if (photo != null) share(photo, caption.getText().toString(), photoTaken);
+            if (photo != null) share(photo, Words.joinDigits(caption.getText().toString()), photoTaken);
         });
         findViewById(R.id.again).setOnClickListener(v -> leaveReview());
         findViewById(R.id.grant).setOnClickListener(v -> {
@@ -253,8 +254,7 @@ public class MainActivity extends ComponentActivity {
                     else { backAt = now; toast("الصورة لم تُحفظ بعد. اضغط رجوع مرة أخرى لإلغائها"); }
                 } else if (archive.back()) return;
                 else if (review.getVisibility() == View.VISIBLE) leaveReview();
-                else if (panel.getVisibility() == View.VISIBLE && !prefs.getString("text", "").isEmpty()
-                        && !markView.mark.text.trim().isEmpty()) closePanel();
+                else if (panel.getVisibility() == View.VISIBLE && prefs.contains("text")) closePanel();
                 else if (series.back()) return;
                 else finish();
             }
@@ -429,6 +429,8 @@ public class MainActivity extends ComponentActivity {
 
     // ---- watermark panel ----
 
+    private void showWord(String t) { chip.setText(t.isEmpty() ? "بدون علامة مائية" : t); }
+
     void hidePanel() { panel.setVisibility(View.GONE); }
 
     void openPanel() {
@@ -437,23 +439,17 @@ public class MainActivity extends ComponentActivity {
         panel.setVisibility(View.VISIBLE);
     }
 
-    /** Returns false when the word is still missing. */
-    private boolean closePanel() {
-        String t = word.getText().toString().trim();
-        if (t.isEmpty()) {
-            word.setError("اكتب الكلمة أولاً");
-            word.requestFocus();
-            return false;
-        }
+    /** An empty word is fine: the photo then carries only the date. */
+    private void closePanel() {
+        String t = Words.joinDigits(word.getText().toString().trim());
         markView.mark.text = t;
         markView.invalidate();
-        chip.setText(t);
+        showWord(t);
         prefs.edit().putString("text", t).putInt("size", markView.mark.size)
                 .putInt("alpha", markView.mark.alpha)
                 .putInt("color", markView.mark.color).apply();
         hideKeyboard();
         panel.setVisibility(View.GONE);
-        return true;
     }
 
     private void buildColors() {
@@ -522,12 +518,11 @@ public class MainActivity extends ComponentActivity {
     /** Puts the photo and its text in the encrypted archive, and stays here so it can still be shared. */
     private void saveRecord() {
         if (photo == null || saving) return;
-        final String text = caption.getText().toString().trim(), who = requester.getText().toString().trim();
-        if (text.isEmpty()) {
-            caption.setError("اكتب البيانات أولاً حتى تستطيع البحث بها");
-            caption.requestFocus();
-            return;
+        for (EditText f : new EditText[]{caption, requester}) {
+            String s = f.getText().toString(), j = Words.joinDigits(s);
+            if (!j.equals(s)) f.setText(j);
         }
+        final String text = caption.getText().toString().trim(), who = requester.getText().toString().trim();
         hideKeyboard();
         saving = true;
         showSaveState();
@@ -622,7 +617,6 @@ public class MainActivity extends ComponentActivity {
         reviewImage.setImageBitmap(null);
         caption.setText("");
         requester.setText("");
-        caption.setError(null);
         if (unsaved) background(vault::clearDraft);
     }
 

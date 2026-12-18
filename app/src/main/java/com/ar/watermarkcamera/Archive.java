@@ -44,7 +44,7 @@ final class Archive {
                 v.findViewById(R.id.rowImage).setClipToOutline(true);
             }
             Vault.Item it = found.get(i);
-            ((TextView) v.findViewById(R.id.rowText)).setText(it.text);
+            ((TextView) v.findViewById(R.id.rowText)).setText(it.text.isEmpty() ? "بدون بيانات" : it.text);
             ((TextView) v.findViewById(R.id.rowDate)).setText((it.isFile() ? kind(it) + "\n" : "") + Watermark.dateTimeText(it.taken)
                     + (it.who.isEmpty() ? "" : "  |  طالب البيان: " + it.who));
             ((ImageView) v.findViewById(R.id.rowImage)).setImageBitmap(thumb(it.id));
@@ -64,6 +64,7 @@ final class Archive {
         date = a.findViewById(R.id.detailDate);
         who = a.findViewById(R.id.detailWho);
         mark = a.findViewById(R.id.detailMark);
+        Digits.join(query);
         ListView list = a.findViewById(R.id.results);
         list.setAdapter(adapter);
         list.setOnItemClickListener((p, x, i, id) -> show(found.get(i)));
@@ -131,7 +132,7 @@ final class Archive {
     }
 
     private void filter() {
-        String q = query.getText().toString();
+        String q = Words.joinDigits(query.getText().toString());
         found = new ArrayList<>();
         boolean every = q.trim().isEmpty();
         int total = 0;

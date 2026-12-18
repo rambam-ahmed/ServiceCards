@@ -18,9 +18,9 @@ import java.util.List;
 
 /** Draws a series as an A4 PDF: the same right-to-left table as the Word file. Sizes are in points. */
 final class SeriesPdf {
-    private static final int W = 595, H = 842, M = 28, PAD = 6, PHOTO = 182, BOTTOM = H - 40;
+    private static final int W = 595, H = 842, M = 28, PAD = 6, PHOTO = 150, BOTTOM = H - 40;
     /** Serial, text, photo, relation; they add up to the page width without its margins. */
-    private static final int[] WIDTHS = {50, 175, PHOTO + 2 * PAD, 120};
+    private static final int[] WIDTHS = {30, 205, PHOTO + 2 * PAD, 142};
 
     private final PdfDocument doc = new PdfDocument();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), shade = new Paint(), picture = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -118,8 +118,8 @@ final class SeriesPdf {
 
     /** Text taller than the space left carries on in the same row on the next page. */
     private void row(int n, SeriesDocx.Row r, int side) throws Exception {
-        StaticLayout text = text(r.text, WIDTHS[1] - 2 * PAD, 12, false, Layout.Alignment.ALIGN_NORMAL);
-        StaticLayout link = text(r.link, WIDTHS[3] - 2 * PAD, 12, false, Layout.Alignment.ALIGN_NORMAL);
+        StaticLayout text = text(r.text, WIDTHS[1] - 2 * PAD, 16, true, Layout.Alignment.ALIGN_CENTER);
+        StaticLayout link = text(r.link, WIDTHS[3] - 2 * PAD, 16, true, Layout.Alignment.ALIGN_CENTER);
         StaticLayout serial = text("" + n, WIDTHS[0], 13, true, Layout.Alignment.ALIGN_CENTER);
         int photo = PHOTO + 2 * PAD;
         if (y + photo > BOTTOM) nextPage();

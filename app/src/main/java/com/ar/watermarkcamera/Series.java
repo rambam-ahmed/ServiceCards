@@ -55,6 +55,7 @@ final class Series {
         finish = a.findViewById(R.id.seriesFinish);
         redo = a.findViewById(R.id.seriesRedo);
         barFinish = a.findViewById(R.id.seriesBarFinish);
+        Digits.join(text, link);
         next.setOnClickListener(x -> next());
         finish.setOnClickListener(x -> askFinish());
         barFinish.setOnClickListener(x -> askFinish());
@@ -88,7 +89,6 @@ final class Series {
         image.setImageBitmap(picture);
         text.setText(e.text);
         link.setText(e.link);
-        text.setError(null);
         refresh();
     }
 
@@ -110,21 +110,13 @@ final class Series {
     private void take() {
         if (!writing || entries.isEmpty()) return;
         Entry e = entries.get(entries.size() - 1);
-        e.text = text.getText().toString().trim();
-        e.link = link.getText().toString().trim();
-    }
-
-    private boolean complete() {
-        if (!writing) return true;
-        take();
-        if (!entries.get(entries.size() - 1).text.isEmpty()) return true;
-        text.setError("اكتب البيانات أولاً");
-        text.requestFocus();
-        return false;
+        e.text = Words.joinDigits(text.getText().toString().trim());
+        e.link = Words.joinDigits(link.getText().toString().trim());
     }
 
     private void next() {
-        if (busy || !complete()) return;
+        if (busy) return;
+        take();
         act.hideKeyboard();
         writing = false;
         image.setImageBitmap(null);
@@ -249,11 +241,13 @@ final class Series {
     // ---- the file ----
 
     private void askFinish() {
-        if (busy || entries.isEmpty() || !complete()) return;
+        if (busy || entries.isEmpty()) return;
+        take();
         act.hideKeyboard();
         save();
         EditText title = field("اسم الملف (اختياري)"), who = field("طالب البيان (لا يُشارك)");
         title.setId(R.id.seriesTitle);
+        Digits.join(title, who);
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(20 * act.getResources().getDisplayMetrics().density);
@@ -282,7 +276,7 @@ final class Series {
         act.toast("جارٍ إنشاء الملف…");
         final List<Entry> all = new ArrayList<>(entries);
         final long now = System.currentTimeMillis();
-        final String title = name.trim().isEmpty() ? "سلسلة " + Watermark.dateText(now) : name.trim(), who = requester.trim();
+        final String title = name.trim().isEmpty() ? "سلسلة " + Watermark.dateText(now) : Words.joinDigits(name.trim()), who = Words.joinDigits(requester.trim());
         act.background(() -> {
             byte[] made = null;
             try {

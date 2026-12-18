@@ -194,7 +194,9 @@ final class Vault {
         i.format = o.optString("format");
         i.body = o.optString("body");
         i.count = o.optInt("count");
-        i.plain = Words.plain(i.text + " " + i.body + " " + i.who + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
+        // Numbers saved with spaces by older versions are found both ways.
+        String said = i.text + "\n" + i.body + "\n" + i.who, joined = Words.joinDigits(said);
+        i.plain = Words.plain(said + (joined.equals(said) ? "" : "\n" + joined) + " " + i.mark + " " + Watermark.dateTimeText(i.taken));
         return i;
     }
 

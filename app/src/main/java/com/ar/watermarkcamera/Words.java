@@ -20,6 +20,30 @@ final class Words {
         return b.toString();
     }
 
+    /** The next run of spaces that has a digit on both sides, as {start, end}, or null. A new line is not a space here. */
+    static int[] gap(CharSequence s, int from) {
+        for (int i = Math.max(1, from); i < s.length(); i++) {
+            if (!space(s.charAt(i)) || !Character.isDigit(s.charAt(i - 1))) continue;
+            int end = i;
+            while (end < s.length() && space(s.charAt(end))) end++;
+            if (end < s.length() && Character.isDigit(s.charAt(end))) return new int[]{i, end};
+            i = end;
+        }
+        return null;
+    }
+
+    /** Spaces, and the invisible direction marks some keyboards add around numbers. */
+    private static boolean space(char c) {
+        return c == ' ' || c == '\t' || c == '\u00A0' || c == '\u202F' || c >= '\u2000' && c <= '\u200F' || c >= '\u2066' && c <= '\u2069';
+    }
+
+    /** "1 2 3" becomes "123"; everything else stays as it is. */
+    static String joinDigits(String s) {
+        StringBuilder b = new StringBuilder(s);
+        for (int[] g = gap(b, 0); g != null; g = gap(b, g[0])) b.delete(g[0], g[1]);
+        return b.toString();
+    }
+
     /** True when every word of the query appears somewhere in the text, in any order. */
     static boolean match(String plainText, String query) {
         boolean any = false;

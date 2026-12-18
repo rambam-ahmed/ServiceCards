@@ -29,9 +29,16 @@ printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string n
 adb shell mkdir -p /data/data/$P/shared_prefs; adb push mark.xml /data/data/$P/shared_prefs/mark.xml
 adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -RF /data/data/$P"
 adb shell am start -W -n $P/.MainActivity; sleep 10
-tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Second" "Son"
+tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; words "Second%s0%s1%s2%s3%sab%s4%s5" "Son%s7%s8%s9"; shot 40-digits
+tap seriesNext; sleep 3; tap shutter; sleep 8; tap done; sleep 6; shot 41-empty-entry
+tap seriesFinish; sleep 2; tap button2; sleep 8; shot 42-word; adb shell input keyevent 4; sleep 2
+tap series; sleep 3
+for n in 1 2 3 4 5; do tap shutter; sleep 8; tap done; sleep 6; words "Second%sperson%s1%s2%s3%s4%s5%s6%s7%s8%s9" "Son%s$n"; [ $n = 5 ] || tap seriesNext; sleep 3; done
 tap seriesFinish; sleep 2; tap button1; sleep 8; adb shell input keyevent 4; sleep 2
-tap start; sleep 2; tap search; sleep 3; tap row; sleep 2
+mkdir -p shots/made; rm -rf shots/made/*; adb pull /data/data/$P/cache/share shots/made
+tap word; adb shell input keyevent 123; for n in $(seq 30); do adb shell input keyevent 67; done; tap start; sleep 2; shot 43-no-word
+tap shutter; sleep 8; tap done; sleep 6; tap save; sleep 4; shot 44-saved-empty; tap again; sleep 2
+tap search; sleep 3; shot 45-list; tap query; adb shell input text "1%s2%s3%s4%s5"; sleep 2; adb shell input keyevent 4; sleep 1; shot 46-digit-search; tap row; sleep 2
 # ---- backup, delete, restore ----
 tap closeDetail; sleep 1; tap backup; sleep 2; tapn 'class="android.widget.EditText"[^>]*password="true"' 0; adb shell input text "testpass1"; adb shell input keyevent 61; adb shell input text "testpass1"; sleep 1; shot 32-backup
 tap button1; sleep 5; shot 33-backup-save; tapn 'text="(SAVE|Save)"' 0; sleep 10; shot 34-backup-done
