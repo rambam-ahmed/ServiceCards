@@ -58,7 +58,7 @@ jobs:
           target: google_apis
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: TEST_APK=app/build/outputs/apk/debug/app-debug.apk timeout 1100 bash test/run.sh
+          script: ONLY=${{ contains(github.event.head_commit.message, '[restore]') && 'restore' || 'all' }} TEST_APK=app/build/outputs/apk/debug/app-debug.apk timeout 1100 bash test/run.sh
       - name: Commit APK back to branch
         run: |
           git config user.name "github-actions"
