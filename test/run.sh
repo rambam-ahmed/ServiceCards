@@ -23,14 +23,15 @@ PY
 ); echo "tapn $1 $2 $xy"; adb shell input tap $xy; }
 words(){ tap seriesText; sleep 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 4; sleep 1; tap seriesLink; sleep 1; adb shell input text "$2"; sleep 1; adb shell input keyevent 4; sleep 1; }
 if [ "$ONLY" = quick ]; then
-rm -rf shots/quick; mkdir -p shots/quick
-adb shell am start -W -n $P/.MainActivity; sleep 8
-S=/data/data/$P/cache/share
-shot q1-panel; tap showDate; sleep 1; shot q2-date-off; tap start; sleep 2; shot q3-camera
-tap shutter; sleep 8; shot q4-adjust; tap done; sleep 6; tap share; sleep 4; adb pull $S shots/quick/off; adb shell input keyevent 4; sleep 2; tap save; sleep 3
-adb shell am force-stop $P; adb shell rm -rf $S; adb shell am start -W -n $P/.MainActivity; sleep 8; shot q5-still-off
-tap series; sleep 3; tap shutter; sleep 8; tap done; sleep 6; tap seriesFinish; sleep 2; tap button1; sleep 8; adb pull $S shots/quick/series; adb shell input keyevent 4; sleep 2
-adb shell rm -rf $S; tap showDate; sleep 1; shot q6-on-again; tap start; sleep 2; tap shutter; sleep 8; tap done; sleep 6; tap share; sleep 4; adb pull $S shots/quick/on
+rm -rf shots/quick; mkdir -p shots/quick; S=/data/data/$P/cache/share
+adb shell am start -W -n $P/.MainActivity; sleep 8; tap start; sleep 2; shot q1-camera
+tap noPhoto; sleep 2; tap caption; adb shell input text "No%sphoto%sperson"; adb shell input keyevent 4; sleep 1
+tap number; adb shell input text "1234"; sleep 1; adb shell input keyevent 4; sleep 1; shot q2-short
+tap number; adb shell input text "5%s6%s7%s8%s9%s0%s1%s2%s3%s4"; sleep 2; adb shell input keyevent 4; sleep 1; shot q3-fourteen
+tap number; adb shell input text "5"; sleep 2; adb shell input keyevent 4; sleep 1; shot q4-fifteen; adb shell input keyevent 67; tap number; adb shell input keyevent 123; adb shell input keyevent 67; sleep 1; adb shell input keyevent 4; sleep 1
+tap save; sleep 3; shot q5-saved; tap share; sleep 3; shot q6-share-text; adb shell input keyevent 4; sleep 2
+tap again; sleep 2; tap search; sleep 3; shot q7-list; tap row; sleep 3; shot q8-record; tap detailEdit; sleep 3; shot q9-edit; tap again; sleep 2
+tap series; sleep 3; tap seriesNoPhoto; sleep 2; tap seriesDigits; adb shell input text "12345678901234"; sleep 1; adb shell input keyevent 4; sleep 1; shot q10-series-ok
 exit 0
 fi
 if [ "$ONLY" = restore ]; then

@@ -245,6 +245,18 @@ public class MainActivity extends ComponentActivity {
         caption.addTextChangedListener(changes);
         requester.addTextChangedListener(changes);
         number.addTextChangedListener(changes);
+        IdCheck.watch(number, findViewById(R.id.numberCheck));
+        findViewById(R.id.noPhoto).setOnClickListener(v -> {
+            if (busy || shot != null || photo != null || series.active()) return;
+            final long now = System.currentTimeMillis();
+            showReview(new byte[0], null, now, "", "", "", "");
+            caption.requestFocus();
+            // Kept like a photo's draft, so the words survive the app being closed.
+            background(() -> {
+                try { vault.saveDraft(new byte[0], "", now); }
+                catch (Exception e) { Log.e("ARCamera", "draft failed", e); }
+            });
+        });
         findViewById(R.id.search).setOnClickListener(v -> archive.open());
         findViewById(R.id.share).setOnClickListener(v -> {
             if (photo != null) share(photo, Words.joinDigits(Words.withNumber(caption.getText().toString().trim(), number.getText().toString().trim())), photoTaken);
@@ -507,6 +519,7 @@ public class MainActivity extends ComponentActivity {
         savedId = 0;
         savedText = savedNumber = savedWho = "";
         reviewImage.setImageBitmap(picture);
+        reviewImage.setVisibility(jpeg.length > 0 ? View.VISIBLE : View.INVISIBLE);
         caption.setText(text);
         number.setText(digits);
         requester.setText(who);
@@ -524,7 +537,7 @@ public class MainActivity extends ComponentActivity {
         if (it.isFile()) { series.edit(it); return; }
         background(() -> {
             try {
-                final Bitmap b = forScreen(jpeg);
+                final Bitmap b = jpeg.length == 0 ? null : forScreen(jpeg);
                 runOnUiThread(() -> {
                     if (photo != null || shot != null || series.active()) return;
                     showReview(jpeg, b, it.taken, it.mark, it.text, it.number, it.who);
@@ -598,6 +611,7 @@ public class MainActivity extends ComponentActivity {
     }
 
     private static byte[] thumbnail(byte[] jpeg) throws IOException {
+        if (jpeg.length == 0) return new byte[0];
         Bitmap b = forScreen(jpeg);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Bitmap.createScaledBitmap(b, 240, 240, true).compress(Bitmap.CompressFormat.JPEG, 85, out);
@@ -622,7 +636,7 @@ public class MainActivity extends ComponentActivity {
             if (!vault.hasDraft()) return;
             byte[] jpeg = vault.draftPhoto();
             JSONObject info = vault.draftInfo();
-            Bitmap b = forScreen(jpeg);
+            Bitmap b = jpeg.length == 0 ? null : forScreen(jpeg);
             String text = info.getString("text"), digits = info.optString("number"), who = info.optString("who"), mark = info.optString("mark");
             long taken = info.getLong("taken");
             runOnUiThread(() -> {
@@ -642,8 +656,8 @@ public class MainActivity extends ComponentActivity {
         if (same) { closeReview(); return; }
         hideKeyboard();
         show(new AlertDialog.Builder(this)
-                .setTitle(savedId == 0 ? "الصورة لم تُحفظ" : "التعديل لم يُحفظ")
-                .setMessage(savedId == 0 ? "لو خرجت الآن ستُحذف الصورة وبياناتها." : "لو خرجت الآن سيبقى النص القديم في الأرشيف.")
+                .setTitle(savedId == 0 ? photo.length == 0 ? "البيانات لم تُحفظ" : "الصورة لم تُحفظ" : "التعديل لم يُحفظ")
+                .setMessage(savedId == 0 ? photo.length == 0 ? "لو خرجت الآن ستُحذف هذه البيانات." : "لو خرجت الآن ستُحذف الصورة وبياناتها." : "لو خرجت الآن سيبقى النص القديم في الأرشيف.")
                 .setPositiveButton("البقاء", null)
                 .setNegativeButton("خروج بدون حفظ", (d, w) -> closeReview()));
     }
@@ -664,8 +678,18 @@ public class MainActivity extends ComponentActivity {
 
     /** Sends the picture as a picture and the words as real text (the caption in WhatsApp). */
     void share(byte[] jpeg, String words, long taken) {
+        if (jpeg.length == 0) { shareText(words.trim()); return; }
         String name = "AR_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(taken)) + ".jpg";
         hand(jpeg, name, "image/jpeg", words.trim(), false);
+    }
+
+    /** Data without a photo goes out as plain text. */
+    private void shareText(String words) {
+        hideKeyboard();
+        if (words.isEmpty()) { toast("لا توجد بيانات للمشاركة"); return; }
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, words);
+        try { startActivity(Intent.createChooser(send, "مشاركة البيانات")); }
+        catch (ActivityNotFoundException e) { toast("لا يوجد تطبيق للمشاركة"); }
     }
 
     private static String mime(String format) {

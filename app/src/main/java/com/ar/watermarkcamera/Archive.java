@@ -167,7 +167,7 @@ final class Archive {
         shown = it;
         shownJpeg = null;
         text.setText(it.isFile() ? it.text + "\n" + kind(it) + "\n\n" + it.body : Words.withNumber(it.text, it.number));
-        ((TextView) act.findViewById(R.id.detailTitle)).setText(it.isFile() ? "بيانات الملف" : "بيانات الصورة");
+        ((TextView) act.findViewById(R.id.detailTitle)).setText(it.isFile() ? "بيانات الملف" : "البيانات");
         openFile.setVisibility(it.isFile() ? View.VISIBLE : View.GONE);
         who.setText("طالب البيان: " + it.who);
         who.setVisibility(it.who.isEmpty() ? View.GONE : View.VISIBLE);
@@ -180,11 +180,12 @@ final class Archive {
         act.background(() -> {
             try {
                 byte[] j = vault.photo(it);
-                Bitmap b = it.isFile() ? null : MainActivity.forScreen(j);
+                Bitmap b = it.isFile() || j.length == 0 ? null : MainActivity.forScreen(j);
                 act.runOnUiThread(() -> {
                     if (shown != it) return;
                     shownJpeg = j;
                     image.setImageBitmap(b);
+                    if (!it.isFile() && j.length == 0) image.setVisibility(View.GONE);
                 });
             } catch (Exception | OutOfMemoryError e) {
                 Log.e("ARCamera", "photo failed", e);

@@ -69,6 +69,7 @@ final class Series {
         noPhoto = a.findViewById(R.id.seriesNoPhoto);
         noPhoto.setOnClickListener(x -> addWithoutPhoto());
         Digits.join(text, digits, link);
+        IdCheck.watch(digits, a.findViewById(R.id.seriesDigitsCheck));
         next.setOnClickListener(x -> next());
         finish.setOnClickListener(x -> askFinish());
         barFinish.setOnClickListener(x -> askFinish());
@@ -181,6 +182,7 @@ final class Series {
         String kind = editing != 0 ? "تعديل السلسلة: " : "سلسلة مرتبطة: ";
         screen.setVisibility(active && writing ? View.VISIBLE : View.GONE);
         bar.setVisibility(active ? View.VISIBLE : View.GONE);
+        act.findViewById(R.id.noPhoto).setVisibility(active ? View.GONE : View.VISIBLE);
         boolean photo = index >= entries.size() || entries.get(index).hasPhoto();
         number.setText(kind + "رقم " + (index + 1) + (entries.size() > 1 ? " من " + entries.size() : "") + (photo ? "" : " (بدون صورة)"));
         redo.setText(photo ? "إعادة التصوير" : "التقاط صورة");
