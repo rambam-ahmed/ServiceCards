@@ -192,6 +192,25 @@ input[type=file]{display:none}
 .ctbl .ta{color:#2563eb;font-weight:800}.ctbl .tb{color:#ea580c;font-weight:800}
 .ctbl small{display:block;color:var(--muted);direction:ltr;text-align:right;font-size:10.5px;line-height:1.6}
 .cwrap{max-height:520px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.hdrop{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface2);border-radius:14px;padding:13px 14px;font:inherit;font-weight:800;font-size:15px;color:var(--text);cursor:pointer}
+.hdrop small{margin-inline-start:auto;color:var(--muted);font-size:12px;font-weight:700}
+.hdrop .chev{transform:rotate(-90deg);transition:transform .2s;width:18px;height:18px;color:var(--muted)}
+.hdrop.on .chev{transform:rotate(90deg)}.hdrop.on{border-color:var(--brand)}
+.hscroll{max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.hrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--border)}
+.hrow:last-child{border-bottom:0}.hrow.open{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.hrow .d{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.hrow .t{flex:1;min-width:0}.hrow .t b{display:block;direction:ltr;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.hrow .t small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow button{border:1px solid var(--border);background:var(--surface);border-radius:10px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);flex:0 0 auto}
+.hrow button .i{width:17px;height:17px}
+.gsgrp{border:1px solid var(--border);border-radius:14px;margin-top:12px;overflow:hidden}
+.gsgrp .gh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border-inline-start:4px solid var(--op)}
+.gsgrp .gh b{direction:ltr;font-variant-numeric:tabular-nums}.gsgrp .gh .btn{margin-inline-start:auto}
+.gsit{padding:9px 12px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.8}
+.gsit .n{font-weight:900;direction:ltr;display:inline-block;font-size:14px}
+.gsit mark{background:#ffe5c2;color:inherit;border-radius:4px;padding:0 2px}
+.gsit small{color:var(--muted)}
 .hitem{border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-top:10px;background:var(--surface2)}
 .hitem .top{display:flex;align-items:center;gap:8px}.hitem .top b{flex:1;font-size:15.5px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .hitem .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.7}
@@ -260,10 +279,18 @@ input[type=file]{display:none}
     <div class="prog" id="prog"></div>
   </div>
   <div id="results"></div>
-  <div class="card" id="histCard">
-    <div class="sec-title"><span class="dot"></span>📚 التحليلات المحفوظة <span style="margin-inline-start:auto;color:var(--muted);font-size:12px" id="histCount"></span></div>
-    <input class="inp" id="histSearch" placeholder="بحث برقم أو اسم…" style="margin-bottom:4px">
-    <div id="histList"></div>
+  <div class="card" id="histCard" style="padding:12px">
+    <button class="hdrop" id="histToggle"><span>📚 التحليلات المحفوظة</span><small id="histCount"></small><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <div id="histPanel" style="display:none">
+      <input class="inp" id="histSearch" placeholder="🔍 ابحث في المحفوظ برقم أو اسم…" style="margin:10px 0 6px">
+      <div id="histList" class="hscroll"></div>
+    </div>
+  </div>
+  <div class="card" id="gsCard" style="display:none">
+    <div class="sec-title"><span class="dot"></span>🔎 بحث في الشيتات المحفوظة</div>
+    <div class="note" style="margin-bottom:10px">ابحث عن أي رقم داخل كل الشيتات المحفوظة — بالرقم أو الاسم أو الرقم القومي (ID).</div>
+    <div style="display:flex;gap:8px"><input class="inp" id="gsQ" placeholder="رقم / اسم / رقم قومي" enterkeyhint="search"><button class="btn btn-primary btn-sm" id="gsGo" style="flex:0 0 auto;padding:0 16px">بحث</button></div>
+    <div id="gsRes"></div>
   </div>
   <div class="card note">
     <div class="sec-title"><span class="dot"></span>ملاحظات</div>
@@ -401,7 +428,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.1</div>
+    <div class="ver" id="verLine">v4.2</div>
   </div>
 </section>
 </main>
@@ -1718,14 +1745,15 @@ function histSave(){return KV.set('hist_index',JSON.stringify(HIST));}
 function histLoad(){return KV.get('hist_index').then(function(v){try{HIST=JSON.parse(v||'[]')||[];}catch(e){HIST=[];}renderHist();});}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function histSig(A){var S=A.summary;return [A.group.target,A.group.format.id,S.total,S.from,S.to].join('|');}
-async function storeAnalysis(o,g,subs){
+var GSC={};
+async function storeAnalysis(o,g,subs){GSC={};
   var A=o.A,S=A.summary,sig=histSig(A),old=HIST.filter(function(h){return h.sig===sig;})[0];
   var id=old?old.id:newId();o.id=id;
   if(old&&old.extra&&!o.extra.length){o.extra=old.extra;}
   var data={group:{key:g.key,target:g.target,format:{id:g.format.id,label:g.format.label},header:g.header,rows:g.rows,files:g.files},
     subs:(subs||[]).filter(function(x){return x.msisdn===g.target;})};
   await KV.set('hist_data_'+id,JSON.stringify(data));
-  var meta={id:id,sig:sig,t:Date.now(),number:S.number,operator:S.operator,fmt:g.format.id,name:S.name||'',from:S.from,to:S.to,total:S.total,
+  var meta={id:id,sig:sig,t:Date.now(),number:S.number,operator:S.operator,fmt:g.format.id,name:S.name||'',nid:S.nid?String(S.nid):'',from:S.from,to:S.to,total:S.total,
     linked:S.linked,towers:S.towers,files:S.files,base:o.base,chat:old?old.chat||0:0,extra:o.extra||[]};
   HIST=HIST.filter(function(h){return h.id!==id;});HIST.unshift(meta);await histSave();
 }
@@ -1747,22 +1775,75 @@ async function openHist(id,thenAsk){
 }
 async function delHist(id){
   var m=histMeta(id);if(!m||!confirm('حذف تحليل '+m.number+' ومحادثته من الذاكرة؟'))return;
-  await KV.del('hist_data_'+id);await KV.del('hist_chat_'+id);
+  await KV.del('hist_data_'+id);await KV.del('hist_chat_'+id);delete GSC[id];
   HIST=HIST.filter(function(h){return h.id!==id;});await histSave();
   outputs=outputs.filter(function(o){return o.id!==id;});renderResults([]);renderCtx();onCtx();renderHist();toast('🗑️ تم الحذف');
 }
 function fmtStamp(ms){var d=new Date(ms),z=function(n){return('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
 function renderHist(){
-  var q=($('histSearch').value||'').trim().toLowerCase();
-  var list=HIST.filter(function(h){return !q||(h.number+' '+h.name+' '+h.operator+' '+h.files).toLowerCase().indexOf(q)>=0;});
-  $('histCount').textContent=HIST.length?HIST.length+' تحليل':'';
+  var q=normAr(($('histSearch').value||'').trim());
+  var list=HIST.filter(function(h){return !q||normAr(h.number+' '+h.name+' '+(h.nid||'')+' '+h.operator+' '+h.files).indexOf(q)>=0;});
+  $('histCount').textContent=HIST.length?'('+HIST.length+')':'(فارغ)';
   var openIds=outputs.map(function(o){return o.id;});
   $('histList').innerHTML=list.length?list.map(function(h){var op=openIds.indexOf(h.id)>=0;
-    return '<div class="hitem'+(op?' open':'')+'" style="border-inline-start:4px solid '+(OPC[h.fmt]||'#d7263d')+'"><div class="top"><b>📱 '+esc(h.number)+'</b><span class="opb" style="--op:'+(OPC[h.fmt]||'#d7263d')+'">'+esc(h.operator)+'</span></div>'+
-      '<div class="sub">'+(h.name?'👤 '+esc(h.name)+'<br>':'')+'📅 '+(h.from!=null?CDR.fmtDate(h.from)+' ← '+CDR.fmtDate(h.to):'—')+' • '+h.total+' سجل • '+h.linked+' رقم مرتبط<br>💾 حُفظ: '+fmtStamp(h.t)+(h.chat?' • <span class="memtag">💬 '+h.chat+' رسالة محفوظة</span>':'')+(op?' • <span class="memtag">مفتوح</span>':'')+'</div>'+
-      '<div class="row"><button class="btn btn-primary btn-sm" data-h="open" data-id="'+h.id+'">'+ICON('eye')+' فتح</button><button class="btn btn-soft btn-sm" data-h="ask" data-id="'+h.id+'">'+ICON('bot')+' المحادثة</button><button class="btn btn-soft btn-sm" style="flex:0 0 auto;color:var(--danger)" data-h="del" data-id="'+h.id+'">'+ICON('trash')+'</button></div></div>';}).join('')
+    return '<div class="hrow'+(op?' open':'')+'"><i class="d" style="background:'+(OPC[h.fmt]||'#d7263d')+'"></i><div class="t"><b>'+esc(h.number)+'</b><small>'+esc(h.operator)+(h.name?' • '+esc(h.name):'')+' • '+h.total+' سجل'+(h.chat?' • 💬'+h.chat:'')+'</small></div>'+
+      '<button data-h="open" data-id="'+h.id+'" title="فتح">'+ICON('eye')+'</button><button data-h="ask" data-id="'+h.id+'" title="المحادثة">'+ICON('bot')+'</button><button data-h="del" data-id="'+h.id+'" title="حذف" style="color:var(--danger)">'+ICON('trash')+'</button></div>';}).join('')
     :'<div class="empty" style="padding:12px">'+(HIST.length?'لا توجد نتائج':'لا توجد تحليلات محفوظة بعد — أي ملف تحلله يُحفظ هنا تلقائياً')+'</div>';
 }
+function normAr(t){return String(t||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ');}
+$('histToggle').onclick=function(){var on=this.classList.toggle('on');$('histPanel').style.display=on?'block':'none';if(on)renderHist();};
+/* ---------- global search in saved sheets ---------- */
+function qNum(d){if(/^20\d{10}$/.test(d))return '0'+d.slice(2);if(/^1[0125]\d{8}$/.test(d))return '0'+d;return d;}
+async function gsData(id){if(GSC[id])return GSC[id];var raw=await KV.get('hist_data_'+id);if(!raw)return null;GSC[id]=JSON.parse(raw);return GSC[id];}
+function hl(text,q,isNum){text=String(text||'');if(!q)return esc(text);
+  if(isNum){var i=text.indexOf(q);return i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(q)+'</mark>'+esc(text.slice(i+q.length));}
+  var n=normAr(text),j=n.indexOf(q);if(j<0||n.length!==text.toLowerCase().length)return esc(text);return esc(text.slice(0,j))+'<mark>'+esc(text.slice(j,j+q.length))+'</mark>'+esc(text.slice(j+q.length));}
+var gsLast='';
+async function globalSearch(){
+  var raw=($('gsQ').value||'').trim();if(!raw)return;
+  var compact=raw.replace(/[\s\-+]/g,''),isNum=/^\d+$/.test(compact);
+  if(isNum&&compact.length<4)return toast('اكتب 4 أرقام على الأقل');if(!isNum&&normAr(raw).length<2)return toast('اكتب حرفين على الأقل');
+  var qn=isNum?qNum(compact):normAr(raw);
+  $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+HIST.length+' شيت…</div>';await sleep(20);
+  var groups=[],total=0,L=['🔎 نتيجة البحث عن: '+raw];
+  for(var h of HIST){
+    var d=await gsData(h.id);if(!d)continue;
+    var sub=(d.subs||[])[0]||{},ownerNid=String(h.nid||sub.nid||''),owner=false;
+    if(isNum)owner=h.number.indexOf(qn)>=0||ownerNid.indexOf(compact)>=0;else owner=normAr(h.name||sub.name).indexOf(qn)>=0;
+    var hits={},order=[];
+    d.group.rows.forEach(function(r){var c=r.rec;if(!c.other)return;
+      var num=CDR.localNum(String(c.other)),nid=String(c.oNid||''),nm=c.oName||'',ok;
+      if(isNum)ok=num.indexOf(qn)>=0||(compact.length>=6&&nid.indexOf(compact)>=0);else ok=nm&&normAr(nm).indexOf(qn)>=0;
+      if(!ok)return;
+      var e=hits[num];if(!e){e=hits[num]={num:num,names:{},nids:{},calls:0,voice:0,sms:0,out:0,inc:0,sec:0,first:null,last:null};order.push(e);}
+      e.calls++;if(c.voice)e.voice++;if(c.sms)e.sms++;if(c.dir==='OUT')e.out++;else e.inc++;e.sec+=c.dur||0;
+      if(nm)e.names[nm]=1;if(nid&&nid!=='0')e.nids[nid]=1;
+      if(c.ts!=null){if(e.first==null||c.ts<e.first)e.first=c.ts;if(e.last==null||c.ts>e.last)e.last=c.ts;}
+    });
+    if(!owner&&!order.length)continue;
+    order.sort(function(a,b){return b.calls-a.calls;});total+=order.length;
+    groups.push({h:h,owner:owner,ownerNid:ownerNid,sub:sub,hits:order});
+  }
+  if(!groups.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">لا توجد نتائج لـ «'+esc(raw)+'» في الشيتات المحفوظة</div>';return;}
+  var html='<div style="margin-top:10px;font-weight:800;font-size:13px">✔ وُجد في <b style="color:var(--brand)">'+groups.length+'</b> شيت • '+total+' رقم مطابق</div>';
+  groups.forEach(function(G){var h=G.h,c=OPC[h.fmt]||'#d7263d';
+    L.push('','📱 شيت '+h.number+' ('+h.operator+')'+(h.name?' — '+h.name:''));
+    html+='<div class="gsgrp" style="--op:'+c+'"><div class="gh"><div><b>📱 '+esc(h.number)+'</b> <span class="opb" style="--op:'+c+'">'+esc(h.operator)+'</span>'+(h.name?'<div style="font-size:11.5px;color:var(--muted)">'+esc(h.name)+'</div>':'')+'</div><button class="btn btn-soft btn-sm" data-gs="'+h.id+'">'+ICON('eye','width:15px;height:15px')+' فتح</button></div>';
+    if(G.owner){html+='<div class="gsit">👤 <b>صاحب الشيت نفسه يطابق البحث</b><br><span class="n">'+hl(h.number,isNum?qn:'',isNum)+'</span>'+(h.name?' — '+hl(h.name,isNum?'':qn,false):'')+(G.ownerNid?'<br><small>الرقم القومي: </small>'+hl(G.ownerNid,isNum?compact:'',true):'')+'</div>';L.push('   👤 صاحب الشيت: '+h.number+(h.name?' — '+h.name:'')+(G.ownerNid?' • ID '+G.ownerNid:''));}
+    G.hits.slice(0,100).forEach(function(e){var nm=Object.keys(e.names).join(' / '),ni=Object.keys(e.nids).join(' / ');
+      html+='<div class="gsit"><span class="n">'+hl(e.num,isNum?qn:'',true)+'</span>'+(nm?' — '+hl(nm,isNum?'':qn,false):'')+(ni?'<br><small>الرقم القومي: </small>'+hl(ni,isNum?compact:'',true):'')+
+        '<br><small>'+e.calls+' سجل • 📞 '+e.voice+' مكالمة • ✉️ '+e.sms+' رسالة • ↑ صادر '+e.out+' / ↓ وارد '+e.inc+' • '+Math.round(e.sec/60)+' دقيقة<br>من '+dtm(e.first)+' إلى '+dtm(e.last)+'</small></div>';
+      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+' | '+e.calls+' سجل ('+e.voice+' مكالمة، '+e.sms+' رسالة) صادر '+e.out+' / وارد '+e.inc+' | آخر: '+dtm(e.last));});
+    if(G.hits.length>100)html+='<div class="gsit"><small>… و'+(G.hits.length-100)+' رقم آخر — حدّد البحث أكثر</small></div>';
+    html+='</div>';});
+  html+='<div class="acts" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-gc="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft btn-sm" data-gc="share">'+ICON('share')+' مشاركة</button></div>';
+  gsLast=L.join('\n');$('gsRes').innerHTML=html;
+}
+$("gsGo").onclick=function(){if(ROLE!=="admin")return;globalSearch();};
+$('gsQ').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();globalSearch();}});
+$('gsRes').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-gs'))openHist(b.getAttribute('data-gs'));
+  else if(b.getAttribute('data-gc')==='copy')copy(gsLast);else if(b.getAttribute('data-gc')==='share')share(gsLast);};
 $('histSearch').oninput=renderHist;
 $('histList').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-id'),a=b.getAttribute('data-h');
   if(a==='open')openHist(id);else if(a==='ask')openHist(id,true);else if(a==='del')delHist(id);};
@@ -2285,7 +2366,7 @@ if(ROLE==='user'){
 }else if(ROLE==='public'){
   $('devCard').style.display='block';
 }else{
-  $('navUsers').style.display='';$('subTitle').innerHTML='نسخة المدير <span class="adminTag">ADMIN</span>';
+  $('navUsers').style.display='';$('gsCard').style.display='';$('subTitle').innerHTML='نسخة المدير <span class="adminTag">ADMIN</span>';
   document.title='A-R Admin';
   var USERS=[];try{USERS=JSON.parse(localStorage.getItem('ar_admin_users')||'[]');}catch(e){}
   var saveUsers=function(){try{localStorage.setItem('ar_admin_users',JSON.stringify(USERS));}catch(e){}};
