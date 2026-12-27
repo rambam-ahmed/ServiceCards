@@ -170,6 +170,28 @@ input[type=file]{display:none}
 .dvr-res{text-align:center;border-radius:16px;padding:16px;background:var(--surface2);border:1px solid var(--border);margin-top:14px}
 .dvr-res .big{font-size:26px;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums;margin:6px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dvr-res .lbl{color:var(--muted);font-size:13px}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cside{border:1.5px solid var(--sc);border-radius:16px;padding:10px;background:color-mix(in srgb,var(--sc) 6%,var(--surface));min-width:0}
+.cside h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px;color:var(--sc)}
+.cside h3 .ab{width:26px;height:26px;border-radius:9px;background:var(--sc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.cside h3 small{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:11px}
+.cchip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:6px 8px;margin-bottom:6px;font-size:12.5px;font-weight:800;direction:ltr;justify-content:space-between}
+.cchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cchip button{border:0;background:none;color:var(--danger);font-size:16px;line-height:1;padding:0 2px;cursor:pointer}
+.cside .btn{width:100%;margin-top:4px;font-size:12px;padding:8px 4px}
+.cempty{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 2px}
+.pick{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.pick input{width:20px;height:20px;accent-color:var(--brand)}.pick b{direction:ltr;display:block;text-align:right}.pick small{color:var(--muted);font-size:11.5px}
+.pick.dis{opacity:.45;pointer-events:none}
+.cstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.cstat div{background:var(--surface2);border-radius:12px;padding:10px 6px;text-align:center}.cstat b{display:block;font-size:20px}.cstat small{font-size:11px;color:var(--muted)}
+.ctbl{width:100%;border-collapse:collapse;font-size:12px}
+.ctbl th{background:var(--surface3);padding:7px 5px;text-align:right;font-size:11.5px;position:sticky;top:0}
+.ctbl td{border-bottom:1px solid var(--border);padding:7px 5px;vertical-align:top}
+.ctbl td.n{direction:ltr;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctbl .ta{color:#2563eb;font-weight:800}.ctbl .tb{color:#ea580c;font-weight:800}
+.ctbl small{display:block;color:var(--muted);direction:ltr;text-align:right;font-size:10.5px;line-height:1.6}
+.cwrap{max-height:520px;overflow:auto;border:1px solid var(--border);border-radius:12px}
 .hitem{border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-top:10px;background:var(--surface2)}
 .hitem .top{display:flex;align-items:center;gap:8px}.hitem .top b{flex:1;font-size:15.5px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .hitem .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.7}
@@ -209,6 +231,7 @@ input[type=file]{display:none}
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-cmp" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
@@ -272,6 +295,22 @@ input[type=file]{display:none}
       <button class="btn btn-primary" id="send"><svg class="i" style="transform:scaleX(-1)"><use href="#i-send"/></svg></button>
     </div>
   </div>
+</section>
+
+<section class="page" id="p-cmp">
+  <div class="card">
+    <div class="sec-title"><span class="dot"></span>مقارنة الأرقام المشتركة (A ↔ B)</div>
+    <div class="note" style="margin-bottom:12px">ضع شيتاً أو أكثر في كل جهة، ويستخرج التطبيق الأرقام التي تواصلت مع الجهتين (مكالمات فقط — بعد استبعاد الرسائل والبيانات)، مثل Duplicate Values في Excel.</div>
+    <div class="cmpgrid">
+      <div class="cside" style="--sc:#2563eb" id="cA"></div>
+      <div class="cside" style="--sc:#ea580c" id="cB"></div>
+    </div>
+    <input type="file" id="cmpFiles" multiple accept=".xlsx,.xlsm,.csv,*/*" style="display:none">
+    <div class="field" style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px"><input type="checkbox" id="cmpDirect" checked style="width:18px;height:18px;accent-color:var(--brand)"> إظهار الاتصال المباشر بين أرقام A وأرقام B</label></div>
+    <button class="btn btn-primary btn-block" id="cmpGo"><svg class="i"><use href="#i-cmp"/></svg> قارن واستخرج الأرقام المشتركة</button>
+    <div class="prog" id="cmpProg"></div>
+  </div>
+  <div id="cmpRes"></div>
 </section>
 
 <section class="page" id="p-dvr">
@@ -362,14 +401,15 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.0</div>
+    <div class="ver" id="verLine">v4.1</div>
   </div>
 </section>
 </main>
 
 <nav class="nav">
   <button class="on" data-p="p-an"><svg class="i"><use href="#i-chart"/></svg>التحليل</button>
-  <button data-p="p-ai"><svg class="i"><use href="#i-bot"/></svg>المساعد الذكي</button>
+  <button data-p="p-ai"><svg class="i"><use href="#i-bot"/></svg>المساعد</button>
+  <button data-p="p-cmp"><svg class="i"><use href="#i-cmp"/></svg>مقارنة</button>
   <button data-p="p-dvr"><svg class="i"><use href="#i-clock"/></svg>DVR</button>
   <button data-p="p-users" id="navUsers" style="display:none"><svg class="i"><use href="#i-users"/></svg>المستخدمون</button>
   <button data-p="p-set"><svg class="i"><use href="#i-gear"/></svg>الإعدادات</button>
@@ -1727,11 +1767,133 @@ $('histSearch').oninput=renderHist;
 $('histList').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-id'),a=b.getAttribute('data-h');
   if(a==='open')openHist(id);else if(a==='ask')openHist(id,true);else if(a==='del')delHist(id);};
 
+/* ---------- A ↔ B comparison ---------- */
+var CMP={A:[],B:[]},cmpSide='A',cmpLast=null;
+async function getOut(id){
+  var o=outputs.filter(function(x){return x.id===id;})[0];if(o)return o;
+  var m=histMeta(id),raw=await KV.get('hist_data_'+id);if(!m||!raw)return null;
+  var d=JSON.parse(raw),A=CDR.analyze(d.group,d.subs||[]);
+  return {A:A,base:m.base,extra:m.extra||[],id:id};
+}
+function renderCmp(){
+  ['A','B'].forEach(function(k){
+    var list=CMP[k];
+    $('c'+k).innerHTML='<h3><span class="ab">'+k+'</span>الجهة '+k+'<small>'+list.length+' شيت</small></h3>'+
+      (list.length?list.map(function(id){var m=histMeta(id);return '<div class="cchip"><span>'+(m?esc(m.number):'—')+'</span><button data-rm="'+id+'" data-s="'+k+'">×</button></div>';}).join('')
+        :'<div class="cempty">لم تُضف شيتات</div>')+
+      '<button class="btn btn-soft btn-sm" data-add="'+k+'">'+ICON('list','width:15px;height:15px')+' من المحفوظ</button>'+
+      '<button class="btn btn-soft btn-sm" data-up="'+k+'">'+ICON('up','width:15px;height:15px')+' رفع ملف</button>';
+  });
+}
+function cmpClick(e){var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-rm')){var k=b.getAttribute('data-s');CMP[k]=CMP[k].filter(function(x){return x!==b.getAttribute('data-rm');});renderCmp();return;}
+  if(b.hasAttribute('data-add')){cmpSide=b.getAttribute('data-add');openPicker();return;}
+  if(b.hasAttribute('data-up')){cmpSide=b.getAttribute('data-up');$('cmpFiles').value='';$('cmpFiles').click();}
+}
+$('cA').onclick=cmpClick;$('cB').onclick=cmpClick;
+function openPicker(){
+  var k=cmpSide,other=CMP[k==='A'?'B':'A'];
+  if(!HIST.length){toast('لا توجد تحليلات محفوظة — ارفع ملفاً أولاً',3000);return;}
+  openSheet('اختر شيتات للجهة '+k,HIST.map(function(h){var used=other.indexOf(h.id)>=0;
+    return '<label class="pick'+(used?' dis':'')+'"><input type="checkbox" value="'+h.id+'"'+(CMP[k].indexOf(h.id)>=0?' checked':'')+(used?' disabled':'')+'><div><b>📱 '+esc(h.number)+' <span style="color:'+(OPC[h.fmt]||'#d7263d')+';font-size:12px">'+esc(h.operator)+'</span></b><small>'+(h.name?esc(h.name)+' • ':'')+h.total+' سجل'+(used?' • موجود في الجهة الأخرى':'')+'</small></div></label>';}).join(''),
+    '<button class="btn btn-primary" data-a="pickok">✔ تم</button>');
+}
+$('shFoot').addEventListener('click',function(e){var b=e.target.closest('[data-a="pickok"]');if(!b)return;
+  CMP[cmpSide]=[].map.call(document.querySelectorAll('#shBody .pick input:checked'),function(x){return x.value;});
+  $('ov').classList.remove('on');renderCmp();});
+$('cmpFiles').onchange=async function(){
+  var fl=[].slice.call(this.files||[]);if(!fl.length)return;var k=cmpSide;
+  var cp=function(t,p){$('cmpProg').innerHTML=t;};
+  var res=await runAnalysis(fl,cp);
+  res.made.forEach(function(o){outputs.unshift(o);if(CMP[k].indexOf(o.id)<0){CMP[k==='A'?'B':'A']=CMP[k==='A'?'B':'A'].filter(function(x){return x!==o.id;});CMP[k].push(o.id);}});
+  $('cmpProg').innerHTML=(res.made.length?'<span style="color:var(--ok);font-weight:800">✔ أُضيف '+res.made.length+' رقم للجهة '+k+' وحُفظ في السجل</span>':'')+res.errors.map(function(e){return '<div class="err">⚠️ '+esc(e)+'</div>';}).join('');
+  renderCmp();renderResults([]);renderCtx();renderHist();
+};
+function dtm(ms){if(ms==null)return '';var d=new Date(ms),z=function(n){return('0'+n).slice(-2);};return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+' '+z(d.getUTCHours())+':'+z(d.getUTCMinutes());}
+function contactsOf(o){
+  var m={};
+  o.A.group.rows.forEach(function(r){var c=r.rec;
+    if(!c.voice||c.sms||!c.other)return;
+    var n=String(c.other).replace(/\D/g,'');if(n.length<8)return;
+    var e=m[n]||(m[n]={calls:0,out:0,inc:0,sec:0,first:null,last:null,names:{}});
+    e.calls++;if(c.dir==='OUT')e.out++;else e.inc++;e.sec+=c.dur||0;
+    if(c.ts!=null){if(e.first==null||c.ts<e.first)e.first=c.ts;if(e.last==null||c.ts>e.last)e.last=c.ts;}
+    if(c.oName)e.names[c.oName]=(e.names[c.oName]||0)+1;
+  });
+  return m;
+}
+function topName(objs){var t={};objs.forEach(function(o){for(var k in o)t[k]=(t[k]||0)+o[k];});var b='',bc=0;for(var k in t)if(t[k]>bc){bc=t[k];b=k;}return b;}
+$('cmpGo').onclick=async function(){
+  if(!CMP.A.length||!CMP.B.length)return toast('أضف شيتاً واحداً على الأقل في كل جهة',3000);
+  var btn=this;btn.disabled=true;$('cmpProg').innerHTML='<span class="spin"></span> جاري المقارنة…';await sleep(30);
+  try{
+    var side={A:[],B:[]};
+    for(var s of ['A','B'])for(var id of CMP[s]){var o=await getOut(id);if(o)side[s].push({id:id,num:o.A.summary.number,t:o.A.group.target,name:o.A.summary.name||'',c:contactsOf(o)});}
+    var targets={};side.A.concat(side.B).forEach(function(x){targets[x.t]=x;});
+    var all={};
+    ['A','B'].forEach(function(s){side[s].forEach(function(sh){for(var n in sh.c){(all[n]||(all[n]={A:[],B:[]}))[s].push({sh:sh,e:sh.c[n]});}});});
+    var common=[];
+    for(var n in all){var x=all[n];if(!x.A.length||!x.B.length)continue;if(targets[n])continue;
+      var sum=function(l,f){return l.reduce(function(a,y){return a+y.e[f];},0);};
+      common.push({n:n,num:CDR.localNum(n),name:topName(x.A.concat(x.B).map(function(y){return y.e.names;})),A:x.A,B:x.B,
+        ca:sum(x.A,'calls'),cb:sum(x.B,'calls'),sa:x.A.length,sb:x.B.length});}
+    common.sort(function(p,q){return (q.sa+q.sb)-(p.sa+p.sb)||(q.ca+q.cb)-(p.ca+p.cb);});
+    var direct=[];
+    if($('cmpDirect').checked){side.A.forEach(function(a){side.B.forEach(function(b){
+      var e1=a.c[b.t],e2=b.c[a.t];if(e1||e2)direct.push({a:a,b:b,e:e1||e2,from:e1?'A':'B',calls:Math.max(e1?e1.calls:0,e2?e2.calls:0)});});});}
+    cmpLast={side:side,common:common,direct:direct,at:Date.now()};renderCmpRes();
+    $('cmpProg').innerHTML='';
+  }catch(err){$('cmpProg').innerHTML='<div class="err">⚠️ '+esc(err.message||err)+'</div>';}
+  btn.disabled=false;
+};
+function cmpText(){
+  var R=cmpLast,L=[];
+  L.push('🔁 مقارنة الأرقام المشتركة (مكالمات فقط)');
+  L.push('الجهة A: '+R.side.A.map(function(x){return x.num;}).join('، '));
+  L.push('الجهة B: '+R.side.B.map(function(x){return x.num;}).join('، '));
+  L.push('عدد الأرقام المشتركة: '+R.common.length);L.push('');
+  R.common.forEach(function(c,i){
+    L.push((i+1)+') '+c.num+(c.name?' — '+c.name:''));
+    c.A.forEach(function(y){L.push('   A ← '+y.sh.num+': '+y.e.calls+' مكالمة (صادر '+y.e.out+' / وارد '+y.e.inc+') • آخر: '+dtm(y.e.last));});
+    c.B.forEach(function(y){L.push('   B ← '+y.sh.num+': '+y.e.calls+' مكالمة (صادر '+y.e.out+' / وارد '+y.e.inc+') • آخر: '+dtm(y.e.last));});
+  });
+  if(R.direct.length){L.push('');L.push('📞 اتصال مباشر بين الجهتين:');R.direct.forEach(function(d){L.push('   '+d.a.num+' ↔ '+d.b.num+': '+d.calls+' مكالمة • آخر: '+dtm(d.e.last));});}
+  return L.join('\n');
+}
+function renderCmpRes(){
+  var R=cmpLast,h='<div class="card"><div class="sec-title"><span class="dot"></span>نتيجة المقارنة</div>'+
+    '<div class="cstat"><div><b class="ta" style="color:#2563eb">'+R.side.A.length+'</b><small>شيتات A</small></div><div><b style="color:var(--brand)">'+R.common.length+'</b><small>رقم مشترك</small></div><div><b style="color:#ea580c">'+R.side.B.length+'</b><small>شيتات B</small></div></div>';
+  if(R.direct.length)h+='<div class="banner" style="margin-bottom:10px">📞<span><b>اتصال مباشر:</b> '+R.direct.map(function(d){return '<span style="direction:ltr;display:inline-block">'+esc(d.a.num)+' ↔ '+esc(d.b.num)+'</span> ('+d.calls+')';}).join('، ')+'</span></div>';
+  if(R.common.length){
+    h+='<div class="cwrap"><table class="ctbl"><tr><th>#</th><th>الرقم المشترك</th><th class="ta">A</th><th class="tb">B</th></tr>'+
+      R.common.map(function(c,i){
+        var cell=function(l){return l.map(function(y){return '<div><b>'+y.e.calls+'</b> ↔ <span style="direction:ltr;display:inline-block">'+esc(y.sh.num)+'</span><small>↑'+y.e.out+' ↓'+y.e.inc+' • '+dtm(y.e.last)+'</small></div>';}).join('');};
+        return '<tr><td>'+(i+1)+'</td><td class="n">'+esc(c.num)+(c.name?'<small style="direction:rtl">'+esc(c.name)+'</small>':'')+'</td><td>'+cell(c.A)+'</td><td>'+cell(c.B)+'</td></tr>';}).join('')+'</table></div>';
+  }else h+='<div class="empty" style="padding:14px">لا توجد أرقام مشتركة بين الجهتين في المكالمات</div>';
+  h+='<div class="acts" style="margin-top:12px"><button class="btn btn-green btn-sm" data-c="xl">'+ICON('xl')+' Excel</button><button class="btn btn-primary btn-sm" data-c="copy">'+ICON('copy')+' نسخ</button><button class="btn btn-soft btn-sm" data-c="share">'+ICON('share')+' مشاركة</button></div></div>';
+  $('cmpRes').innerHTML=h;$('cmpRes').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('cmpRes').onclick=async function(e){var b=e.target.closest('button');if(!b||!cmpLast)return;var a=b.getAttribute('data-c'),R=cmpLast;
+  if(a==='copy')copy(cmpText());else if(a==='share')share(cmpText());
+  else if(a==='xl'){
+    var shs=R.side.A.map(function(x){return ['A',x];}).concat(R.side.B.map(function(x){return ['B',x];}));
+    var cols=['م','الرقم المشترك','الاسم','عدد شيتات A','مكالمات A','عدد شيتات B','مكالمات B','الإجمالي'].concat(shs.map(function(p){return p[0]+': '+p[1].num;}));
+    var rows=R.common.map(function(c,i){var r=[i+1,c.num,c.name,c.sa,c.ca,c.sb,c.cb,c.ca+c.cb];
+      shs.forEach(function(p){var e=p[1].c[c.n];r.push(e?e.calls:'');});return r;});
+    var det=[];R.common.forEach(function(c){c.A.concat(c.B).forEach(function(y){det.push([c.num,c.name,c.A.indexOf(y)>=0?'A':'B',y.sh.num,y.sh.name,y.e.calls,y.e.out,y.e.inc,Math.round(y.e.sec/6)/10,dtm(y.e.first),dtm(y.e.last)]);});});
+    var sheets=[{name:'Common Numbers',columns:cols,headerStyle:1,rows:rows},
+      {name:'Details',columns:['الرقم المشترك','الاسم','الجهة','الشيت (الرقم المحلل)','اسم صاحب الشيت','مكالمات','صادر','وارد','دقائق','أول مكالمة','آخر مكالمة'],headerStyle:1,rows:det},
+      {name:'Sides',columns:['الجهة','الرقم المحلل','الاسم','عدد الأرقام المتصل بها (مكالمات)'],headerStyle:1,rows:shs.map(function(p){return [p[0],p[1].num,p[1].name,Object.keys(p[1].c).length];})}];
+    if(R.direct.length)sheets.push({name:'Direct A-B',columns:['رقم A','رقم B','مكالمات','صادر','وارد','آخر مكالمة'],headerStyle:1,rows:R.direct.map(function(d){return [d.a.num,d.b.num,d.calls,d.e.out,d.e.inc,dtm(d.e.last)];})});
+    var u8=await CDR.buildXlsx(sheets),d=new Date(),z=function(n){return('0'+n).slice(-2);};
+    save('A_R_COMPARE_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'.xlsx',XL,u8);
+  }};
+renderCmp();
+
 function rk(r){var c=r.rec;return JSON.stringify([c.ts,c.other,c.dir,c.service,c.dur,c.site,c.imei]);}
 
-$('go').onclick=async function(){
-  var btn=this;btn.disabled=true;btn.innerHTML='<span class="spin"></span> جاري التحليل…';
-  outputs=[];$('results').innerHTML='';
+async function runAnalysis(files,prog){
+  var made=[];
   var merged={},order=[],subs=[],errors=[],total=files.length*2;
   for(var i=0;i<files.length;i++){
     var f=files[i];prog('<span class="spin"></span> قراءة '+esc(f.name),i/total);await sleep(30);
@@ -1754,9 +1916,15 @@ $('go').onclick=async function(){
       if(order.filter(function(k){return merged[k].g.target===g.target;}).length>1)base+='_'+g.format.id;
       var o={A:A,base:base,extra:[],html:CDR.mapHtml(A)};
       try{await storeAnalysis(o,g,subs);}catch(se){console.error(se);}
-      o.xlsx=await CDR.buildXlsx(CDR.excelSheets(A).concat(o.extra));outputs.push(o);
+      o.xlsx=await CDR.buildXlsx(CDR.excelSheets(A).concat(o.extra));made.push(o);
     }catch(err){errors.push(CDR.localNum(g.target)+': '+(err&&err.message||err));}
   }
+  return {made:made,errors:errors};
+}
+$('go').onclick=async function(){
+  var btn=this;btn.disabled=true;btn.innerHTML='<span class="spin"></span> جاري التحليل…';
+  outputs=[];$('results').innerHTML='';
+  var res=await runAnalysis(files,prog),errors=res.errors;outputs=res.made;
   renderResults(errors);
   prog(outputs.length?('<span style="color:var(--ok);font-weight:800">✔ تم تحليل '+outputs.length+' رقم</span>'):'',null);
   btn.disabled=false;btn.innerHTML=ICON('chart')+' تحليل الملفات';
@@ -2168,7 +2336,7 @@ if(ROLE==='user'){
   renderUsers();
   var _sv=$('saveAi').onclick;$('saveAi').onclick=function(){_sv();fillProv();};
 }
-applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();});
+applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();});
 })();
 </script>
 </body>
