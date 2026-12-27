@@ -211,9 +211,10 @@ input[type=file]{display:none}
 .gsit .n{font-weight:900;direction:ltr;display:inline-block;font-size:14px}
 .gsit mark{background:#ffe5c2;color:inherit;border-radius:4px;padding:0 2px}
 .gsit small{color:var(--muted)}
-.kv{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
-.kv td{border:1px solid var(--border);padding:6px 8px;vertical-align:top;word-break:break-word}
-.kv td:first-child{background:var(--surface2);font-weight:800;color:var(--muted);width:32%;white-space:nowrap}
+.dirbox{border:1px dashed var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:12px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.kvt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.kvt td{border:1px solid var(--border);padding:6px 8px;vertical-align:top;word-break:break-word}
+.kvt td:first-child{background:var(--surface2);font-weight:800;color:var(--muted);width:32%;white-space:nowrap}
 .gsit details{margin-top:8px}.gsit summary{cursor:pointer;font-weight:800;color:var(--brand);font-size:12.5px}
 .recs{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
 .recs th{background:var(--surface3);padding:5px 4px;text-align:right}.recs td{border-bottom:1px solid var(--border);padding:5px 4px;vertical-align:top}
@@ -296,8 +297,15 @@ input[type=file]{display:none}
   </div>
   <div class="card" id="gsCard" style="display:none">
     <div class="sec-title"><span class="dot"></span>🔎 بحث في الشيتات المحفوظة</div>
-    <div class="note" style="margin-bottom:10px">ابحث عن أي رقم داخل كل الشيتات المحفوظة — بالرقم أو الاسم أو الرقم القومي (ID).</div>
-    <div style="display:flex;gap:8px"><input class="inp" id="gsQ" placeholder="رقم / اسم / رقم قومي" enterkeyhint="search"><button class="btn btn-primary btn-sm" id="gsGo" style="flex:0 0 auto;padding:0 16px">بحث</button></div>
+    <div class="note" style="margin-bottom:10px">ابحث عن أي رقم داخل كل الشيتات المحفوظة والملفات المستوردة — بالرقم أو الاسم أو الرقم القومي (ID) أو العنوان.</div>
+    <div class="dirbox">
+      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📇 قاعدة بيانات الأرقام المستوردة</b><button class="btn btn-soft btn-sm" id="dirMng" style="flex:0 0 auto">إدارة</button></div>
+      <div id="dirStat" style="font-size:12px;color:var(--muted);margin:4px 0 8px"></div>
+      <button class="btn btn-blue btn-block btn-sm" id="dirAdd"><svg class="i"><use href="#i-up"/></svg> استيراد ملفات Excel (الرقم + ID + العنوان فقط)</button>
+      <input type="file" id="dirFiles" multiple accept=".xlsx,.xlsm,.csv,*/*" style="display:none">
+      <div class="bar" id="dirBar"><i></i></div><div class="prog" id="dirProg"></div>
+    </div>
+    <div style="display:flex;gap:8px"><input class="inp" id="gsQ" placeholder="رقم / اسم / رقم قومي / عنوان" enterkeyhint="search"><button class="btn btn-primary btn-sm" id="gsGo" style="flex:0 0 auto;padding:0 16px">بحث</button></div>
     <div id="gsRes"></div>
   </div>
   <div class="card note">
@@ -436,7 +444,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.3</div>
+    <div class="ver" id="verLine">v4.4</div>
   </div>
 </section>
 </main>
@@ -1807,13 +1815,81 @@ function hl(text,q,isNum){text=String(text||'');if(!q)return esc(text);
   if(isNum){var i=text.indexOf(q);return i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(q)+'</mark>'+esc(text.slice(i+q.length));}
   var n=normAr(text),j=n.indexOf(q);if(j<0||n.length!==text.toLowerCase().length)return esc(text);return esc(text.slice(0,j))+'<mark>'+esc(text.slice(j,j+q.length))+'</mark>'+esc(text.slice(j+q.length));}
 var gsLast='';
-function kvTable(rows){return '<table class="kv">'+rows.filter(function(r){return r[1]!==''&&r[1]!=null;}).map(function(r){return '<tr><td>'+r[0]+'</td><td'+(r[2]?' style="direction:ltr;text-align:right"':'')+'>'+r[1]+'</td></tr>';}).join('')+'</table>';}
+/* ---------- imported numbers directory (B number + ID + address) ---------- */
+var DIRF=[],DIRC={};
+function dirLoad(){return KV.get('dir_files').then(function(v){try{DIRF=JSON.parse(v||'[]')||[];}catch(e){DIRF=[];}dirStat();});}
+function dirStat(){var n=DIRF.reduce(function(a,f){return a+f.count;},0);$('dirStat').innerHTML=DIRF.length?('📁 '+DIRF.length+' ملف • 🔢 '+n.toLocaleString('en')+' رقم مسجل'):'لا توجد ملفات مستوردة بعد — استورد أي عدد من ملفات Excel ليأخذ منها الرقم والاسم والرقم القومي والعنوان فقط ويجعلها قابلة للبحث.';}
+var DRX={num:/^(b[_ ]?number|b[_ ]?msisdn|other[_ ]?msisdn|bnumber|b[_ ]?party|called|calling|msisdn|mobile|phone|dial|رقم الطالب|رقم المطلوب|الرقم|رقم الهاتف|رقم الموبايل|رقم المحمول|التليفون)$/i,
+  nid:/(national|nid|^id$|other[_ ]?id|_id$|sub_id_val|الرقم القومي|رقم قومي|قومي)/i,addr:/(address|عنوان|addr)/i,name:/(name|اسم)/i};
+function genericExtract(sheets,out){
+  sheets.forEach(function(sh){var R=sh.rows||[];
+    for(var h=0;h<Math.min(R.length,60);h++){var row=R[h]||[],m={num:[],nid:[],addr:[],name:[]};
+      row.forEach(function(c,i){var t=String(c==null?'':c).trim();if(!t||t.length>40)return;
+        if(DRX.num.test(t))m.num.push(i);else if(DRX.nid.test(t)&&!/site|cell|imei|imsi|lac|type/i.test(t))m.nid.push(i);else if(DRX.addr.test(t)&&!/site|cell|برج/i.test(t))m.addr.push(i);else if(DRX.name.test(t)&&!/site|cell|file|sheet|activity|type|device|handset|model|maker|brand|imei|tac|vendor|جهاز/i.test(t))m.name.push(i);});
+      if(!m.num.length||(!m.nid.length&&!m.addr.length&&!m.name.length))continue;
+      var single=m.num.length===1;
+      for(var r=h+1;r<R.length;r++){var x=R[r];if(!x||!x.length)continue;
+        m.num.forEach(function(ci,k){
+          var num=CDR.normNum(CDR.str(x[ci]));if(String(num).replace(/\D/g,'').length<8)return;
+          var pick=function(arr){if(!arr.length)return '';if(single)return arr.map(function(j){return CDR.str(x[j]);}).filter(Boolean).join(' - ');return CDR.str(x[arr[Math.min(k,arr.length-1)]]);};
+          out(num,pick(m.name),pick(m.nid),pick(m.addr));});
+      }
+      return;}
+  });
+}
+async function dirImport(fl){
+  var bar=$('dirBar');bar.style.display='block';var added=0,skipped=0,errs=[];
+  for(var i=0;i<fl.length;i++){var f=fl[i];
+    $('dirProg').innerHTML='<span class="spin"></span> '+(i+1)+'/'+fl.length+' — '+esc(f.name);bar.firstChild.style.width=Math.round(i/fl.length*100)+'%';await sleep(15);
+    if(DIRF.some(function(d){return d.name===f.name&&d.size===f.size;})){skipped++;continue;}
+    try{
+      if(/\.xls$/i.test(f.name))throw new Error('صيغة xls القديمة غير مدعومة');
+      var data=await readFile(f),sheets=(typeof data==='string')?CDR.readCsv(data):await CDR.readWorkbook(data);
+      var M={},add=function(num,name,nid,addr){num=CDR.localNum(String(num));var e=M[num]||(M[num]=[{},{},{}]);
+        name=String(name||'').replace(/\?+$/,'').trim();nid=String(nid||'').replace(/\.0$/,'').trim();addr=String(addr||'').trim();
+        if(name&&name!=='-1')e[0][name]=1;if(nid&&nid!=='0'&&nid!=='-1')e[1][nid]=1;if(addr&&addr!=='-1')e[2][addr]=1;};
+      var known=false;
+      try{var ex=CDR.extract(sheets,f.name);known=ex.groups.length>0||ex.subscriberInfo.length>0;
+        ex.subscriberInfo.forEach(function(s){add(s.msisdn,s.name,s.nid,s.addr);});
+        ex.groups.forEach(function(g){g.rows.forEach(function(r){var c=r.rec;if(c.other&&(c.oName||c.oNid||c.oAddr))add(c.other,c.oName,c.oNid,c.oAddr);});});
+      }catch(e1){}
+      if(!known)genericExtract(sheets,add);
+      var recs=[];for(var n in M){var e=M[n];if(!Object.keys(e[0]).length&&!Object.keys(e[1]).length&&!Object.keys(e[2]).length)continue;recs.push([n,Object.keys(e[0]).join(' | '),Object.keys(e[1]).join(' | '),Object.keys(e[2]).join(' | ')]);}
+      if(!recs.length){errs.push(f.name+': لم يُعثر على أعمدة رقم + اسم/ID/عنوان');continue;}
+      var id=newId();await KV.set('dir_file_'+id,JSON.stringify(recs));DIRC[id]=recs;
+      DIRF.push({id:id,name:f.name,size:f.size,count:recs.length,t:Date.now()});await KV.set('dir_files',JSON.stringify(DIRF));added++;
+    }catch(err){errs.push(f.name+': '+(err&&err.message||err));}
+  }
+  bar.style.display='none';dirStat();
+  $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تم استيراد '+added+' ملف'+(skipped?' • تخطي '+skipped+' مكرر':'')+'</span>'+errs.map(function(e){return '<div class="err">⚠️ '+esc(e)+'</div>';}).join('');
+}
+$('dirAdd').onclick=function(){if(ROLE!=='admin')return;$('dirFiles').value='';$('dirFiles').click();};
+$('dirFiles').onchange=function(){var fl=[].slice.call(this.files||[]);if(fl.length)dirImport(fl);};
+$('dirMng').onclick=function(){
+  openSheet('📇 الملفات المستوردة ('+DIRF.length+')',DIRF.length?DIRF.map(function(f){return '<div class="hrow"><div class="t"><b style="direction:rtl;text-align:right">'+esc(f.name)+'</b><small>'+f.count+' رقم • '+fmtStamp(f.t)+'</small></div><button data-dd="'+f.id+'" style="color:var(--danger)">'+ICON('trash')+'</button></div>';}).join(''):'<div class="empty">لا توجد ملفات</div>',
+    DIRF.length?'<button class="btn btn-soft" data-a="dirclear" style="color:var(--danger)">'+ICON('trash')+' حذف الكل</button>':'');
+};
+$('shBody').addEventListener('click',async function(e){var b=e.target.closest('[data-dd]');if(!b)return;var id=b.getAttribute('data-dd');
+  await KV.del('dir_file_'+id);delete DIRC[id];DIRF=DIRF.filter(function(f){return f.id!==id;});await KV.set('dir_files',JSON.stringify(DIRF));dirStat();b.closest('.hrow').remove();});
+$('shFoot').addEventListener('click',async function(e){if(!e.target.closest('[data-a="dirclear"]'))return;if(!confirm('حذف كل الملفات المستوردة؟'))return;
+  for(var f of DIRF)await KV.del('dir_file_'+f.id);DIRF=[];DIRC={};await KV.set('dir_files','[]');dirStat();$('ov').classList.remove('on');});
+async function dirSearch(isNum,qn,compact){
+  var M={},order=[];
+  for(var f of DIRF){var recs=DIRC[f.id];if(!recs){try{recs=DIRC[f.id]=JSON.parse(await KV.get('dir_file_'+f.id)||'[]');}catch(e){recs=[];}}
+    for(var r of recs){var ok=isNum?(r[0].indexOf(qn)>=0||(compact.length>=6&&r[2].indexOf(compact)>=0)):(normAr(r[1]).indexOf(qn)>=0||normAr(r[3]).indexOf(qn)>=0);
+      if(!ok)continue;var e=M[r[0]];if(!e){e=M[r[0]]={num:r[0],n:{},i:{},a:{},src:{}};order.push(e);}
+      r[1].split(' | ').forEach(function(x){if(x)e.n[x]=1;});r[2].split(' | ').forEach(function(x){if(x)e.i[x]=1;});r[3].split(' | ').forEach(function(x){if(x)e.a[x]=1;});e.src[f.name]=1;}
+    if(order.length>3000)break;}
+  return order;
+}
+
+function kvTable(rows){return '<table class="kvt">'+rows.filter(function(r){return r[1]!==''&&r[1]!=null;}).map(function(r){return '<tr><td>'+r[0]+'</td><td'+(r[2]?' style="direction:ltr;text-align:right"':'')+'>'+r[1]+'</td></tr>';}).join('')+'</table>';}
 async function globalSearch(){
   var raw=($('gsQ').value||'').trim();if(!raw)return;
   var compact=raw.replace(/[\s\-+]/g,''),isNum=/^\d+$/.test(compact);
   if(isNum&&compact.length<4)return toast('اكتب 4 أرقام على الأقل');if(!isNum&&normAr(raw).length<2)return toast('اكتب حرفين على الأقل');
   var qn=isNum?qNum(compact):normAr(raw);
-  $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+HIST.length+' شيت…</div>';await sleep(20);
+  $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+HIST.length+' شيت و'+DIRF.length+' ملف مستورد…</div>';await sleep(20);
   var groups=[],total=0,L=['🔎 نتيجة البحث عن: '+raw],OWN={};
   for(var h0 of HIST){var d0=await gsData(h0.id);if(!d0)continue;var s0=(d0.subs||[])[0]||{};OWN[h0.number]={h:h0,name:h0.name||s0.name||'',nid:String(h0.nid||s0.nid||''),addr:s0.addr||'',imsi:s0.imsi||'',act:s0.act||''};}
   for(var h of HIST){
@@ -1835,8 +1911,20 @@ async function globalSearch(){
     order.sort(function(a,b){return b.calls-a.calls;});total+=order.length;
     groups.push({h:h,owner:owner,ownerNid:ownerNid,sub:sub,hits:order});
   }
-  if(!groups.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">لا توجد نتائج لـ «'+esc(raw)+'» في الشيتات المحفوظة</div>';return;}
-  var html='<div style="margin-top:10px;font-weight:800;font-size:13px">✔ وُجد في <b style="color:var(--brand)">'+groups.length+'</b> شيت • '+total+' رقم مطابق</div>';
+  var dhits=await dirSearch(isNum,qn,compact);
+  if(!groups.length&&!dhits.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">لا توجد نتائج لـ «'+esc(raw)+'» في الشيتات المحفوظة أو الملفات المستوردة</div>';return;}
+  var html='<div style="margin-top:10px;font-weight:800;font-size:13px">✔ الشيتات المحللة: <b style="color:var(--brand)">'+groups.length+'</b> شيت ('+total+' رقم) • الملفات المستوردة: <b style="color:var(--accent)">'+dhits.length+'</b> رقم</div>';
+  if(dhits.length){
+    L.push('','📇 من الملفات المستوردة:');
+    html+='<div class="gsgrp" style="--op:var(--accent)"><div class="gh"><div><b style="direction:rtl">📇 الملفات المستوردة</b><div style="font-size:11.5px;color:var(--muted)">'+dhits.length+' رقم مطابق</div></div></div>';
+    dhits.slice(0,150).forEach(function(e){var ni=Object.keys(e.i).join(' / '),nm=Object.keys(e.n).join(' / '),ad=Object.keys(e.a).join(' / '),src=Object.keys(e.src);
+      var info=Object.keys(e.i).map(CDR.nidInfo).filter(Boolean)[0];
+      html+='<div class="gsit">'+kvTable([['الرقم',hl(e.num,isNum?qn:'',true),1],['الاسم',hl(nm,isNum?'':qn,false)],['الرقم القومي',hl(ni,isNum?compact:'',true),1],
+        ['بيانات الرقم القومي',info?esc(info.birth+' • '+info.gov+' • '+info.gender):''],['العنوان',hl(ad,isNum?'':qn,false)],['المصدر',esc(src.slice(0,4).join('، ')+(src.length>4?' … (+'+(src.length-4)+')':''))]])+'</div>';
+      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+(ad?' • العنوان: '+ad:'')+' • المصدر: '+src.join('، '));});
+    if(dhits.length>150)html+='<div class="gsit"><small>… و'+(dhits.length-150)+' رقم آخر — حدّد البحث أكثر</small></div>';
+    html+='</div>';}
+
   groups.forEach(function(G){var h=G.h,c=OPC[h.fmt]||'#d7263d';
     L.push('','📱 شيت '+h.number+' ('+h.operator+')'+(h.name?' — '+h.name:''));
     html+='<div class="gsgrp" style="--op:'+c+'"><div class="gh"><div><b>📱 '+esc(h.number)+'</b> <span class="opb" style="--op:'+c+'">'+esc(h.operator)+'</span>'+(h.name?'<div style="font-size:11.5px;color:var(--muted)">'+esc(h.name)+'</div>':'')+'</div><button class="btn btn-soft btn-sm" data-gs="'+h.id+'">'+ICON('eye','width:15px;height:15px')+' فتح</button></div>';
@@ -2444,7 +2532,7 @@ if(ROLE==='user'){
   renderUsers();
   var _sv=$('saveAi').onclick;$('saveAi').onclick=function(){_sv();fillProv();};
 }
-applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();});
+applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();});if(ROLE==='admin')dirLoad();
 })();
 </script>
 </body>
