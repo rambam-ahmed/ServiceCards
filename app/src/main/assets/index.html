@@ -296,13 +296,15 @@ input[type=file]{display:none}
     </div>
   </div>
   <div class="card" id="gsCard" style="display:none">
-    <div class="sec-title"><span class="dot"></span>🔎 بحث في الشيتات المحفوظة</div>
-    <div class="note" style="margin-bottom:10px">ابحث عن أي رقم داخل كل الشيتات المحفوظة والملفات المستوردة — بالرقم أو الاسم أو الرقم القومي (ID) أو العنوان.</div>
+    <div class="sec-title"><span class="dot"></span>🔎 قاعدة البيانات والبحث</div>
+    <div class="note" style="margin-bottom:10px">قاعدة بيانات مستقلة: تُخزَّن فيها بيانات <b>الرقم والاسم والرقم القومي والعنوان فقط</b> من كل ملف ترفعه هنا أو تحلله، وتبقى حتى لو حذفت التحليلات. ابحث بالرقم أو الاسم أو الرقم القومي (ID) أو العنوان.</div>
     <div class="dirbox">
       <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📇 قاعدة بيانات الأرقام المستوردة</b><button class="btn btn-soft btn-sm" id="dirMng" style="flex:0 0 auto">إدارة</button></div>
       <div id="dirStat" style="font-size:12px;color:var(--muted);margin:4px 0 8px"></div>
       <button class="btn btn-blue btn-block btn-sm" id="dirAdd"><svg class="i"><use href="#i-up"/></svg> استيراد ملفات Excel (الرقم + ID + العنوان فقط)</button>
       <input type="file" id="dirFiles" multiple accept=".xlsx,.xlsm,.csv,*/*" style="display:none">
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-dark btn-sm" id="bkMake" style="flex:1">🔐 نسخة احتياطية</button><button class="btn btn-soft btn-sm" id="bkLoad" style="flex:1">♻️ استعادة نسخة</button></div>
+      <input type="file" id="bkFile" accept=".arbk,*/*" style="display:none">
       <div class="bar" id="dirBar"><i></i></div><div class="prog" id="dirProg"></div>
     </div>
     <div style="display:flex;gap:8px"><input class="inp" id="gsQ" placeholder="رقم / اسم / رقم قومي / عنوان" enterkeyhint="search"><button class="btn btn-primary btn-sm" id="gsGo" style="flex:0 0 auto;padding:0 16px">بحث</button></div>
@@ -444,7 +446,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.4</div>
+    <div class="ver" id="verLine">v4.5</div>
   </div>
 </section>
 </main>
@@ -1837,6 +1839,33 @@ function genericExtract(sheets,out){
       return;}
   });
 }
+function dirRecs(sheets,name,ex){
+  var M={},add=function(num,nm,nid,addr){num=CDR.localNum(String(num));if(String(num).replace(/\D/g,'').length<8)return;var e=M[num]||(M[num]=[{},{},{}]);
+    nm=String(nm||'').replace(/\?+$/,'').trim();nid=String(nid||'').replace(/\.0$/,'').trim();addr=String(addr||'').trim();
+    if(nm&&nm!=='-1')e[0][nm]=1;if(nid&&nid!=='0'&&nid!=='-1')e[1][nid]=1;if(addr&&addr!=='-1')e[2][addr]=1;};
+  var known=false;
+  try{ex=ex||CDR.extract(sheets,name);known=ex.groups.length>0||ex.subscriberInfo.length>0;
+    ex.subscriberInfo.forEach(function(s){add(s.msisdn,s.name,s.nid,s.addr);});
+    ex.groups.forEach(function(g){g.rows.forEach(function(r){var c=r.rec;if(c.other&&(c.oName||c.oNid||c.oAddr))add(c.other,c.oName,c.oNid,c.oAddr);});});
+  }catch(e1){}
+  if(!known)genericExtract(sheets,add);
+  return M;
+}
+function dirPack(M){var recs=[];for(var n in M){var e=M[n];if(!Object.keys(e[0]).length&&!Object.keys(e[1]).length&&!Object.keys(e[2]).length)continue;recs.push([n,Object.keys(e[0]).join(' | '),Object.keys(e[1]).join(' | '),Object.keys(e[2]).join(' | ')]);}return recs;}
+async function dirAddFile(name,size,M,kind){
+  if(DIRF.some(function(d){return d.name===name&&d.size===size;}))return 'dup';
+  var recs=dirPack(M);if(!recs.length)return 'empty';
+  var id=newId();await KV.set('dir_file_'+id,JSON.stringify(recs));DIRC[id]=recs;
+  DIRF.push({id:id,name:name,size:size,count:recs.length,t:Date.now(),kind:kind||'imp'});await KV.set('dir_files',JSON.stringify(DIRF));dirStat();return 'ok';
+}
+async function dirMigrate(){
+  if(ROLE!=='admin')return;var n=0;
+  for(var h of HIST){var key='تحليل '+h.number+' ('+h.id+')';if(DIRF.some(function(d){return d.size==='h:'+h.id;}))continue;
+    var raw=await KV.get('hist_data_'+h.id);if(!raw)continue;var d=JSON.parse(raw);
+    var M=dirRecs(null,'',{groups:[d.group],subscriberInfo:d.subs||[]});
+    if(await dirAddFile((d.group.files||[]).join('، ')||key,'h:'+h.id,M,'an')==='ok')n++;}
+  if(n)dirStat();
+}
 async function dirImport(fl){
   var bar=$('dirBar');bar.style.display='block';var added=0,skipped=0,errs=[];
   for(var i=0;i<fl.length;i++){var f=fl[i];
@@ -1845,28 +1874,64 @@ async function dirImport(fl){
     try{
       if(/\.xls$/i.test(f.name))throw new Error('صيغة xls القديمة غير مدعومة');
       var data=await readFile(f),sheets=(typeof data==='string')?CDR.readCsv(data):await CDR.readWorkbook(data);
-      var M={},add=function(num,name,nid,addr){num=CDR.localNum(String(num));var e=M[num]||(M[num]=[{},{},{}]);
-        name=String(name||'').replace(/\?+$/,'').trim();nid=String(nid||'').replace(/\.0$/,'').trim();addr=String(addr||'').trim();
-        if(name&&name!=='-1')e[0][name]=1;if(nid&&nid!=='0'&&nid!=='-1')e[1][nid]=1;if(addr&&addr!=='-1')e[2][addr]=1;};
-      var known=false;
-      try{var ex=CDR.extract(sheets,f.name);known=ex.groups.length>0||ex.subscriberInfo.length>0;
-        ex.subscriberInfo.forEach(function(s){add(s.msisdn,s.name,s.nid,s.addr);});
-        ex.groups.forEach(function(g){g.rows.forEach(function(r){var c=r.rec;if(c.other&&(c.oName||c.oNid||c.oAddr))add(c.other,c.oName,c.oNid,c.oAddr);});});
-      }catch(e1){}
-      if(!known)genericExtract(sheets,add);
-      var recs=[];for(var n in M){var e=M[n];if(!Object.keys(e[0]).length&&!Object.keys(e[1]).length&&!Object.keys(e[2]).length)continue;recs.push([n,Object.keys(e[0]).join(' | '),Object.keys(e[1]).join(' | '),Object.keys(e[2]).join(' | ')]);}
-      if(!recs.length){errs.push(f.name+': لم يُعثر على أعمدة رقم + اسم/ID/عنوان');continue;}
-      var id=newId();await KV.set('dir_file_'+id,JSON.stringify(recs));DIRC[id]=recs;
-      DIRF.push({id:id,name:f.name,size:f.size,count:recs.length,t:Date.now()});await KV.set('dir_files',JSON.stringify(DIRF));added++;
+      var r=await dirAddFile(f.name,f.size,dirRecs(sheets,f.name),'imp');
+      if(r==='empty')errs.push(f.name+': لم يُعثر على أعمدة رقم + اسم/ID/عنوان');else if(r==='dup')skipped++;else added++;
     }catch(err){errs.push(f.name+': '+(err&&err.message||err));}
   }
   bar.style.display='none';dirStat();
   $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تم استيراد '+added+' ملف'+(skipped?' • تخطي '+skipped+' مكرر':'')+'</span>'+errs.map(function(e){return '<div class="err">⚠️ '+esc(e)+'</div>';}).join('');
 }
+/* ---------- encrypted backup ---------- */
+function bkKey(pass,salt){var k=nacl.hash(new Uint8Array([].concat([].slice.call(new TextEncoder().encode(pass)),[].slice.call(salt))));for(var i=0;i<20000;i++)k=nacl.hash(k);return k.slice(0,32);}
+function bkDialog(title,confirmPass,cb){
+  openSheet(title,'<div class="field"><label>كلمة السر</label><input class="inp ltr" type="password" id="bkP1" autocomplete="new-password"></div>'+
+    (confirmPass?'<div class="field"><label>تأكيد كلمة السر</label><input class="inp ltr" type="password" id="bkP2" autocomplete="new-password"></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700"><input type="checkbox" id="bkHist" checked style="width:18px;height:18px;accent-color:var(--brand)"> تضمين التحليلات المحفوظة ومحادثاتها</label><div class="note" style="margin-top:8px">⚠️ احفظ كلمة السر جيداً — لا يمكن فتح النسخة بدونها.</div>':''),
+    '<button class="btn btn-primary" data-a="bkok">'+(confirmPass?'🔐 إنشاء النسخة':'♻️ استعادة')+'</button>');
+  bkDialog.cb=cb;bkDialog.confirm=confirmPass;setTimeout(function(){$('bkP1').focus();},100);
+}
+$('shFoot').addEventListener('click',function(e){if(!e.target.closest('[data-a="bkok"]'))return;
+  var p1=$('bkP1').value;if(p1.length<4)return toast('كلمة السر 4 أحرف على الأقل');
+  if(bkDialog.confirm&&p1!==$('bkP2').value)return toast('كلمتا السر غير متطابقتين');
+  var inc=bkDialog.confirm?$('bkHist').checked:false;$('ov').classList.remove('on');bkDialog.cb(p1,inc);});
+$('bkMake').onclick=function(){if(ROLE!=='admin')return;bkDialog('🔐 نسخة احتياطية مشفرة',true,async function(pass,inc){
+  try{$('dirProg').innerHTML='<span class="spin"></span> جاري إنشاء النسخة…';await sleep(30);
+    var B={v:1,app:'A-R',t:Date.now(),dir:{files:DIRF,data:{}}};
+    for(var f of DIRF)B.dir.data[f.id]=await KV.get('dir_file_'+f.id);
+    if(inc){B.hist={index:HIST,data:{},chat:{}};for(var h of HIST){B.hist.data[h.id]=await KV.get('hist_data_'+h.id);B.hist.chat[h.id]=await KV.get('hist_chat_'+h.id);}}
+    var z=new JSZip();z.file('backup.json',JSON.stringify(B));
+    var plain=await z.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}});
+    var salt=nacl.randomBytes(16),nonce=nacl.randomBytes(24),box=nacl.secretbox(plain,nonce,bkKey(pass,salt));
+    var magic=new TextEncoder().encode('ARBK1'),out=new Uint8Array(magic.length+16+24+box.length);
+    out.set(magic,0);out.set(salt,5);out.set(nonce,21);out.set(box,45);
+    var d=new Date(),zz=function(n){return('0'+n).slice(-2);};
+    save('A_R_BACKUP_'+d.getFullYear()+zz(d.getMonth()+1)+zz(d.getDate())+'_'+zz(d.getHours())+zz(d.getMinutes())+'.arbk','application/octet-stream',out);
+    $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تم إنشاء نسخة مشفرة ('+DIRF.length+' ملف'+(inc?' + '+HIST.length+' تحليل':'')+') — احتفظ بها في مكان آمن</span>';
+  }catch(err){$('dirProg').innerHTML='<div class="err">⚠️ '+esc(err.message||err)+'</div>';}
+});};
+$('bkLoad').onclick=function(){if(ROLE!=='admin')return;$('bkFile').value='';$('bkFile').click();};
+$('bkFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
+  bkDialog('♻️ استعادة: '+esc(f.name),false,async function(pass){
+    try{$('dirProg').innerHTML='<span class="spin"></span> جاري فك التشفير…';await sleep(30);
+      var u8=new Uint8Array(await f.arrayBuffer());
+      if(new TextDecoder().decode(u8.slice(0,5))!=='ARBK1')throw new Error('الملف ليس نسخة احتياطية من A-R');
+      var plain=nacl.secretbox.open(u8.slice(45),u8.slice(21,45),bkKey(pass,u8.slice(5,21)));
+      if(!plain)throw new Error('كلمة السر غير صحيحة');
+      var z=await JSZip.loadAsync(plain),B=JSON.parse(await z.file('backup.json').async('string'));
+      var nd=0,nh=0;
+      for(var f2 of (B.dir&&B.dir.files)||[]){if(DIRF.some(function(d){return d.id===f2.id||(d.name===f2.name&&d.size===f2.size);}))continue;
+        var raw=B.dir.data[f2.id];if(!raw)continue;await KV.set('dir_file_'+f2.id,raw);DIRF.push(f2);nd++;}
+      await KV.set('dir_files',JSON.stringify(DIRF));DIRC={};
+      if(B.hist){for(var h of B.hist.index){if(HIST.some(function(x){return x.id===h.id||x.sig===h.sig;}))continue;var hd=B.hist.data[h.id];if(!hd)continue;
+        await KV.set('hist_data_'+h.id,hd);if(B.hist.chat[h.id])await KV.set('hist_chat_'+h.id,B.hist.chat[h.id]);HIST.push(h);nh++;}
+        HIST.sort(function(a,b){return b.t-a.t;});await histSave();renderHist();}
+      dirStat();GSC={};
+      $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تمت الاستعادة: '+nd+' ملف بيانات'+(B.hist?' • '+nh+' تحليل':'')+' (العناصر الموجودة مسبقاً لم تتكرر)</span>';
+    }catch(err){$('dirProg').innerHTML='<div class="err">⚠️ '+esc(err.message||err)+'</div>';}
+  });};
 $('dirAdd').onclick=function(){if(ROLE!=='admin')return;$('dirFiles').value='';$('dirFiles').click();};
 $('dirFiles').onchange=function(){var fl=[].slice.call(this.files||[]);if(fl.length)dirImport(fl);};
 $('dirMng').onclick=function(){
-  openSheet('📇 الملفات المستوردة ('+DIRF.length+')',DIRF.length?DIRF.map(function(f){return '<div class="hrow"><div class="t"><b style="direction:rtl;text-align:right">'+esc(f.name)+'</b><small>'+f.count+' رقم • '+fmtStamp(f.t)+'</small></div><button data-dd="'+f.id+'" style="color:var(--danger)">'+ICON('trash')+'</button></div>';}).join(''):'<div class="empty">لا توجد ملفات</div>',
+  openSheet('📇 الملفات المستوردة ('+DIRF.length+')',DIRF.length?DIRF.map(function(f){return '<div class="hrow"><div class="t"><b style="direction:rtl;text-align:right">'+esc(f.name)+'</b><small>'+(f.kind==='an'?'🧮 من التحليل • ':'📥 مستورد • ')+f.count+' رقم • '+fmtStamp(f.t)+'</small></div><button data-dd="'+f.id+'" style="color:var(--danger)">'+ICON('trash')+'</button></div>';}).join(''):'<div class="empty">لا توجد ملفات</div>',
     DIRF.length?'<button class="btn btn-soft" data-a="dirclear" style="color:var(--danger)">'+ICON('trash')+' حذف الكل</button>':'');
 };
 $('shBody').addEventListener('click',async function(e){var b=e.target.closest('[data-dd]');if(!b)return;var id=b.getAttribute('data-dd');
@@ -1889,68 +1954,17 @@ async function globalSearch(){
   var compact=raw.replace(/[\s\-+]/g,''),isNum=/^\d+$/.test(compact);
   if(isNum&&compact.length<4)return toast('اكتب 4 أرقام على الأقل');if(!isNum&&normAr(raw).length<2)return toast('اكتب حرفين على الأقل');
   var qn=isNum?qNum(compact):normAr(raw);
-  $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+HIST.length+' شيت و'+DIRF.length+' ملف مستورد…</div>';await sleep(20);
-  var groups=[],total=0,L=['🔎 نتيجة البحث عن: '+raw],OWN={};
-  for(var h0 of HIST){var d0=await gsData(h0.id);if(!d0)continue;var s0=(d0.subs||[])[0]||{};OWN[h0.number]={h:h0,name:h0.name||s0.name||'',nid:String(h0.nid||s0.nid||''),addr:s0.addr||'',imsi:s0.imsi||'',act:s0.act||''};}
-  for(var h of HIST){
-    var d=await gsData(h.id);if(!d)continue;
-    var sub=(d.subs||[])[0]||{},ownerNid=String(h.nid||sub.nid||''),owner=false;
-    if(isNum)owner=h.number.indexOf(qn)>=0||ownerNid.indexOf(compact)>=0;else owner=normAr(h.name||sub.name).indexOf(qn)>=0;
-    var hits={},order=[];
-    d.group.rows.forEach(function(r){var c=r.rec;if(!c.other)return;
-      var num=CDR.localNum(String(c.other)),nid=String(c.oNid||''),nm=c.oName||'',ok;
-      if(isNum)ok=num.indexOf(qn)>=0||(compact.length>=6&&nid.indexOf(compact)>=0);else ok=nm&&normAr(nm).indexOf(qn)>=0;
-      if(!ok)return;
-      var e=hits[num];if(!e){e=hits[num]={num:num,names:{},nids:{},addrs:{},sites:{},recs:[],calls:0,voice:0,sms:0,out:0,inc:0,sec:0,first:null,last:null};order.push(e);}
-      if(c.oAddr)e.addrs[c.oAddr]=1;if(c.oSite)e.sites[c.oSite]=1;e.recs.push(c);
-      e.calls++;if(c.voice)e.voice++;if(c.sms)e.sms++;if(c.dir==='OUT')e.out++;else e.inc++;e.sec+=c.dur||0;
-      if(nm)e.names[nm]=1;if(nid&&nid!=='0')e.nids[nid]=1;
-      if(c.ts!=null){if(e.first==null||c.ts<e.first)e.first=c.ts;if(e.last==null||c.ts>e.last)e.last=c.ts;}
-    });
-    if(!owner&&!order.length)continue;
-    order.sort(function(a,b){return b.calls-a.calls;});total+=order.length;
-    groups.push({h:h,owner:owner,ownerNid:ownerNid,sub:sub,hits:order});
-  }
-  var dhits=await dirSearch(isNum,qn,compact);
-  if(!groups.length&&!dhits.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">لا توجد نتائج لـ «'+esc(raw)+'» في الشيتات المحفوظة أو الملفات المستوردة</div>';return;}
-  var html='<div style="margin-top:10px;font-weight:800;font-size:13px">✔ الشيتات المحللة: <b style="color:var(--brand)">'+groups.length+'</b> شيت ('+total+' رقم) • الملفات المستوردة: <b style="color:var(--accent)">'+dhits.length+'</b> رقم</div>';
-  if(dhits.length){
-    L.push('','📇 من الملفات المستوردة:');
-    html+='<div class="gsgrp" style="--op:var(--accent)"><div class="gh"><div><b style="direction:rtl">📇 الملفات المستوردة</b><div style="font-size:11.5px;color:var(--muted)">'+dhits.length+' رقم مطابق</div></div></div>';
-    dhits.slice(0,150).forEach(function(e){var ni=Object.keys(e.i).join(' / '),nm=Object.keys(e.n).join(' / '),ad=Object.keys(e.a).join(' / '),src=Object.keys(e.src);
-      var info=Object.keys(e.i).map(CDR.nidInfo).filter(Boolean)[0];
-      html+='<div class="gsit">'+kvTable([['الرقم',hl(e.num,isNum?qn:'',true),1],['الاسم',hl(nm,isNum?'':qn,false)],['الرقم القومي',hl(ni,isNum?compact:'',true),1],
-        ['بيانات الرقم القومي',info?esc(info.birth+' • '+info.gov+' • '+info.gender):''],['العنوان',hl(ad,isNum?'':qn,false)],['المصدر',esc(src.slice(0,4).join('، ')+(src.length>4?' … (+'+(src.length-4)+')':''))]])+'</div>';
-      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+(ad?' • العنوان: '+ad:'')+' • المصدر: '+src.join('، '));});
-    if(dhits.length>150)html+='<div class="gsit"><small>… و'+(dhits.length-150)+' رقم آخر — حدّد البحث أكثر</small></div>';
-    html+='</div>';}
-
-  groups.forEach(function(G){var h=G.h,c=OPC[h.fmt]||'#d7263d';
-    L.push('','📱 شيت '+h.number+' ('+h.operator+')'+(h.name?' — '+h.name:''));
-    html+='<div class="gsgrp" style="--op:'+c+'"><div class="gh"><div><b>📱 '+esc(h.number)+'</b> <span class="opb" style="--op:'+c+'">'+esc(h.operator)+'</span>'+(h.name?'<div style="font-size:11.5px;color:var(--muted)">'+esc(h.name)+'</div>':'')+'</div><button class="btn btn-soft btn-sm" data-gs="'+h.id+'">'+ICON('eye','width:15px;height:15px')+' فتح</button></div>';
-    if(G.owner){var O=OWN[h.number]||{},oi=CDR.nidInfo(O.nid);
-      var orow=[['الرقم',hl(h.number,isNum?qn:'',true),1],['الاسم',hl(O.name,isNum?'':qn,false)],['الرقم القومي',hl(O.nid,isNum?compact:'',true),1],
-        ['بيانات الرقم القومي',oi?esc(oi.birth+' • '+oi.gov+' • '+oi.gender):''],['العنوان',esc(O.addr)],['IMSI',esc(O.imsi),1],['تاريخ التفعيل',esc(O.act)],
-        ['الشبكة',esc(h.operator)],['فترة الشيت',h.from!=null?CDR.fmtDate(h.from)+' ← '+CDR.fmtDate(h.to):''],['عدد السجلات',h.total]];
-      html+='<div class="gsit">👤 <b>صاحب الشيت نفسه يطابق البحث</b>'+kvTable(orow)+'</div>';
-      L.push('   👤 صاحب الشيت: '+h.number+(O.name?' — '+O.name:'')+(O.nid?' • ID '+O.nid:'')+(O.addr?' • العنوان: '+O.addr:''));}
-    G.hits.slice(0,100).forEach(function(e){
-      var ow=OWN[e.num];
-      if(ow){if(ow.name)e.names[ow.name]=1;if(ow.nid)e.nids[ow.nid]=1;if(ow.addr)e.addrs[ow.addr]=1;}
-      var nm=Object.keys(e.names).join(' / '),ni=Object.keys(e.nids).join(' / '),ad=Object.keys(e.addrs).join(' / '),st=Object.keys(e.sites);
-      var info=Object.keys(e.nids).map(CDR.nidInfo).filter(Boolean)[0];
-      var rows=[['الرقم',hl(e.num,isNum?qn:'',true)+(ow&&ow.h.id!==h.id?' <span class="ownb">له شيت محفوظ</span>':''),1],['الاسم',hl(nm,isNum?'':qn,false)],['الرقم القومي',hl(ni,isNum?compact:'',true),1],
-        ['بيانات الرقم القومي',info?esc(info.birth+' • '+info.gov+' • '+info.gender):''],['العنوان',esc(ad)],
-        ['أبراج الطرف الآخر',esc(st.slice(0,5).join(' / ')+(st.length>5?' … (+'+(st.length-5)+')':''))],
-        ['التواصل',e.calls+' سجل • 📞 '+e.voice+' مكالمة • ✉️ '+e.sms+' رسالة'],['الاتجاه','↑ صادر '+e.out+' / ↓ وارد '+e.inc+' • '+Math.round(e.sec/60)+' دقيقة'],
-        ['الفترة',(dtm(e.first)+' ← '+dtm(e.last)),1]];
-      var rc=e.recs.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);});
-      html+='<div class="gsit">'+kvTable(rows)+'<details><summary>📋 عرض السجلات كما في الشيت ('+rc.length+')</summary><div style="overflow:auto"><table class="recs"><tr><th>التاريخ والوقت</th><th>الاتجاه</th><th>النوع</th><th>المدة</th><th>برج صاحب الشيت</th><th>برج الطرف الآخر</th></tr>'+
-        rc.slice(0,300).map(function(c){return '<tr><td class="l">'+dtm(c.ts)+'</td><td>'+(c.dir==='OUT'?'↑ صادر':'↓ وارد')+'</td><td>'+(c.sms?'رسالة':c.voice?'مكالمة':esc(c.service||''))+'</td><td class="l">'+(c.dur?Math.floor(c.dur/60)+':'+('0'+(c.dur%60)).slice(-2):'')+'</td><td>'+esc(c.site||'')+'</td><td>'+esc(c.oSite||'')+'</td></tr>';}).join('')+
-        '</table>'+(rc.length>300?'<small>… أول 300 سجل فقط</small>':'')+'</div></details></div>';
-      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+(ad?' • العنوان: '+ad:'')+' | '+e.calls+' سجل ('+e.voice+' مكالمة، '+e.sms+' رسالة) صادر '+e.out+' / وارد '+e.inc+' | من '+dtm(e.first)+' إلى '+dtm(e.last));});
-    if(G.hits.length>100)html+='<div class="gsit"><small>… و'+(G.hits.length-100)+' رقم آخر — حدّد البحث أكثر</small></div>';
-    html+='</div>';});
+  if(!DIRF.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">قاعدة البيانات فارغة — استورد ملفات أو حلّل ملفاً أولاً</div>';return;}
+  $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+DIRF.length+' ملف…</div>';await sleep(20);
+  var dhits=await dirSearch(isNum,qn,compact),L=['🔎 نتيجة البحث عن: '+raw];
+  if(!dhits.length){$('gsRes').innerHTML='<div class="empty" style="padding:14px">لا توجد نتائج لـ «'+esc(raw)+'»</div>';return;}
+  var html='<div style="margin-top:10px;font-weight:800;font-size:13px">✔ وُجد <b style="color:var(--brand)">'+dhits.length+'</b> رقم مطابق</div>';
+  dhits.slice(0,200).forEach(function(e){var ni=Object.keys(e.i).join(' / '),nm=Object.keys(e.n).join(' / '),ad=Object.keys(e.a).join(' / '),src=Object.keys(e.src);
+    var info=Object.keys(e.i).map(CDR.nidInfo).filter(Boolean)[0];
+    html+='<div class="gsgrp" style="--op:var(--accent)"><div class="gsit" style="border-top:0">'+kvTable([['الرقم',hl(e.num,isNum?qn:'',true),1],['الاسم',hl(nm,isNum?'':qn,false)],['الرقم القومي',hl(ni,isNum?compact:'',true),1],
+      ['بيانات الرقم القومي',info?esc(info.birth+' • '+info.gov+' • '+info.gender):''],['العنوان',hl(ad,isNum?'':qn,false)],['المصدر',esc(src.slice(0,4).join('، ')+(src.length>4?' … (+'+(src.length-4)+')':''))]])+'</div></div>';
+    L.push('','📱 '+e.num+(nm?'\n👤 '+nm:'')+(ni?'\n🪪 '+ni:'')+(ad?'\n📍 '+ad:''));});
+  if(dhits.length>200)html+='<div class="note" style="margin-top:8px">… و'+(dhits.length-200)+' رقم آخر — حدّد البحث أكثر</div>';
   html+='<div class="acts" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-gc="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft btn-sm" data-gc="share">'+ICON('share')+' مشاركة</button></div>';
   gsLast=L.join('\n');$('gsRes').innerHTML=html;
 }
@@ -2098,6 +2112,7 @@ async function runAnalysis(files,prog){
       var data=await readFile(f);
       var sheets=(typeof data==='string')?CDR.readCsv(data):await CDR.readWorkbook(data);
       var ex=CDR.extract(sheets,f.name);subs=subs.concat(ex.subscriberInfo);
+      if(ROLE==='admin'){try{await dirAddFile(f.name,f.size,dirRecs(sheets,f.name,ex),'an');}catch(de){}}
       ex.groups.forEach(function(g){
         var m=merged[g.key];
         if(!m){m=merged[g.key]={g:g,seen:{}};order.push(g.key);g.rows.forEach(function(r){m.seen[rk(r)]=1;});}
@@ -2532,7 +2547,7 @@ if(ROLE==='user'){
   renderUsers();
   var _sv=$('saveAi').onclick;$('saveAi').onclick=function(){_sv();fillProv();};
 }
-applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();});if(ROLE==='admin')dirLoad();
+applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();if(ROLE==='admin')dirLoad().then(dirMigrate);});
 })();
 </script>
 </body>
