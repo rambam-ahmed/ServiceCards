@@ -9,8 +9,8 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 34
-        versionCode 18
-        versionName "4.5"
+        versionCode 19
+        versionName "4.6"
     }
     signingConfigs {
         ar {
