@@ -170,6 +170,12 @@ input[type=file]{display:none}
 .dvr-res{text-align:center;border-radius:16px;padding:16px;background:var(--surface2);border:1px solid var(--border);margin-top:14px}
 .dvr-res .big{font-size:26px;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums;margin:6px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dvr-res .lbl{color:var(--muted);font-size:13px}
+.hitem{border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-top:10px;background:var(--surface2)}
+.hitem .top{display:flex;align-items:center;gap:8px}.hitem .top b{flex:1;font-size:15.5px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.hitem .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.7}
+.hitem .row{display:flex;gap:6px;margin-top:8px}.hitem .row .btn{flex:1}
+.hitem.open{border-color:var(--ok)}
+.memtag{font-size:11px;color:var(--ok);font-weight:700}
 .ver{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;direction:ltr}
 @media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.num{font-size:23px}}
 </style>
@@ -231,11 +237,17 @@ input[type=file]{display:none}
     <div class="prog" id="prog"></div>
   </div>
   <div id="results"></div>
+  <div class="card" id="histCard">
+    <div class="sec-title"><span class="dot"></span>📚 التحليلات المحفوظة <span style="margin-inline-start:auto;color:var(--muted);font-size:12px" id="histCount"></span></div>
+    <input class="inp" id="histSearch" placeholder="بحث برقم أو اسم…" style="margin-bottom:4px">
+    <div id="histList"></div>
+  </div>
   <div class="card note">
     <div class="sec-title"><span class="dot"></span>ملاحظات</div>
     • إذا احتوى الملف على أكثر من رقم يُنشأ لكل رقم ملف Excel وخريطة منفصلان.<br>
     • <b style="color:var(--warn)">البرتقالي الفاتح</b> في شيت الأرقام المرتبطة = رقم ظهر على أبراج مشتركة مع الرقم المحلَّل.<br>
     • <b>التحليل العميق</b>: يحدد آخر تواجد للرقم مقارنةً بمنطقته المعتادة، والأرقام الأكثر ارتباطاً به في موقعه الأخير، ويُحفظ PDF.<br>
+    • كل تحليل يُحفظ تلقائياً في <b>📚 التحليلات المحفوظة</b> مع محادثة المساعد الخاصة به، فلا تحتاج لرفع الملف مرة أخرى.<br>
     • التحليل يتم على الجهاز فقط، ولا يُرسَل شيء للإنترنت إلا عند استخدام المساعد الذكي.<br>
     • الحفظ في مجلد: <b>Download/A-R Sheet Analyser</b>
   </div>
@@ -249,6 +261,7 @@ input[type=file]{display:none}
       <button class="btn btn-soft btn-sm" id="clearChat" title="محادثة جديدة"><svg class="i"><use href="#i-trash"/></svg></button>
     </div>
     <div style="font-size:11.5px;color:var(--muted);margin-top:6px" id="provLine"></div>
+    <div class="memtag" style="margin-top:4px" id="memLine"></div>
   </div>
   <div id="keyBanner"></div>
   <div class="chatwrap">
@@ -349,7 +362,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v3.7</div>
+    <div class="ver" id="verLine">v4.0</div>
   </div>
 </section>
 </main>
@@ -1645,6 +1658,75 @@ $('flist').onclick=function(e){var b=e.target.closest('.x');if(b){files.splice(+
 function readFile(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(r.error);};
   if(/\.csv$/i.test(f.name))r.readAsText(f,'utf-8');else r.readAsArrayBuffer(f);});}
 function prog(t,p){$('prog').innerHTML=t;var b=$('pbar');if(p==null){b.style.display='none';}else{b.style.display='block';b.firstChild.style.width=Math.round(p*100)+'%';}}
+/* ---------- persistent storage (Android files / IndexedDB) ---------- */
+var KV=(function(){
+  var AB=window.AndroidBridge,mem={};
+  if(AB&&AB.storeWrite){return{
+    get:function(k){try{return Promise.resolve(AB.storeRead(k)||null);}catch(e){return Promise.resolve(null);}},
+    set:function(k,v){try{var r=AB.storeWrite(k,v);if(r&&String(r).indexOf('ERROR')===0)throw new Error(r);}catch(e){toast('⚠️ تعذر الحفظ: '+e.message,4000);}return Promise.resolve();},
+    del:function(k){try{AB.storeDelete(k);}catch(e){}return Promise.resolve();}};}
+  var dbp=null;
+  function db(){if(!dbp)dbp=new Promise(function(res,rej){try{var r=indexedDB.open('ar_store',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});return dbp;}
+  function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=function(){res(q&&q.result);};t.onerror=function(){rej(t.error);};});});}
+  return{
+    get:function(k){return tx('readonly',function(s){return s.get(k);}).then(function(v){return v==null?null:v;}).catch(function(){return mem[k]==null?null:mem[k];});},
+    set:function(k,v){mem[k]=v;return tx('readwrite',function(s){return s.put(v,k);}).catch(function(){});},
+    del:function(k){delete mem[k];return tx('readwrite',function(s){return s.delete(k);}).catch(function(){});}};
+})();
+var HIST=[];
+function histSave(){return KV.set('hist_index',JSON.stringify(HIST));}
+function histLoad(){return KV.get('hist_index').then(function(v){try{HIST=JSON.parse(v||'[]')||[];}catch(e){HIST=[];}renderHist();});}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function histSig(A){var S=A.summary;return [A.group.target,A.group.format.id,S.total,S.from,S.to].join('|');}
+async function storeAnalysis(o,g,subs){
+  var A=o.A,S=A.summary,sig=histSig(A),old=HIST.filter(function(h){return h.sig===sig;})[0];
+  var id=old?old.id:newId();o.id=id;
+  if(old&&old.extra&&!o.extra.length){o.extra=old.extra;}
+  var data={group:{key:g.key,target:g.target,format:{id:g.format.id,label:g.format.label},header:g.header,rows:g.rows,files:g.files},
+    subs:(subs||[]).filter(function(x){return x.msisdn===g.target;})};
+  await KV.set('hist_data_'+id,JSON.stringify(data));
+  var meta={id:id,sig:sig,t:Date.now(),number:S.number,operator:S.operator,fmt:g.format.id,name:S.name||'',from:S.from,to:S.to,total:S.total,
+    linked:S.linked,towers:S.towers,files:S.files,base:o.base,chat:old?old.chat||0:0,extra:o.extra||[]};
+  HIST=HIST.filter(function(h){return h.id!==id;});HIST.unshift(meta);await histSave();
+}
+function histMeta(id){return HIST.filter(function(h){return h.id===id;})[0];}
+async function openHist(id,thenAsk){
+  var have=outputs.filter(function(o){return o.id===id;})[0];
+  if(!have){
+    var m=histMeta(id);if(!m)return;
+    var raw=await KV.get('hist_data_'+id);if(!raw){toast('⚠️ بيانات هذا التحليل غير موجودة');return;}
+    toast('⏳ جاري فتح '+m.number+'…',1500);await sleep(30);
+    var d=JSON.parse(raw),g=d.group,A=CDR.analyze(g,d.subs||[]);
+    have={A:A,base:m.base,extra:m.extra||[],html:CDR.mapHtml(A),id:id};
+    have.xlsx=await CDR.buildXlsx(CDR.excelSheets(A).concat(have.extra));
+    outputs.unshift(have);renderResults([]);renderCtx();
+  }
+  renderHist();
+  if(thenAsk){$('ctxSel').value=String(outputs.indexOf(have));go('p-ai');await onCtx();$('q').focus();}
+  else{var el=document.querySelectorAll('#results .res')[outputs.indexOf(have)];if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+async function delHist(id){
+  var m=histMeta(id);if(!m||!confirm('حذف تحليل '+m.number+' ومحادثته من الذاكرة؟'))return;
+  await KV.del('hist_data_'+id);await KV.del('hist_chat_'+id);
+  HIST=HIST.filter(function(h){return h.id!==id;});await histSave();
+  outputs=outputs.filter(function(o){return o.id!==id;});renderResults([]);renderCtx();onCtx();renderHist();toast('🗑️ تم الحذف');
+}
+function fmtStamp(ms){var d=new Date(ms),z=function(n){return('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function renderHist(){
+  var q=($('histSearch').value||'').trim().toLowerCase();
+  var list=HIST.filter(function(h){return !q||(h.number+' '+h.name+' '+h.operator+' '+h.files).toLowerCase().indexOf(q)>=0;});
+  $('histCount').textContent=HIST.length?HIST.length+' تحليل':'';
+  var openIds=outputs.map(function(o){return o.id;});
+  $('histList').innerHTML=list.length?list.map(function(h){var op=openIds.indexOf(h.id)>=0;
+    return '<div class="hitem'+(op?' open':'')+'" style="border-inline-start:4px solid '+(OPC[h.fmt]||'#d7263d')+'"><div class="top"><b>📱 '+esc(h.number)+'</b><span class="opb" style="--op:'+(OPC[h.fmt]||'#d7263d')+'">'+esc(h.operator)+'</span></div>'+
+      '<div class="sub">'+(h.name?'👤 '+esc(h.name)+'<br>':'')+'📅 '+(h.from!=null?CDR.fmtDate(h.from)+' ← '+CDR.fmtDate(h.to):'—')+' • '+h.total+' سجل • '+h.linked+' رقم مرتبط<br>💾 حُفظ: '+fmtStamp(h.t)+(h.chat?' • <span class="memtag">💬 '+h.chat+' رسالة محفوظة</span>':'')+(op?' • <span class="memtag">مفتوح</span>':'')+'</div>'+
+      '<div class="row"><button class="btn btn-primary btn-sm" data-h="open" data-id="'+h.id+'">'+ICON('eye')+' فتح</button><button class="btn btn-soft btn-sm" data-h="ask" data-id="'+h.id+'">'+ICON('bot')+' المحادثة</button><button class="btn btn-soft btn-sm" style="flex:0 0 auto;color:var(--danger)" data-h="del" data-id="'+h.id+'">'+ICON('trash')+'</button></div></div>';}).join('')
+    :'<div class="empty" style="padding:12px">'+(HIST.length?'لا توجد نتائج':'لا توجد تحليلات محفوظة بعد — أي ملف تحلله يُحفظ هنا تلقائياً')+'</div>';
+}
+$('histSearch').oninput=renderHist;
+$('histList').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-id'),a=b.getAttribute('data-h');
+  if(a==='open')openHist(id);else if(a==='ask')openHist(id,true);else if(a==='del')delHist(id);};
+
 function rk(r){var c=r.rec;return JSON.stringify([c.ts,c.other,c.dir,c.service,c.dur,c.site,c.imei]);}
 
 $('go').onclick=async function(){
@@ -1670,13 +1752,15 @@ $('go').onclick=async function(){
     try{
       var A=CDR.analyze(g,subs);var base=CDR.fileBase(A);
       if(order.filter(function(k){return merged[k].g.target===g.target;}).length>1)base+='_'+g.format.id;
-      var o={A:A,base:base,extra:[],html:CDR.mapHtml(A)};o.xlsx=await CDR.buildXlsx(CDR.excelSheets(A));outputs.push(o);
+      var o={A:A,base:base,extra:[],html:CDR.mapHtml(A)};
+      try{await storeAnalysis(o,g,subs);}catch(se){console.error(se);}
+      o.xlsx=await CDR.buildXlsx(CDR.excelSheets(A).concat(o.extra));outputs.push(o);
     }catch(err){errors.push(CDR.localNum(g.target)+': '+(err&&err.message||err));}
   }
   renderResults(errors);
   prog(outputs.length?('<span style="color:var(--ok);font-weight:800">✔ تم تحليل '+outputs.length+' رقم</span>'):'',null);
   btn.disabled=false;btn.innerHTML=ICON('chart')+' تحليل الملفات';
-  renderCtx();
+  renderCtx();renderHist();onCtx();
 };
 
 function spark(h){
@@ -1692,7 +1776,7 @@ function renderResults(errors){
     var S=o.A.summary,X=o.A.activity,t=o.A.towers[0],c=OPC[o.A.group.format.id]||'#d7263d';
     h+='<div class="card res" style="--op:'+c+'"><div class="res-head"><span class="opb">'+esc(S.operator)+'</span>'+
       '<div class="num">'+esc(S.number)+'</div><div class="who">'+(S.name?'<span>👤 '+esc(S.name)+'</span>':'')+
-      '<span>📅 '+dt(S.from)+' ← '+dt(S.to)+'</span></div></div>'+
+      '<span>📅 '+dt(S.from)+' ← '+dt(S.to)+'</span>'+(o.id?'<span class="memtag">💾 محفوظ في الذاكرة</span>':'')+'</div></div>'+
       '<div class="stats"><div class="st"><b>'+S.total+'</b><small>سجل</small></div><div class="st"><b>'+S.out+'<span style="color:var(--muted);font-weight:500">/</span>'+S.inc+'</b><small>صادر/وارد</small></div>'+
       '<div class="st"><b>'+S.linked+'</b><small>رقم مرتبط</small></div><div class="st'+(S.commonLinked?' orange':'')+'"><b>'+S.commonLinked+'</b><small>أبراج مشتركة</small></div></div>'+
       '<div class="spark"><div class="lbl"><span>النشاط على مدار اليوم (0 ← 23)</span><span>'+S.towers+' برج • '+S.minutes+' دقيقة</span></div>'+spark(X.hours)+'</div>'+
@@ -1727,7 +1811,7 @@ function share(text){
   if(navigator.share)navigator.share({text:text}).catch(function(){});else copy(text);
 }
 var XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-async function rebuild(o){o.xlsx=await CDR.buildXlsx(CDR.excelSheets(o.A).concat(o.extra));}
+async function rebuild(o){o.xlsx=await CDR.buildXlsx(CDR.excelSheets(o.A).concat(o.extra));var m=o.id&&histMeta(o.id);if(m){m.extra=o.extra;histSave();}}
 
 function openSheet(title,body,foot){$('shTitle').innerHTML=title;$('shBody').innerHTML=body;$('shFoot').innerHTML=foot||'';$('shFoot').style.display=foot?'flex':'none';$('ov').classList.add('on');}
 function closeSheet(){$('ov').classList.remove('on');$('shBody').innerHTML='';}
@@ -1768,7 +1852,7 @@ $('results').onclick=async function(e){
     show(0);document.querySelector('.seg').onclick=function(ev){var x=ev.target.closest('button');if(x)show(x.getAttribute('data-k')==='all'?'all':+x.getAttribute('data-k'));};
   }
   else if(a==='deep'){openDeep(o,24);}
-  else if(a==='ask'){$('ctxSel').value=String(outputs.indexOf(o));go('p-ai');$('q').focus();}
+  else if(a==='ask'){$('ctxSel').value=String(outputs.indexOf(o));go('p-ai');await onCtx();$('q').focus();}
   else if(a==='zip'){
     var z=new JSZip();outputs.forEach(function(o){z.file('A_R_CALLS_'+o.base+'.xlsx',o.xlsx);z.file('A_R_CALLS_'+o.base+'.html',o.html);z.file('A_R_REPORT_'+o.base+'.txt',CDR.numberReport(o.A));z.file('A_R_DEEP_'+o.base+'_24h.html',CDR.deepHtml(CDR.deepAnalysis(o.A,24)));});
     var d=new Date(),p2=function(n){return('0'+n).slice(-2);};
@@ -1859,12 +1943,29 @@ function systemPrompt(){
    'common_towers>0 تعني أن الطرف الآخر ظهر على أبراج ظهر عليها الرقم المحلَّل، و same_tower_calls عدد المكالمات التي كان فيها الطرفان على نفس البرج وقت المكالمة.\n\n'+
    (ctx?'===== البيانات =====\n'+ctx:'(لا توجد بيانات محللة حالياً — أجب بشكل عام وانصح المستخدم بتحليل ملف.)');
 }
-var chat=[];
+var chat=[],chatKey=null,CHATS={};
+function ctxKey(){var v=$('ctxSel').value;if(v==='all')return 'all';var o=outputs[+v];return v!==''&&o?(o.id||'tmp_'+v):'none';}
+async function onCtx(){
+  var k=ctxKey();if(k===chatKey)return;
+  chatKey=k;
+  if(!CHATS[k]){CHATS[k]=[];if(k!=='none'&&k!=='all'&&k.indexOf('tmp_')!==0){try{CHATS[k]=JSON.parse(await KV.get('hist_chat_'+k)||'[]')||[];}catch(e){CHATS[k]=[];}}}
+  chat=CHATS[k];renderMsgs();renderMemLine();
+}
+function renderMemLine(){var el=$('memLine');if(!el)return;var k=chatKey,n=chat.filter(function(m){return m.role==='user'||m.role==='assistant';}).length;
+  el.innerHTML=(k&&k!=='none'&&k!=='all'&&k.indexOf('tmp_')!==0)?'💾 ذاكرة هذا التحليل: '+(n?n+' رسالة محفوظة — المساعد يتذكرها':'جديدة'):(k==='all'?'المحادثة على كل الأرقام لا تُحفظ':'');}
+async function persistChat(){
+  var k=chatKey;if(!k||k==='none'||k==='all'||k.indexOf('tmp_')===0)return;
+  var clean=chat.filter(function(m){return m.role==='user'||m.role==='assistant';}).slice(-200);
+  await KV.set('hist_chat_'+k,JSON.stringify(clean));
+  var m=histMeta(k);if(m){m.chat=clean.length;histSave();renderHist();}
+  renderMemLine();
+}
 function renderCtx(){
   var s=$('ctxSel'),v=s.value;
   s.innerHTML=(outputs.length?outputs.map(function(o,i){return '<option value="'+i+'">'+esc(o.A.summary.number)+' — '+esc(o.A.summary.operator)+'</option>';}).join('')+(outputs.length>1?'<option value="all">كل الأرقام ('+outputs.length+')</option>':''):'<option value="">لا توجد أرقام محللة — حلّل ملفاً أولاً</option>');
   if(v&&[].some.call(s.options,function(x){return x.value===v;}))s.value=v;
 }
+$('ctxSel').onchange=function(){onCtx();};
 function renderChatHead(){
   var c=cfg();
   if(ROLE==='user'){
@@ -1923,20 +2024,23 @@ $('msgs').onclick=async function(e){
 async function send(){
   var q=$('q').value.trim();if(!q||send.busy)return;
   send.busy=true;$('q').value='';autoH();
-  chat=chat.filter(function(m){return m.role!=='error';});
-  chat.push({role:'user',content:q});chat.push({role:'typing'});renderMsgs();
+  var key=chatKey,arr=CHATS[key]||chat,sys=systemPrompt();
+  for(var i=arr.length-1;i>=0;i--)if(arr[i].role==='error')arr.splice(i,1);
+  arr.push({role:'user',content:q});arr.push({role:'typing'});renderMsgs();
   try{
-    var hist=chat.filter(function(m){return m.role==='user'||m.role==='assistant';}).slice(-12).map(function(m){return{role:m.role,content:m.content};});
-    var ans=await callAI(systemPrompt(),hist);
-    chat=chat.filter(function(m){return m.role!=='typing';});chat.push({role:'assistant',content:ans});
-  }catch(err){chat=chat.filter(function(m){return m.role!=='typing';});chat.push({role:'error',content:err.message||String(err)});}
-  send.busy=false;renderMsgs();
+    var hist=arr.filter(function(m){return m.role==='user'||m.role==='assistant';}).slice(-20).map(function(m){return{role:m.role,content:m.content};});
+    var ans=await callAI(sys,hist);
+    arr.splice(arr.indexOf(arr.filter(function(m){return m.role==='typing';})[0]),1);arr.push({role:'assistant',content:ans});
+  }catch(err){var ti=arr.findIndex(function(m){return m.role==='typing';});if(ti>=0)arr.splice(ti,1);arr.push({role:'error',content:err.message||String(err)});}
+  send.busy=false;
+  var cur=chatKey;chatKey=key;chat=arr;await persistChat();chatKey=cur;chat=CHATS[cur]||[];
+  renderMsgs();renderMemLine();
 }
 $('send').onclick=send;
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send();}});
 function autoH(){var t=$('q');t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';}
 $('q').addEventListener('input',autoH);
-$('clearChat').onclick=function(){chat=[];renderMsgs();};
+$('clearChat').onclick=function(){if(chat.length&&!confirm('مسح محادثة هذا التحليل من الذاكرة؟'))return;chat.length=0;renderMsgs();persistChat();};
 
 var editing=ST.provider;
 function renderProv(){
@@ -2064,7 +2168,7 @@ if(ROLE==='user'){
   renderUsers();
   var _sv=$('saveAi').onclick;$('saveAi').onclick=function(){_sv();fillProv();};
 }
-applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();
+applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();});
 })();
 </script>
 </body>
