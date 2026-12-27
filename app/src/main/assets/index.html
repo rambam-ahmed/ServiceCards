@@ -211,6 +211,14 @@ input[type=file]{display:none}
 .gsit .n{font-weight:900;direction:ltr;display:inline-block;font-size:14px}
 .gsit mark{background:#ffe5c2;color:inherit;border-radius:4px;padding:0 2px}
 .gsit small{color:var(--muted)}
+.kv{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.kv td{border:1px solid var(--border);padding:6px 8px;vertical-align:top;word-break:break-word}
+.kv td:first-child{background:var(--surface2);font-weight:800;color:var(--muted);width:32%;white-space:nowrap}
+.gsit details{margin-top:8px}.gsit summary{cursor:pointer;font-weight:800;color:var(--brand);font-size:12.5px}
+.recs{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.recs th{background:var(--surface3);padding:5px 4px;text-align:right}.recs td{border-bottom:1px solid var(--border);padding:5px 4px;vertical-align:top}
+.recs td.l{direction:ltr;text-align:right;white-space:nowrap}
+.ownb{display:inline-block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-weight:800;font-size:11px;border-radius:8px;padding:1px 7px}
 .hitem{border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-top:10px;background:var(--surface2)}
 .hitem .top{display:flex;align-items:center;gap:8px}.hitem .top b{flex:1;font-size:15.5px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .hitem .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.7}
@@ -428,7 +436,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.2</div>
+    <div class="ver" id="verLine">v4.3</div>
   </div>
 </section>
 </main>
@@ -1799,13 +1807,15 @@ function hl(text,q,isNum){text=String(text||'');if(!q)return esc(text);
   if(isNum){var i=text.indexOf(q);return i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(q)+'</mark>'+esc(text.slice(i+q.length));}
   var n=normAr(text),j=n.indexOf(q);if(j<0||n.length!==text.toLowerCase().length)return esc(text);return esc(text.slice(0,j))+'<mark>'+esc(text.slice(j,j+q.length))+'</mark>'+esc(text.slice(j+q.length));}
 var gsLast='';
+function kvTable(rows){return '<table class="kv">'+rows.filter(function(r){return r[1]!==''&&r[1]!=null;}).map(function(r){return '<tr><td>'+r[0]+'</td><td'+(r[2]?' style="direction:ltr;text-align:right"':'')+'>'+r[1]+'</td></tr>';}).join('')+'</table>';}
 async function globalSearch(){
   var raw=($('gsQ').value||'').trim();if(!raw)return;
   var compact=raw.replace(/[\s\-+]/g,''),isNum=/^\d+$/.test(compact);
   if(isNum&&compact.length<4)return toast('اكتب 4 أرقام على الأقل');if(!isNum&&normAr(raw).length<2)return toast('اكتب حرفين على الأقل');
   var qn=isNum?qNum(compact):normAr(raw);
   $('gsRes').innerHTML='<div class="prog"><span class="spin"></span> جاري البحث في '+HIST.length+' شيت…</div>';await sleep(20);
-  var groups=[],total=0,L=['🔎 نتيجة البحث عن: '+raw];
+  var groups=[],total=0,L=['🔎 نتيجة البحث عن: '+raw],OWN={};
+  for(var h0 of HIST){var d0=await gsData(h0.id);if(!d0)continue;var s0=(d0.subs||[])[0]||{};OWN[h0.number]={h:h0,name:h0.name||s0.name||'',nid:String(h0.nid||s0.nid||''),addr:s0.addr||'',imsi:s0.imsi||'',act:s0.act||''};}
   for(var h of HIST){
     var d=await gsData(h.id);if(!d)continue;
     var sub=(d.subs||[])[0]||{},ownerNid=String(h.nid||sub.nid||''),owner=false;
@@ -1815,7 +1825,8 @@ async function globalSearch(){
       var num=CDR.localNum(String(c.other)),nid=String(c.oNid||''),nm=c.oName||'',ok;
       if(isNum)ok=num.indexOf(qn)>=0||(compact.length>=6&&nid.indexOf(compact)>=0);else ok=nm&&normAr(nm).indexOf(qn)>=0;
       if(!ok)return;
-      var e=hits[num];if(!e){e=hits[num]={num:num,names:{},nids:{},calls:0,voice:0,sms:0,out:0,inc:0,sec:0,first:null,last:null};order.push(e);}
+      var e=hits[num];if(!e){e=hits[num]={num:num,names:{},nids:{},addrs:{},sites:{},recs:[],calls:0,voice:0,sms:0,out:0,inc:0,sec:0,first:null,last:null};order.push(e);}
+      if(c.oAddr)e.addrs[c.oAddr]=1;if(c.oSite)e.sites[c.oSite]=1;e.recs.push(c);
       e.calls++;if(c.voice)e.voice++;if(c.sms)e.sms++;if(c.dir==='OUT')e.out++;else e.inc++;e.sec+=c.dur||0;
       if(nm)e.names[nm]=1;if(nid&&nid!=='0')e.nids[nid]=1;
       if(c.ts!=null){if(e.first==null||c.ts<e.first)e.first=c.ts;if(e.last==null||c.ts>e.last)e.last=c.ts;}
@@ -1829,11 +1840,27 @@ async function globalSearch(){
   groups.forEach(function(G){var h=G.h,c=OPC[h.fmt]||'#d7263d';
     L.push('','📱 شيت '+h.number+' ('+h.operator+')'+(h.name?' — '+h.name:''));
     html+='<div class="gsgrp" style="--op:'+c+'"><div class="gh"><div><b>📱 '+esc(h.number)+'</b> <span class="opb" style="--op:'+c+'">'+esc(h.operator)+'</span>'+(h.name?'<div style="font-size:11.5px;color:var(--muted)">'+esc(h.name)+'</div>':'')+'</div><button class="btn btn-soft btn-sm" data-gs="'+h.id+'">'+ICON('eye','width:15px;height:15px')+' فتح</button></div>';
-    if(G.owner){html+='<div class="gsit">👤 <b>صاحب الشيت نفسه يطابق البحث</b><br><span class="n">'+hl(h.number,isNum?qn:'',isNum)+'</span>'+(h.name?' — '+hl(h.name,isNum?'':qn,false):'')+(G.ownerNid?'<br><small>الرقم القومي: </small>'+hl(G.ownerNid,isNum?compact:'',true):'')+'</div>';L.push('   👤 صاحب الشيت: '+h.number+(h.name?' — '+h.name:'')+(G.ownerNid?' • ID '+G.ownerNid:''));}
-    G.hits.slice(0,100).forEach(function(e){var nm=Object.keys(e.names).join(' / '),ni=Object.keys(e.nids).join(' / ');
-      html+='<div class="gsit"><span class="n">'+hl(e.num,isNum?qn:'',true)+'</span>'+(nm?' — '+hl(nm,isNum?'':qn,false):'')+(ni?'<br><small>الرقم القومي: </small>'+hl(ni,isNum?compact:'',true):'')+
-        '<br><small>'+e.calls+' سجل • 📞 '+e.voice+' مكالمة • ✉️ '+e.sms+' رسالة • ↑ صادر '+e.out+' / ↓ وارد '+e.inc+' • '+Math.round(e.sec/60)+' دقيقة<br>من '+dtm(e.first)+' إلى '+dtm(e.last)+'</small></div>';
-      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+' | '+e.calls+' سجل ('+e.voice+' مكالمة، '+e.sms+' رسالة) صادر '+e.out+' / وارد '+e.inc+' | آخر: '+dtm(e.last));});
+    if(G.owner){var O=OWN[h.number]||{},oi=CDR.nidInfo(O.nid);
+      var orow=[['الرقم',hl(h.number,isNum?qn:'',true),1],['الاسم',hl(O.name,isNum?'':qn,false)],['الرقم القومي',hl(O.nid,isNum?compact:'',true),1],
+        ['بيانات الرقم القومي',oi?esc(oi.birth+' • '+oi.gov+' • '+oi.gender):''],['العنوان',esc(O.addr)],['IMSI',esc(O.imsi),1],['تاريخ التفعيل',esc(O.act)],
+        ['الشبكة',esc(h.operator)],['فترة الشيت',h.from!=null?CDR.fmtDate(h.from)+' ← '+CDR.fmtDate(h.to):''],['عدد السجلات',h.total]];
+      html+='<div class="gsit">👤 <b>صاحب الشيت نفسه يطابق البحث</b>'+kvTable(orow)+'</div>';
+      L.push('   👤 صاحب الشيت: '+h.number+(O.name?' — '+O.name:'')+(O.nid?' • ID '+O.nid:'')+(O.addr?' • العنوان: '+O.addr:''));}
+    G.hits.slice(0,100).forEach(function(e){
+      var ow=OWN[e.num];
+      if(ow){if(ow.name)e.names[ow.name]=1;if(ow.nid)e.nids[ow.nid]=1;if(ow.addr)e.addrs[ow.addr]=1;}
+      var nm=Object.keys(e.names).join(' / '),ni=Object.keys(e.nids).join(' / '),ad=Object.keys(e.addrs).join(' / '),st=Object.keys(e.sites);
+      var info=Object.keys(e.nids).map(CDR.nidInfo).filter(Boolean)[0];
+      var rows=[['الرقم',hl(e.num,isNum?qn:'',true)+(ow&&ow.h.id!==h.id?' <span class="ownb">له شيت محفوظ</span>':''),1],['الاسم',hl(nm,isNum?'':qn,false)],['الرقم القومي',hl(ni,isNum?compact:'',true),1],
+        ['بيانات الرقم القومي',info?esc(info.birth+' • '+info.gov+' • '+info.gender):''],['العنوان',esc(ad)],
+        ['أبراج الطرف الآخر',esc(st.slice(0,5).join(' / ')+(st.length>5?' … (+'+(st.length-5)+')':''))],
+        ['التواصل',e.calls+' سجل • 📞 '+e.voice+' مكالمة • ✉️ '+e.sms+' رسالة'],['الاتجاه','↑ صادر '+e.out+' / ↓ وارد '+e.inc+' • '+Math.round(e.sec/60)+' دقيقة'],
+        ['الفترة',(dtm(e.first)+' ← '+dtm(e.last)),1]];
+      var rc=e.recs.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+      html+='<div class="gsit">'+kvTable(rows)+'<details><summary>📋 عرض السجلات كما في الشيت ('+rc.length+')</summary><div style="overflow:auto"><table class="recs"><tr><th>التاريخ والوقت</th><th>الاتجاه</th><th>النوع</th><th>المدة</th><th>برج صاحب الشيت</th><th>برج الطرف الآخر</th></tr>'+
+        rc.slice(0,300).map(function(c){return '<tr><td class="l">'+dtm(c.ts)+'</td><td>'+(c.dir==='OUT'?'↑ صادر':'↓ وارد')+'</td><td>'+(c.sms?'رسالة':c.voice?'مكالمة':esc(c.service||''))+'</td><td class="l">'+(c.dur?Math.floor(c.dur/60)+':'+('0'+(c.dur%60)).slice(-2):'')+'</td><td>'+esc(c.site||'')+'</td><td>'+esc(c.oSite||'')+'</td></tr>';}).join('')+
+        '</table>'+(rc.length>300?'<small>… أول 300 سجل فقط</small>':'')+'</div></details></div>';
+      L.push('   • '+e.num+(nm?' — '+nm:'')+(ni?' • ID '+ni:'')+(ad?' • العنوان: '+ad:'')+' | '+e.calls+' سجل ('+e.voice+' مكالمة، '+e.sms+' رسالة) صادر '+e.out+' / وارد '+e.inc+' | من '+dtm(e.first)+' إلى '+dtm(e.last));});
     if(G.hits.length>100)html+='<div class="gsit"><small>… و'+(G.hits.length-100)+' رقم آخر — حدّد البحث أكثر</small></div>';
     html+='</div>';});
   html+='<div class="acts" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-gc="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft btn-sm" data-gc="share">'+ICON('share')+' مشاركة</button></div>';
