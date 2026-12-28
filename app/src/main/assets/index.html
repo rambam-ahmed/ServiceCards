@@ -446,7 +446,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.7</div>
+    <div class="ver" id="verLine">v4.8</div>
   </div>
 </section>
 </main>
@@ -2049,7 +2049,7 @@ async function dirAddFile(name,size,M,kind){
   var s=await dirSave(name,size,M,kind,[name+'|'+size]);return s.r==='ok'?'ok':'empty';
 }
 async function dirMigrate(){
-  if(ROLE!=='admin')return;var n=0;
+  if(!CAN_DB)return;var n=0;
   for(var h of HIST){if(dirSeen('h:'+h.id)||DIRF.some(function(d){return d.size==='h:'+h.id;}))continue;
     var raw=await KV.get('hist_data_'+h.id);if(!raw)continue;var d=JSON.parse(raw);
     var M=dirRecs(null,'',{groups:[d.group],subscriberInfo:d.subs||[]});
@@ -2122,7 +2122,7 @@ $('shFoot').addEventListener('click',function(e){if(!e.target.closest('[data-a="
   var p1=$('bkP1').value;if(p1.length<4)return toast('كلمة السر 4 أحرف على الأقل');
   if(bkDialog.confirm&&p1!==$('bkP2').value)return toast('كلمتا السر غير متطابقتين');
   var inc=bkDialog.confirm?$('bkHist').checked:false;$('ov').classList.remove('on');bkDialog.cb(p1,inc);});
-$('bkMake').onclick=function(){if(ROLE!=='admin')return;bkDialog('🔐 نسخة احتياطية مشفرة',true,async function(pass,inc){
+$('bkMake').onclick=function(){if(!CAN_DB)return;bkDialog('🔐 نسخة احتياطية مشفرة',true,async function(pass,inc){
   try{$('dirProg').innerHTML='<span class="spin"></span> جاري إنشاء النسخة…';await sleep(30);
     var B={v:1,app:'A-R',t:Date.now(),dir:{files:DIRF,data:{}}};
     for(var f of DIRF)B.dir.data[f.id]=await KV.get('dir_file_'+f.id);
@@ -2137,7 +2137,7 @@ $('bkMake').onclick=function(){if(ROLE!=='admin')return;bkDialog('🔐 نسخة 
     $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تم إنشاء نسخة مشفرة ('+DIRF.length+' ملف'+(inc?' + '+HIST.length+' تحليل':'')+') — احتفظ بها في مكان آمن</span>';
   }catch(err){$('dirProg').innerHTML='<div class="err">⚠️ '+esc(err.message||err)+'</div>';}
 });};
-$('bkLoad').onclick=function(){if(ROLE!=='admin')return;$('bkFile').value='';$('bkFile').click();};
+$('bkLoad').onclick=function(){if(!CAN_DB)return;$('bkFile').value='';$('bkFile').click();};
 $('bkFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
   bkDialog('♻️ استعادة: '+esc(f.name),false,async function(pass){
     try{$('dirProg').innerHTML='<span class="spin"></span> جاري فك التشفير…';await sleep(30);
@@ -2157,7 +2157,7 @@ $('bkFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
       $('dirProg').innerHTML='<span style="color:var(--ok);font-weight:800">✔ تمت الاستعادة: '+nd+' ملف بيانات'+(B.hist?' • '+nh+' تحليل':'')+' (العناصر الموجودة مسبقاً لم تتكرر)</span>';
     }catch(err){$('dirProg').innerHTML='<div class="err">⚠️ '+esc(err.message||err)+'</div>';}
   });};
-$('dirAdd').onclick=function(){if(ROLE!=='admin')return;$('dirFiles').value='';$('dirFiles').click();};
+$('dirAdd').onclick=function(){if(!CAN_DB)return;$('dirFiles').value='';$('dirFiles').click();};
 $('dirFiles').onchange=function(){var fl=[].slice.call(this.files||[]);if(fl.length)dirImport(fl);};
 $('dirMng').onclick=function(){
   openSheet('📇 الملفات المستوردة ('+DIRF.length+')',DIRF.length?DIRF.map(function(f){return '<div class="hrow"><div class="t"><b style="direction:rtl;text-align:right">'+esc(f.name)+'</b><small>'+(f.kind==='an'?'🧮 من التحليل • ':'📥 مستورد • ')+((f.files||1)>1?f.files+' ملف • ':'')+f.count+' رقم • '+fmtStamp(f.t)+'</small></div><button data-dd="'+f.id+'" style="color:var(--danger)">'+ICON('trash')+'</button></div>';}).join(''):'<div class="empty">لا توجد ملفات</div>',
@@ -2198,7 +2198,7 @@ async function globalSearch(){
   html+='<div class="acts" style="margin-top:12px"><button class="btn btn-primary btn-sm" data-gc="copy">'+ICON('copy')+' نسخ النتيجة</button><button class="btn btn-soft btn-sm" data-gc="share">'+ICON('share')+' مشاركة</button></div>';
   gsLast=L.join('\n');$('gsRes').innerHTML=html;
 }
-$("gsGo").onclick=function(){if(ROLE!=="admin")return;globalSearch();};
+$("gsGo").onclick=function(){if(!CAN_DB)return;globalSearch();};
 $('gsQ').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();globalSearch();}});
 $('gsRes').onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-gs'))openHist(b.getAttribute('data-gs'));
@@ -2341,7 +2341,7 @@ async function runAnalysis(files,prog){
       var data=await readFile(f);
       var sheets=await CDR.readAny(data);
       var ex=CDR.extract(sheets,f.name);subs=subs.concat(ex.subscriberInfo);
-      if(ROLE==='admin'){try{await dirAddFile(f.name,f.size,dirRecs(sheets,f.name,ex),'an');}catch(de){}}
+      if(CAN_DB){try{await dirAddFile(f.name,f.size,dirRecs(sheets,f.name,ex),'an');}catch(de){}}
       ex.groups.forEach(function(g){
         var m=merged[g.key];
         if(!m){m=merged[g.key]={g:g,seen:{}};order.push(g.key);g.rows.forEach(function(r){m.seen[rk(r)]=1;});}
@@ -2477,6 +2477,7 @@ function http(url,headers,body){
 var ROLE=(function(){var r='';try{if(window.AndroidBridge&&AndroidBridge.getRole)r=AndroidBridge.getRole();}catch(e){}
   if(!r){var q=location.search+location.hash;r=/admin/.test(q)?'admin':(/public/.test(q)?'public':'user');}
   return r==='admin'||r==='public'?r:'user';})();
+var CAN_DB=ROLE==='admin'||ROLE==='user';
 function activation(){
   var c=null;try{c=localStorage.getItem('ar_activation');}catch(e){}
   if(!c)return null;
@@ -2776,7 +2777,7 @@ if(ROLE==='user'){
   renderUsers();
   var _sv=$('saveAi').onclick;$('saveAi').onclick=function(){_sv();fillProv();};
 }
-applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();histLoad().then(function(){onCtx();renderCmp();if(ROLE==='admin')dirLoad().then(dirMigrate);});
+applyTheme();renderProv();renderCtx();renderMsgs();renderChatHead();if(CAN_DB)$('gsCard').style.display='';histLoad().then(function(){onCtx();renderCmp();if(CAN_DB)dirLoad().then(dirMigrate);});
 })();
 </script>
 </body>
