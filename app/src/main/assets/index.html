@@ -281,7 +281,7 @@ input[type=file]{display:none}
       <div class="ic"><svg class="i" style="width:26px;height:26px"><use href="#i-up"/></svg></div>
       <div><b>استيراد ملفات السجلات</b><span>اختر ملفاً أو أكثر — xlsx أو csv</span></div>
     </label>
-    <input type="file" id="files" multiple accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,*/*">
+    <input type="file" id="files" multiple accept=".xlsx,.xlsm,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,*/*">
     <div class="chips" id="flist"></div>
     <button class="btn btn-primary btn-block" id="go" disabled><svg class="i"><use href="#i-chart"/></svg> تحليل الملفات</button>
     <div class="bar" id="pbar"><i></i></div>
@@ -446,7 +446,7 @@ input[type=file]{display:none}
   <div class="card">
     <div class="sec-title"><span class="dot"></span>عن التطبيق</div>
     <div class="note">A-R Sheet Analyser — محلل سجلات المكالمات لشركات فودافون واتصالات وأورانج ووي. يُنتج لكل رقم ملف Excel تحليلياً وخريطة HTML وتقريراً نصياً.</div>
-    <div class="ver" id="verLine">v4.6</div>
+    <div class="ver" id="verLine">v4.7</div>
   </div>
 </section>
 </main>
@@ -608,6 +608,171 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return result;
   }
 
+  // ---------------- legacy .xls (BIFF8 inside OLE2/CFB) + html/xml/text disguised as xls ----------------
+  function u8of(buf) { return buf instanceof Uint8Array ? buf : new Uint8Array(buf); }
+  function cfbStream(u8, wanted) {
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var ssz = 1 << dv.getUint16(30, true), mssz = 1 << dv.getUint16(32, true);
+    var nFat = dv.getUint32(44, true), dirStart = dv.getUint32(48, true), cutoff = dv.getUint32(56, true);
+    var mfStart = dv.getUint32(60, true), difStart = dv.getUint32(68, true), nDif = dv.getUint32(72, true);
+    function off(s) { return 512 + s * ssz; }
+    var fatSecs = [];
+    for (var i = 0; i < 109 && fatSecs.length < nFat; i++) { var v = dv.getUint32(76 + i * 4, true); if (v < 0xFFFFFFFA) fatSecs.push(v); }
+    var ds = difStart, guard = 0;
+    while (fatSecs.length < nFat && ds < 0xFFFFFFFA && guard++ < nDif + 2) {
+      for (var j = 0; j < ssz / 4 - 1 && fatSecs.length < nFat; j++) { var w = dv.getUint32(off(ds) + j * 4, true); if (w < 0xFFFFFFFA) fatSecs.push(w); }
+      ds = dv.getUint32(off(ds) + ssz - 4, true);
+    }
+    var fat = new Int32Array(fatSecs.length * ssz / 4);
+    fatSecs.forEach(function (s, k) { for (var q = 0; q < ssz / 4; q++) fat[k * ssz / 4 + q] = dv.getInt32(off(s) + q * 4, true); });
+    function chain(start, size) {
+      var out = new Uint8Array(size || 0), parts = [], s = start, n = 0, total = 0;
+      while (s >= 0 && s < fat.length && n++ < fat.length) { parts.push(s); s = fat[s]; }
+      if (!size) { out = new Uint8Array(parts.length * ssz); size = out.length; }
+      for (var k = 0; k < parts.length && total < size; k++) { var len = Math.min(ssz, size - total), o = off(parts[k]); if (o + len > u8.length) len = Math.max(0, u8.length - o); out.set(u8.subarray(o, o + len), total); total += len; }
+      return out;
+    }
+    var dir = chain(dirStart, 0), ddv = new DataView(dir.buffer), ents = [];
+    for (var e = 0; e + 128 <= dir.length; e += 128) {
+      var nl = ddv.getUint16(e + 64, true), name = '';
+      for (var c = 0; c < nl / 2 - 1; c++) name += String.fromCharCode(ddv.getUint16(e + c * 2, true));
+      ents.push({ name: name, type: dir[e + 66], start: ddv.getInt32(e + 116, true), size: ddv.getUint32(e + 120, true) });
+    }
+    var ent = null;
+    for (var t = 0; t < wanted.length && !ent; t++) ent = ents.filter(function (x) { return x.type === 2 && x.name.toLowerCase() === wanted[t].toLowerCase(); })[0];
+    if (!ent) return null;
+    if (ent.size >= cutoff) return chain(ent.start, ent.size);
+    var root = ents[0], mstream = chain(root.start, root.size), mfat = chain(mfStart, 0), mdv = new DataView(mfat.buffer);
+    var outm = new Uint8Array(ent.size), sm = ent.start, got = 0, g2 = 0;
+    while (sm >= 0 && got < ent.size && g2++ < 1e6) { var l2 = Math.min(mssz, ent.size - got); outm.set(mstream.subarray(sm * mssz, sm * mssz + l2), got); got += l2; sm = sm * 4 + 4 <= mfat.length ? mdv.getInt32(sm * 4, true) : -2; }
+    return outm;
+  }
+  function readXls(buf) {
+    var u8 = u8of(buf);
+    var wb = cfbStream(u8, ['Workbook', 'Book']);
+    if (!wb) throw new Error('ملف xls غير صالح');
+    var dv = new DataView(wb.buffer, wb.byteOffset, wb.byteLength);
+    var recs = [], p = 0;
+    while (p + 4 <= wb.length) { var ty = dv.getUint16(p, true), ln = dv.getUint16(p + 2, true); recs.push({ t: ty, o: p + 4, l: ln }); p += 4 + ln; }
+    var bof0 = recs[0];
+    if (!bof0 || (bof0.t !== 0x0809)) throw new Error('صيغة xls قديمة جداً (قبل Excel 97) — احفظ الملف بصيغة xlsx');
+    if (dv.getUint16(bof0.o, true) !== 0x0600) throw new Error('صيغة xls قديمة جداً (BIFF5) — احفظ الملف بصيغة xlsx');
+    // string reader across CONTINUE boundaries
+    function Reader(chunks) { this.c = chunks; this.i = 0; this.p = chunks.length ? chunks[0].o : 0; }
+    Reader.prototype.left = function () { var ch = this.c[this.i]; return ch ? ch.o + ch.l - this.p : 0; };
+    Reader.prototype.next = function () { this.i++; var ch = this.c[this.i]; if (ch) this.p = ch.o; return !!ch; };
+    Reader.prototype.u8 = function () { if (this.left() <= 0) this.next(); return wb[this.p++]; };
+    Reader.prototype.u16 = function () { if (this.left() < 2) this.next(); var v = dv.getUint16(this.p, true); this.p += 2; return v; };
+    Reader.prototype.u32 = function () { if (this.left() < 4) this.next(); var v = dv.getUint32(this.p, true); this.p += 4; return v; };
+    Reader.prototype.skip = function (n) { while (n > 0) { var l = this.left(); if (l <= 0) { if (!this.next()) return; continue; } var k = Math.min(l, n); this.p += k; n -= k; } };
+    Reader.prototype.str = function (cch) {
+      var fl = this.u8(), wide = fl & 1, rich = fl & 8 ? this.u16() : 0, ext = fl & 4 ? this.u32() : 0, s = '';
+      while (cch > 0) {
+        if (this.left() <= 0) { if (!this.next()) break; wide = this.u8() & 1; }
+        var n = Math.min(cch, wide ? Math.floor(this.left() / 2) : this.left());
+        if (n <= 0) { this.next(); wide = this.u8() & 1; continue; }
+        if (wide) { for (var k = 0; k < n; k++) s += String.fromCharCode(dv.getUint16(this.p + k * 2, true)); this.p += n * 2; }
+        else { for (var k2 = 0; k2 < n; k2++) s += String.fromCharCode(wb[this.p + k2]); this.p += n; }
+        cch -= n;
+      }
+      this.skip(rich * 4 + ext);
+      return s;
+    };
+    function shortStr(o, cch16) {
+      var cch = cch16 ? dv.getUint16(o, true) : wb[o], q = o + (cch16 ? 2 : 1), fl = wb[q++], s = '';
+      if (fl & 8) q += 2; if (fl & 4) q += 4;
+      for (var k = 0; k < cch; k++) { if (fl & 1) { s += String.fromCharCode(dv.getUint16(q, true)); q += 2; } else s += String.fromCharCode(wb[q++]); }
+      return s;
+    }
+    function rk(v) { var n; if (v & 2) n = v >> 2; else { var b = new DataView(new ArrayBuffer(8)); b.setUint32(4, v & 0xFFFFFFFC, false); b.setUint32(0, 0, false); n = new DataView(b.buffer).getFloat64(0, false); var bb = new DataView(new ArrayBuffer(8)); bb.setUint32(0, v & 0xFFFFFFFC, false); bb.setUint32(4, 0, false); n = bb.getFloat64(0, false); } return v & 1 ? n / 100 : n; }
+    var sst = [], sheetsMeta = [], fmts = {}, xfs = [];
+    for (var r = 0; r < recs.length; r++) {
+      var R = recs[r];
+      if (R.t === 0x002F) throw new Error('الملف محمي بكلمة سر');
+      if (R.t === 0x0085) { sheetsMeta.push({ pos: dv.getUint32(R.o, true), type: wb[R.o + 5], name: shortStr(R.o + 6, false) }); }
+      else if (R.t === 0x041E) { var fi = dv.getUint16(R.o, true); fmts[fi] = shortStr(R.o + 2, true); }
+      else if (R.t === 0x00E0) { xfs.push(dv.getUint16(R.o + 2, true)); }
+      else if (R.t === 0x00FC) {
+        var chunks = [R], q2 = r + 1; while (q2 < recs.length && recs[q2].t === 0x003C) chunks.push(recs[q2++]);
+        var rd = new Reader(chunks); rd.u32(); var uniq = rd.u32();
+        for (var si = 0; si < uniq; si++) { if (rd.i >= chunks.length) break; var cch = rd.u16(); sst.push(rd.str(cch)); }
+      }
+    }
+    var xfKind = xfs.map(function (f) { return fmts[f] != null ? fmtKind(fmts[f]) : (BUILTIN_DATE[f] || 0); });
+    var xfTime = xfs.map(function (f) { return fmts[f] != null ? /[hs]/i.test(fmts[f].replace(/"[^"]*"/g, '')) : ((f >= 18 && f <= 22) || f === 45 || f === 46 || f === 47); });
+    function numVal(v, xf) { var k = xfKind[xf]; return k ? serialToStr(v, k, xfTime[xf]) : v; }
+    var out = [];
+    sheetsMeta.forEach(function (sm) {
+      if (sm.type !== 0) return;
+      var startIdx = -1; for (var a = 0; a < recs.length; a++) if (recs[a].o - 4 === sm.pos) { startIdx = a; break; }
+      if (startIdx < 0) return;
+      var rows = [], lastFormula = null;
+      function put(rw, cl, v) { var row = rows[rw] || (rows[rw] = []); row[cl] = v; }
+      for (var b = startIdx + 1; b < recs.length; b++) {
+        var S = recs[b], o = S.o; if (S.t === 0x000A) break;
+        if (S.t === 0x00FD) put(dv.getUint16(o, true), dv.getUint16(o + 2, true), sst[dv.getUint32(o + 6, true)]);
+        else if (S.t === 0x0203) put(dv.getUint16(o, true), dv.getUint16(o + 2, true), numVal(dv.getFloat64(o + 6, true), dv.getUint16(o + 4, true)));
+        else if (S.t === 0x027E) put(dv.getUint16(o, true), dv.getUint16(o + 2, true), numVal(rk(dv.getUint32(o + 6, true)), dv.getUint16(o + 4, true)));
+        else if (S.t === 0x00BD) { var rw = dv.getUint16(o, true), c0 = dv.getUint16(o + 2, true), n = (S.l - 6) / 6; for (var k = 0; k < n; k++) put(rw, c0 + k, numVal(rk(dv.getUint32(o + 4 + k * 6 + 2, true)), dv.getUint16(o + 4 + k * 6, true))); }
+        else if (S.t === 0x0204 || S.t === 0x00D6) put(dv.getUint16(o, true), dv.getUint16(o + 2, true), shortStr(o + 6, true));
+        else if (S.t === 0x0205) { var bv = wb[o + 6]; put(dv.getUint16(o, true), dv.getUint16(o + 2, true), wb[o + 7] ? '' : (bv ? 'TRUE' : 'FALSE')); }
+        else if (S.t === 0x0006) {
+          var fr = dv.getUint16(o, true), fc = dv.getUint16(o + 2, true);
+          if (dv.getUint16(o + 12, true) === 0xFFFF) { var kind = wb[o + 6]; if (kind === 0) lastFormula = [fr, fc]; else if (kind === 1) put(fr, fc, wb[o + 8] ? 'TRUE' : 'FALSE'); else put(fr, fc, ''); }
+          else put(fr, fc, numVal(dv.getFloat64(o + 6, true), dv.getUint16(o + 4, true)));
+        }
+        else if (S.t === 0x0207 && lastFormula) { put(lastFormula[0], lastFormula[1], shortStr(o, true)); lastFormula = null; }
+      }
+      for (var z = 0; z < rows.length; z++) { if (!rows[z]) rows[z] = []; for (var y = 0; y < rows[z].length; y++) if (rows[z][y] === undefined) rows[z][y] = ''; }
+      out.push({ name: sm.name, rows: rows });
+    });
+    return out;
+  }
+  function decodeText(u8) {
+    if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+    if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+    var t = new TextDecoder('utf-8').decode(u8);
+    if ((t.match(/\uFFFD/g) || []).length > 20) { try { t = new TextDecoder('windows-1256').decode(u8); } catch (e) {} }
+    return t;
+  }
+  function cellText(html) { return decodeXml(String(html).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\u00a0/g, ' ').trim(); }
+  function readHtmlTables(t) {
+    var out = [], tables = t.match(/<table\b[\s\S]*?<\/table>/gi) || [];
+    tables.forEach(function (tb, ti) {
+      var rows = [];
+      (tb.match(/<tr\b[\s\S]*?<\/tr>/gi) || []).forEach(function (tr) {
+        var row = [], re = /<t([dh])\b([^>]*)>([\s\S]*?)<\/t\1>/gi, m;
+        while ((m = re.exec(tr))) { row.push(cellText(m[3])); var cs = /colspan\s*=\s*"?(\d+)/i.exec(m[2]); if (cs) for (var k = 1; k < +cs[1]; k++) row.push(''); }
+        rows.push(row);
+      });
+      out.push({ name: 'Table' + (ti + 1), rows: rows });
+    });
+    return out;
+  }
+  function readXmlSS(t) {
+    var out = [];
+    (t.match(/<(?:ss:)?Worksheet\b[\s\S]*?<\/(?:ss:)?Worksheet>/g) || []).forEach(function (ws, wi) {
+      var name = (/(?:ss:)?Name="([^"]*)"/.exec(ws) || [])[1] || ('Sheet' + (wi + 1)), rows = [];
+      (ws.match(/<(?:ss:)?Row\b[\s\S]*?(?:<\/(?:ss:)?Row>|\/>)/g) || []).forEach(function (rw) {
+        var row = [], re = /<(?:ss:)?Cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:ss:)?Cell>)/g, m;
+        while ((m = re.exec(rw))) { var ix = /(?:ss:)?Index="(\d+)"/.exec(m[1]); if (ix) while (row.length < +ix[1] - 1) row.push(''); var d = /<(?:ss:)?Data\b[^>]*>([\s\S]*?)<\/(?:ss:)?Data>/.exec(m[2] || ''); row.push(d ? cellText(d[1]) : ''); }
+        rows.push(row);
+      });
+      out.push({ name: decodeXml(name), rows: rows });
+    });
+    return out;
+  }
+  async function readAny(buf) {
+    if (typeof buf === 'string') return readCsv(buf);
+    var u8 = u8of(buf);
+    if (u8[0] === 0x50 && u8[1] === 0x4B) return readWorkbook(u8);
+    if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) return readXls(u8);
+    var t = decodeText(u8), head = t.slice(0, 3000).toLowerCase();
+    if (head.indexOf('urn:schemas-microsoft-com:office:spreadsheet') >= 0 || /<(ss:)?workbook\b/.test(head)) return readXmlSS(t);
+    if (/<table\b/i.test(t.slice(0, 200000))) return readHtmlTables(t);
+    return readCsv(t);
+  }
+
   function parseSheet(xml, sst, xfKind, xfHasTime) {
     var rows = [];
     var sd = xml.indexOf('<sheetData'); if (sd < 0) return rows;
@@ -739,6 +904,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function num(v) { if (v == null || v === '') return null; var n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); return (isNaN(n) || n === 0) ? null : n; }
 
   // ---------------- format definitions ----------------
+  function secret(v) { v = String(v || '').replace(/\s+/g, ' ').trim(); return /^(secret)( secret)*$/i.test(v) ? 'SECRET' : v; }
   function H(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
   var FORMATS = [
     { id: 'vodafone', label: 'فودافون (010)', keys: ['call_type', 'a_number', 'b_number'],
@@ -749,7 +915,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           dur: voice ? durSec(g('ROUNDED_VOLUME', 1)) : 0, voice: voice, sms: /sms/i.test(svc),
           site: g('SITE_ADDRESS'), lat: num(g('LATITUDE', 1)), lon: num(g('LONGITUDE', 1)),
           imei: normImei(g('IMEI', 1)), maker: g('HANDSET_MANUFACTURER'), model: g('HANDSET_MARKETING_NAME'),
-          oNid: g('B_NUMBER_NATIONAL_ID', 1), oSite: g('B_NUMBER_SITE_ADDRESS'), oName: '', oAddr: '' };
+          oNid: g('B_NUMBER_NATIONAL_ID', 1), oSite: g('B_NUMBER_SITE_ADDRESS'), oName: secret((g('B_NUMBER_FIRST_NAME') + ' ' + g('B_NUMBER_LAST_NAME')).trim()), oAddr: secret(g('B_NUMBER_ADDRESS')) };
       } },
     { id: 'etisalat', label: 'اتصالات (011)', keys: ['originating_number', 'terminating_number'],
       rec: function (g) {
@@ -1187,7 +1353,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function fileBase(A) { return A.summary.number.replace(/[^\w\u0600-\u06FF.-]/g, '_'); }
 
-  G.CDR = { readWorkbook: readWorkbook, readCsv: readCsv, extract: extract, analyze: analyze, buildXlsx: buildXlsx,
+  G.CDR = { readWorkbook: readWorkbook, readAny: readAny, readXls: readXls, readCsv: readCsv, extract: extract, analyze: analyze, buildXlsx: buildXlsx,
     excelSheets: excelSheets, mapHtml: mapHtml, fileBase: fileBase, localNum: localNum, fmtDate: fmtDate, normNum: normNum,
     nidInfo: nidInfo, luhn14: luhn14, numberReport: numberReport, sheetSummaries: sheetSummaries, fmtTime24: fmtTime24, intlNum: intlNum, str: str };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1833,7 +1999,7 @@ function genericExtract(sheets,out){
       for(var r=h+1;r<R.length;r++){var x=R[r];if(!x||!x.length)continue;
         m.num.forEach(function(ci,k){
           var num=CDR.normNum(CDR.str(x[ci]));if(String(num).replace(/\D/g,'').length<8)return;
-          var pick=function(arr){if(!arr.length)return '';if(single)return arr.map(function(j){return CDR.str(x[j]);}).filter(Boolean).join(' - ');return CDR.str(x[arr[Math.min(k,arr.length-1)]]);};
+          var pick=function(arr){if(!arr.length)return '';if(single)return arr.map(function(j){return CDR.str(x[j]);}).filter(function(v){return v&&!/^secret$/i.test(v);}).join(arr===m.name?' ':' - ');return CDR.str(x[arr[Math.min(k,arr.length-1)]]);};
           out(num,pick(m.name),pick(m.nid),pick(m.addr));});
       }
       return;}
@@ -1843,6 +2009,7 @@ function dnorm(t){return String(t==null?'':t).replace(/[\u200e\u200f]/g,'').repl
 function dirRecs(sheets,name,ex,M){
   M=M||{};var add=function(num,nm,nid,addr){num=CDR.localNum(String(num));if(String(num).replace(/\D/g,'').length<8)return;var e=M[num]||(M[num]=[{},{},{}]);
     nm=dnorm(nm).replace(/\?+$/,'').trim();nid=dnorm(nid).replace(/\.0$/,'');addr=dnorm(addr);
+    if(/^secret( secret)*$/i.test(nm))nm='';if(/^secret$/i.test(addr))addr='';
     if(nm&&nm!=='-1'&&nm!=='0')e[0][nm]=1;if(nid&&nid!=='0'&&nid!=='-1')e[1][nid]=1;if(addr&&addr!=='-1'&&addr!=='0')e[2][addr]=1;};
   var known=false;
   try{ex=ex||CDR.extract(sheets,name);known=ex.groups.length>0||ex.subscriberInfo.length>0;
@@ -1889,7 +2056,7 @@ async function dirMigrate(){
     var s=await dirSave((d.group.files||[]).join('، ')||('تحليل '+h.number),'h:'+h.id,M,'an',['h:'+h.id]);if(s.r==='ok')n++;}
   if(n)dirStat();
 }
-var XLRX=/\.(xlsx|xlsm|csv)$/i;
+var XLRX=/\.(xlsx|xlsm|xls|csv)$/i;
 async function dirImport(fl){
   var bar=$('dirBar');bar.style.display='block';var errs=[],skipped=0,read=0,bad=0;
   var P=function(t,p){$('dirProg').innerHTML='<span class="spin"></span> '+t;if(p!=null)bar.firstChild.style.width=Math.round(p*100)+'%';};
@@ -1905,14 +2072,14 @@ async function dirImport(fl){
         if(!ents.length){errs.push(f.name+': لا يحتوي على ملفات Excel');continue;}
         tasks.push({zip:f,ents:ents});
       }catch(e){errs.push(f.name+': ملف zip تالف أو غير مدعوم');}
-    }else if(/\.xls$/i.test(f.name))errs.push(f.name+': صيغة xls القديمة غير مدعومة');
+    }
     else{if(dirSeen(f.name+'|'+f.size)){skipped++;continue;}tasks.push({file:f});}
   }
   var total=tasks.reduce(function(a,t){return a+(t.ents?t.ents.length:1);},0),done=0,M={},srcs=[],names=[];
   async function one(label,getData,isCsv,key){
     done++;P(done+'/'+total+' — '+esc(label),done/Math.max(total,1));if(done%3===0)await sleep(5);
     if(dirSeen(key)||srcs.indexOf(key)>=0){skipped++;return;}
-    try{var data=await getData(),sheets=isCsv?CDR.readCsv(typeof data==='string'?data:new TextDecoder().decode(data)):await CDR.readWorkbook(data);
+    try{var data=await getData(),sheets=isCsv?CDR.readCsv(typeof data==='string'?data:new TextDecoder().decode(data)):await CDR.readAny(data);
       var before=Object.keys(M).length;dirRecs(sheets,label,null,M);read++;srcs.push(key);
       if(Object.keys(M).length===before&&!sheets.length)bad++;
     }catch(e){errs.push(label+': '+(e&&e.message||e));}
@@ -2171,9 +2338,8 @@ async function runAnalysis(files,prog){
   for(var i=0;i<files.length;i++){
     var f=files[i];prog('<span class="spin"></span> قراءة '+esc(f.name),i/total);await sleep(30);
     try{
-      if(/\.xls$/i.test(f.name))throw new Error('صيغة xls القديمة غير مدعومة — احفظ الملف بصيغة xlsx أولاً');
       var data=await readFile(f);
-      var sheets=(typeof data==='string')?CDR.readCsv(data):await CDR.readWorkbook(data);
+      var sheets=await CDR.readAny(data);
       var ex=CDR.extract(sheets,f.name);subs=subs.concat(ex.subscriberInfo);
       if(ROLE==='admin'){try{await dirAddFile(f.name,f.size,dirRecs(sheets,f.name,ex),'an');}catch(de){}}
       ex.groups.forEach(function(g){
