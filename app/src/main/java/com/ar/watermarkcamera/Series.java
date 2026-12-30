@@ -40,7 +40,7 @@ final class Series {
     private final TextView number, barText;
     private final ImageView image;
     private final EditText text, digits, link;
-    private final Button previous, next, finish, redo, delete, barFinish, noPhoto;
+    private final Button previous, next, finish, redo, delete, barFinish, noPhoto, up, down;
     private final List<Entry> entries = new ArrayList<>();
     private boolean active, writing, busy;
     /** The photo on the writing screen, and the one being taken again, or -1. */
@@ -67,6 +67,10 @@ final class Series {
         redo = a.findViewById(R.id.seriesRedo);
         barFinish = a.findViewById(R.id.seriesBarFinish);
         noPhoto = a.findViewById(R.id.seriesNoPhoto);
+        up = a.findViewById(R.id.seriesUp);
+        down = a.findViewById(R.id.seriesDown);
+        up.setOnClickListener(x -> move(-1));
+        down.setOnClickListener(x -> move(1));
         noPhoto.setOnClickListener(x -> addWithoutPhoto());
         Digits.join(text, digits, link);
         IdCheck.watch(digits, a.findViewById(R.id.seriesDigitsCheck));
@@ -135,6 +139,20 @@ final class Series {
     }
 
     /** Goes straight to the words. A photo can still be taken for this entry later. */
+    /** Moves the person on screen one place earlier (-1) or later (+1); the one in that place takes this one's place. */
+    private void move(int by) {
+        int to = index + by;
+        if (busy || !writing || to < 0 || to >= entries.size()) return;
+        take();
+        Entry e = entries.get(index);
+        entries.set(index, entries.get(to));
+        entries.set(to, e);
+        index = to;
+        save();
+        refresh();
+        act.toast("أصبح رقم " + (index + 1));
+    }
+
     private void addWithoutPhoto() {
         if (!active || busy || writing || retake >= 0 || act.capturing()) return;
         Entry e = new Entry();
@@ -192,9 +210,17 @@ final class Series {
         finish.setText(busy ? "جارٍ الإنشاء…" : "الانتهاء والمشاركة");
         next.setText(editing != 0 && last ? "إضافة جديد" : "التالي");
         previous.setVisibility(index > 0 ? View.VISIBLE : View.GONE);
-        for (Button b : new Button[]{previous, next, finish, redo, delete, barFinish}) {
+        up.setVisibility(entries.size() > 1 ? View.VISIBLE : View.GONE);
+        down.setVisibility(entries.size() > 1 ? View.VISIBLE : View.GONE);
+        for (Button b : new Button[]{previous, next, finish, redo, delete, barFinish, up, down}) {
             b.setEnabled(!busy);
             b.setAlpha(busy ? 0.5f : 1f);
+        }
+        if (!busy) {
+            up.setEnabled(index > 0);
+            up.setAlpha(index > 0 ? 1f : 0.4f);
+            down.setEnabled(index < entries.size() - 1);
+            down.setAlpha(index < entries.size() - 1 ? 1f : 0.4f);
         }
         text.setEnabled(!busy);
         digits.setEnabled(!busy);

@@ -24,14 +24,11 @@ PY
 words(){ tap seriesText; sleep 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 4; sleep 1; tap seriesLink; sleep 1; adb shell input text "$2"; sleep 1; adb shell input keyevent 4; sleep 1; }
 if [ "$ONLY" = quick ]; then
 rm -rf shots/quick; mkdir -p shots/quick; S=/data/data/$P/cache/share
-adb shell am start -W -n $P/.MainActivity; sleep 8; tap start; sleep 2; shot q1-camera
-tap noPhoto; sleep 2; tap caption; adb shell input text "No%sphoto%sperson"; adb shell input keyevent 4; sleep 1
-tap number; adb shell input text "1234"; sleep 1; adb shell input keyevent 4; sleep 1; shot q2-short
-tap number; adb shell input text "5%s6%s7%s8%s9%s0%s1%s2%s3%s4"; sleep 2; adb shell input keyevent 4; sleep 1; shot q3-fourteen
-tap number; adb shell input text "5"; sleep 2; adb shell input keyevent 4; sleep 1; shot q4-fifteen; adb shell input keyevent 67; tap number; adb shell input keyevent 123; adb shell input keyevent 67; sleep 1; adb shell input keyevent 4; sleep 1
-tap save; sleep 3; shot q5-saved; tap share; sleep 3; shot q6-share-text; adb shell input keyevent 4; sleep 2
-tap again; sleep 2; tap search; sleep 3; shot q7-list; tap row; sleep 3; shot q8-record; tap detailEdit; sleep 3; shot q9-edit; tap again; sleep 2
-tap series; sleep 3; tap seriesNoPhoto; sleep 2; tap seriesDigits; adb shell input text "12345678901234"; sleep 1; adb shell input keyevent 4; sleep 1; shot q10-series-ok
+adb shell am start -W -n $P/.MainActivity; sleep 8; tap series; sleep 3
+for n in 1 2 3; do tap seriesNoPhoto; sleep 2; words "Person%s$n" "Rel%s$n"; [ $n = 3 ] || tap seriesNext; sleep 2; done
+shot q1-third; tap seriesUp; sleep 1; tap seriesUp; sleep 1; shot q2-now-first
+tap seriesNext; sleep 2; shot q3-second; tap seriesDown; sleep 1; shot q4-moved
+tap seriesFinish; sleep 2; tap button1; sleep 8; adb pull $S shots/quick/pdf
 exit 0
 fi
 if [ "$ONLY" = restore ]; then
